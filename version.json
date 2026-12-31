@@ -1,8 +1,17 @@
 {
-  "version": "1.0",
-  "sha256": "7f5b5fd6d423cbd186d6106ca4e32746294515f1c3d67732904e8dcd3ae0f0ad",
-  "size": 2629863,
+  "version": "1.1",
+  "sha256": "db40e96ee3b26c9cf349039f47987e35775e4bcc47d105fc1c0c1b66157e330e",
+  "size": 2640391,
   "news": [
+    {
+      "title": "New cursor and keybinds",
+      "date": "December 31, 2026",
+      "items": [
+        "One dagger cursor for the whole game",
+        "A key you give to something else leaves the old action empty",
+        "A shorter game menu"
+      ]
+    },
     {
       "title": "Your own launcher",
       "date": "December 31, 2026",
