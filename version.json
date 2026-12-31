@@ -1,8 +1,16 @@
 {
-  "version": "1.3",
-  "sha256": "15864f6e5e9b9a843afc2b5457a80a8fb2e32203a67f6423c94988ffa2679181",
-  "size": 2651892,
+  "version": "1.4",
+  "sha256": "c26b9ab06ef728844578895e51cdcc9d6c78f35c96479be948291011577de0f0",
+  "size": 2652412,
   "news": [
+    {
+      "title": "No more cheats",
+      "date": "December 31, 2026",
+      "items": [
+        "The cheat menu, map teleport and chat commands are gone from the launcher",
+        "Teleport spells still work"
+      ]
+    },
     {
       "title": "More keybinds and an exit button",
       "date": "December 31, 2026",

@@ -875,6 +875,7 @@
         x = new Proxy(() => {}, { get: () => () => {}, set: () => true }); // 2D drawing calls do nothing here
 
       // ===== SETTINGS AND KEYBINDS =====
+      const APP = !!window.wolfmereApp; // true in the launcher: there the game has no cheat menu, no map teleport and no chat commands
       const DEF = {
         up: 'w',
         left: 'a',
@@ -951,11 +952,13 @@
         a12: 'Action bar 12',
         ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => ['a' + (13 + i), `Top action bar ${i + 1}`])),
       };
+      if (APP) delete DEF.cheat;
       let bind = { ...DEF },
         waiting = null;
       try {
         Object.assign(bind, JSON.parse(localStorage.getItem('wolfmereKeys')));
       } catch {}
+      if (APP) delete bind.cheat;
       let keyNote = '';
       // the name of a key; an action without a key shows nothing on the action bar
       const kn = (a) => {
@@ -4034,7 +4037,7 @@ drawMap = () => {
   lair3(CRYPT, 'Hollow Crypt', 'Hollow Crypt', 17);
   lair3(SEWER, 'Sewers', 'Stonehaven Sewers', 17);
   spot(CHURCH.x, CHURCH.y, 'Church', 9);
-  spot(ISLE.x, ISLE.y, 'Test Island', -8, true);
+  if (!APP) spot(ISLE.x, ISLE.y, 'Test Island', -8, true);
   spot(2420, 1600, 'Farm', 9);
   if (mapView.z > 1.6) {
     spot(1768, 1130, 'Watermill', -8);
@@ -4080,7 +4083,7 @@ const tpClick = (px, py, name) => {
   if (name && TPDOOR[name]) { P.up = 0; const [a, b] = TPDOOR[name](); jump(a, b, `Teleported to the entrance of ${name}.`); saveGame(); return drawMap(); }
   tpTo((mapView.x + px / mapView.z) * MU, (mapView.y + py / mapView.z) * MU - CITY.h);
 };
-const tpLook = () => { const b = $('mztp'); b.className = ex.cheat && ex.cheat.mapTp ? 'on' : ''; b.textContent = `Teleport: ${ex.cheat && ex.cheat.mapTp ? 'on' : 'off'}`; };
+const tpLook = () => { const b = $('mztp'); if (APP) { b.style.display = 'none'; return; } b.className = ex.cheat && ex.cheat.mapTp ? 'on' : ''; b.textContent = `Teleport: ${ex.cheat && ex.cheat.mapTp ? 'on' : 'off'}`; };
 (() => {
   const c = $('mc'), spotOf = (e) => { const r = c.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * MW, ((e.clientY - r.top) / r.height) * AH]; };
   $('mzflip').onclick = mapFlip;
@@ -4091,7 +4094,7 @@ const tpLook = () => { const b = $('mztp'); b.className = ex.cheat && ex.cheat.m
   c.addEventListener('pointermove', (e) => { mapOver = hitAt(e); const tp = ex.cheat && ex.cheat.mapTp && !dungeonHere(); c.style.cursor = tp ? 'crosshair' : mapOver ? 'pointer' : mapView.z > 1 ? 'grab' : ''; c.title = tp ? (mapOver ? `Teleport to ${mapOver}` : 'Teleport here') : mapOver ? `See the layout of ${mapOver}` : ''; });
   c.addEventListener('pointerleave', () => (mapOver = ''));
   c.addEventListener('click', (e) => { const h = hitAt(e); if (h && downAt && hyp(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) { if (ex.cheat && ex.cheat.mapTp && !dungeonHere()) tpClick(...spotOf(e), h); else mapGo(h); } else if (!h && downAt && ex.cheat && ex.cheat.mapTp && !dungeonHere() && hyp(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) tpClick(...spotOf(e)); });
-  $('mztp').onclick = () => { (ex.cheat ||= {}).mapTp = !ex.cheat.mapTp; saveEx(); tpLook(); if (!$('cheat').hidden) cheatPanel(); };
+  $('mztp').onclick = () => { if (APP) return; (ex.cheat ||= {}).mapTp = !ex.cheat.mapTp; saveEx(); tpLook(); if (!$('cheat').hidden) cheatPanel(); };
   $('mzin').onclick = () => mapZoom(mapView.z * 1.5);
   $('mzout').onclick = () => mapZoom(mapView.z / 1.5);
   $('mzme').onclick = () => { if (mapShow) { mapShow = null; drawMap(); } const [a, b] = mapMe(), v = mapView; v.z = Math.max(3, v.z); v.x = a - MW / 2 / v.z; v.y = b - AH / 2 / v.z; mapPan(0, 0); };
@@ -11920,6 +11923,7 @@ const T3 = (() => {
 const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos(a) + dy * Math.sin(a), dy * Math.cos(a) - dx * Math.sin(a)]; };
 
       // ===== CHEAT MENU =====
+      if (APP) { ex.cheat = {}; if (ex.skBefore) delete ex.skBefore; }
       const cheat = (ex.cheat ||= {});
       const CHEATS = [
         ['god', 'God mode', 'Monsters and bosses cannot hurt you.'],
@@ -11929,6 +11933,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         ['mapTp', 'Map teleport', 'Open the map and click any place to go there. Click a dungeon or raid to land at its door.'],
       ];
       function toggleCheat() {
+        if (APP) return;
         cheatPanel();
         $('cheat').hidden = !$('cheat').hidden;
         stip.hidden = true;
@@ -12274,7 +12279,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       const KEYGROUPS = {
         Moving: ['up', 'left', 'down', 'right', 'camL', 'camR'],
         Fighting: ['target', 'talk', 'drop', 'style', 'chat'],
-        Windows: ['bag', 'gear', 'skills', 'abook', 'book', 'pbook', 'qlog', 'clog', 'map', 'menu', 'cheat'],
+        Windows: ['bag', 'gear', 'skills', 'abook', 'book', 'pbook', 'qlog', 'clog', 'map', 'menu', ...(APP ? [] : ['cheat'])],
       };
       function saveCode() {
         saveGame();
@@ -12360,7 +12365,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           onOff('Damage meter', !ex.noDps, (v) => { ex.noDps = !v; $('dps').hidden = !v; });
           button('Reset windows', () => { ['menu', 'dps', 'log', 'bar', ...WINDOWS].forEach((i) => $(i).reset && $(i).reset()); menu('Windows are back in their normal place.'); });
           button('Name and look', () => { toggleMenu(); makeHero(); });
-          button(`Cheat menu (${kn('cheat')})`, () => { toggleMenu(); if ($('cheat').hidden) toggleCheat(); });
+          if (!APP) button(`Cheat menu (${kn('cheat')})`, () => { toggleMenu(); if ($('cheat').hidden) toggleCheat(); });
           body.append(mk('div'));
           button('Exit game', () => {
             saveGame(); saveSk(); saveEx();
@@ -13009,7 +13014,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         keys = {};
         chatIn.focus();
       }
-      chatIn.onfocus = () => { keys = {}; chatIn.placeholder = 'Type here. help: shows all commands'; chatWake = performance.now(); };
+      chatIn.onfocus = () => { keys = {}; chatIn.placeholder = APP ? 'Type here' : 'Type here. help: shows all commands'; chatWake = performance.now(); };
       chatIn.onblur = () => (chatIn.placeholder = `Press ${kn('chat')} to chat`);
       chatIn.onblur();
       ['keydown', 'keyup'].forEach((t) => $('log').addEventListener(t, (e) => {
@@ -13200,6 +13205,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       };
       const OTHER = { teleport: 'tp', goto: 'tp', give: 'item', items: 'item', lvl: 'level', lv: 'level', skill: 'level', commands: 'help', money: 'gold', summon: 'spawn' };
       function command(t) {
+        if (APP) return false;
         const m = /^(\/?)\s*([a-z]+)\s*(:?)\s*(.*)$/i.exec(t);
         if (!m) return false;
         const w = m[2].toLowerCase(), c = COMMANDS[OTHER[w] || w];
@@ -14023,6 +14029,8 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       tip($('mworld'), () => `World map (${kn('map')})`);
       mini.c.addEventListener('wheel', (e) => { e.preventDefault(); mini.zoom = Math.max(3.2, Math.min(11, mini.zoom * (e.deltaY > 0 ? 1.18 : 1 / 1.18))); }, { passive: false });
       miniShow();
+
+      if (APP && onIsle(P)) { P.up = 0; [P.x, P.y] = [250, 250]; }
 
       let last = 0;
       const slips = new Set(), safely = (f) => { try { f(); } catch (e) { if (!slips.has(e.message)) { slips.add(e.message); console.error(e); say(`Something went wrong (${e.message}). You can keep playing.`); } } };
