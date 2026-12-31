@@ -1,11 +1,10 @@
 const { app, BrowserWindow, ipcMain, protocol, shell, screen, net, session, Menu } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const REPO = 'mispoes077-coder/wolfmere';
-// two ways to the same files: the first is always fresh, the second is the spare
+// the number of the page on GitHub never changes, whatever its owner is called; the name is the spare
 const SOURCES = process.env.WOLFMERE_SOURCE ? [[process.env.WOLFMERE_SOURCE, {}]] : [
-  [`https://api.github.com/repos/${REPO}/contents/`, { Accept: 'application/vnd.github.raw+json' }],
-  [`https://raw.githubusercontent.com/${REPO}/main/`, {}],
+  ['https://api.github.com/repositories/1519551083/contents/', { Accept: 'application/vnd.github.raw+json' }],
+  ['https://raw.githubusercontent.com/zugondees/wolfmere/main/', {}],
 ];
 
 if (!app.requestSingleInstanceLock()) app.quit();

@@ -20,6 +20,13 @@ jobs:
         run: |
           npm ci
           npx electron-builder --win nsis --x64 --publish never
+      - name: Check the update addresses
+        run: |
+          foreach ($u in [regex]::Matches((Get-Content launcher/main.js -Raw), "'(https://[^']*/(?:contents|main)/)'") | ForEach-Object { $_.Groups[1].Value }) {
+            $r = Invoke-WebRequest "$($u)version.json" -Headers @{ Accept = 'application/vnd.github.raw+json' }
+            $c = if ($r.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($r.Content) } else { $r.Content }
+            Write-Host "address ok: $u gives version $(($c | ConvertFrom-Json).version)"
+          }
       - name: Install and start it
         run: |
           Start-Process -Wait launcher/dist/Wolfmere-Setup.exe -ArgumentList '/S'

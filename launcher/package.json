@@ -1,9 +1,9 @@
 {
   "name": "wolfmere-launcher",
   "productName": "Wolfmere",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Launcher for Wolfmere",
-  "author": "mispoes077-coder",
+  "author": "zugondees",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
