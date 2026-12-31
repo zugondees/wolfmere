@@ -1,8 +1,17 @@
 {
-  "version": "1.1",
-  "sha256": "db40e96ee3b26c9cf349039f47987e35775e4bcc47d105fc1c0c1b66157e330e",
-  "size": 2640391,
+  "version": "1.2",
+  "sha256": "8b72b44fca90915fb9c101805f8c54ee1fee4b074d2963d13eb221e8554ef271",
+  "size": 2648152,
   "news": [
+    {
+      "title": "Cleaner menu and action bar keys",
+      "date": "December 31, 2026",
+      "items": [
+        "A calmer game menu with simple switches",
+        "Set action bar keys: point at a slot and press a key",
+        "Backspace removes the key of a slot"
+      ]
+    },
     {
       "title": "New cursor and keybinds",
       "date": "December 31, 2026",

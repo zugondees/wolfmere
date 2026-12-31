@@ -419,6 +419,41 @@
       .m-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; }
       .m-key { display: flex; align-items: center; justify-content: space-between; min-height: 31px; }
       .m-key button { width: 92px; height: 26px; }
+      /* calm and flat: only what you can use stands out */
+      #menu { width: 660px; background: #15110e; grid-template-columns: 158px minmax(0, 1fr); }
+      #menu .m-side { gap: 2px; padding: 20px 0; background: #0f0c0a; border-right-color: #2c251d; }
+      #menu .m-side button { height: 38px; margin: 0; padding: 0 18px; text-align: left; color: #a99b7e; background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; box-shadow: none; text-shadow: none; }
+      #menu .m-side button:hover { color: #f0e2bd; background: #ffffff0a; }
+      #menu .m-side button.on { color: #ffe2a0; background: #ffffff0d; border-left-color: #c8382a; }
+      #menu .m-page { padding: 20px 26px 24px; }
+      #menu .m-title { font-size: 21px; margin-bottom: 8px; }
+      #menu .m-head { font-size: 14px; margin: 20px 0 4px; padding: 0; border: 0; color: #cfa95a; }
+      #menu .m-page p { margin: 4px 0 8px; font-size: 13.5px; color: #a0937a; max-width: 66ch; }
+      #menu .m-page .m-note { color: #8fd87c; }
+      #menu .m-row { min-height: 46px; border-bottom: 1px solid #251f19; }
+      #menu .m-choice { gap: 0; } #menu .m-choice b { font: 14px Georgia, serif; color: #cfc2a3; font-variant-numeric: tabular-nums; }
+      #menu .m-choice button { height: 30px; margin: 0; padding: 0 13px; color: #b3a687; background: #1f1914; border: 1px solid #3f352a; border-radius: 0; box-shadow: none; }
+      #menu .m-choice button + button { border-left: 0; } #menu .m-choice button:first-child { border-radius: 4px 0 0 4px; } #menu .m-choice button:last-child { border-radius: 0 4px 4px 0; }
+      #menu .m-choice button:hover { color: #fff0c8; } #menu .m-choice button.on { color: #ffeec2; background: #6b1f17; border-color: #6b1f17; }
+      #menu .m-switch { flex: none; position: relative; width: 44px; height: 24px; min-width: 0; margin: 0; padding: 0; border: 1px solid #4d4233; border-radius: 12px; background: #1f1914; box-shadow: none; transition: background 0.15s; }
+      #menu .m-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #8d8069; transition: translate 0.15s, background 0.15s; }
+      #menu .m-switch.on { background: #7a241a; border-color: #a8402c; } #menu .m-switch.on::after { translate: 20px 0; background: #ffe2a0; }
+      #menu .m-switch:hover { border-color: #d9b56a; }
+      #menu .m-wide { display: inline-block; width: auto; height: 32px; margin: 14px 8px 0 0; padding: 0 15px; color: #e4d5b0; background: #211a15; border: 1px solid #4d4233; border-radius: 4px; box-shadow: none; }
+      #menu .m-wide:hover { color: #fff0c8; border-color: #b98a3a; background: #2a211a; }
+      #menu .m-keys { gap: 2px 30px; } #menu .m-key { min-height: 33px; }
+      #menu .m-key button { width: 74px; height: 26px; margin: 0; padding: 0; color: #f0e2bd; background: #211a15; border: 1px solid #3f352a; border-radius: 4px; box-shadow: none; }
+      #menu .m-key button:hover { border-color: #b98a3a; } #menu .m-key button.on { width: 92px; color: #ffeec2; background: #6b1f17; border-color: #a8402c; } #menu .m-key button.nokey { color: #8d8069; border-style: dashed; }
+      #menu .m-x { right: 10px; top: 10px; color: #a99b7e; background: none; border: 0; box-shadow: none; } #menu .m-x:hover { color: #fff0c8; background: #ffffff12; }
+      #menu .m-char { background: #1b1511; border-color: #332a21; border-radius: 4px; padding: 11px 14px; } #menu .m-char.on { border-color: #7a5a2c; background: #211910; }
+      #menu #savecode { height: 62px; padding: 8px; background: #0f0c0a; border-color: #3f352a; border-radius: 4px; }
+      #menu button:focus-visible { outline: 2px solid #ffe28a; outline-offset: 1px; }
+      /* setting the keys of the action bar */
+      #barkeys { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 65; width: 430px; max-width: calc(100% - 24px); box-sizing: border-box; padding: 14px 18px 16px; text-align: center; background: #15110ef7; border: 1px solid #8a6d3b; border-radius: 4px; box-shadow: 0 0 0 1px #0b0907, 0 8px 24px #000b; }
+      #barkeys[hidden] { display: none; } #barkeys b { display: block; font: 700 17px Cinzel, Georgia, serif; color: #e2c27a; } #barkeys p { margin: 6px 0; line-height: 1.45; color: #d8ccb0; } #barkeys p.note { min-height: 1.45em; color: #8fd87c; }
+      #barkeys button { height: 32px; margin: 4px 4px 0; padding: 0 18px; border-radius: 4px; }
+      #wrap.barkeys .aslot { border-color: #b98a3a; } #wrap.barkeys .aslot span { opacity: 0.45; } #wrap.barkeys .aslot kbd { left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 15px; color: #fff3d2; }
+      #wrap.barkeys .aslot:hover { border-color: #ffe28a; background: #6b1f17; box-shadow: 0 0 0 2px #ffe28a; }
       .m-x { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; padding: 0; font-size: 15px; }
       @media (max-width: 560px) { #menu { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .m-side { flex-direction: row; flex-wrap: wrap; padding: 8px 44px 8px 8px; border-right: 0; } .m-side button { width: auto; height: 30px; padding: 0 8px; font-size: 12px; } .m-keys { grid-template-columns: 1fr; } }
       #cheat { left: 16px; }
@@ -901,7 +936,7 @@
         camL: 'Turn camera left',
         camR: 'Turn camera right',
         map: 'Map',
-        drop: 'Drop item (hold and click)',
+        drop: 'Drop item (hold)',
         a1: 'Action bar 1',
         a2: 'Action bar 2',
         a3: 'Action bar 3',
@@ -12202,7 +12237,6 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       const KEYGROUPS = {
         Moving: ['up', 'left', 'down', 'right', 'camL', 'camR'],
         Fighting: ['target', 'talk', 'drop', 'style', 'chat'],
-        'Action bar': Object.keys(DEF).filter((a) => /^a\d+$/.test(a)),
         Windows: ['bag', 'gear', 'skills', 'abook', 'book', 'pbook', 'qlog', 'clog', 'map', 'menu', 'cheat'],
       };
       function saveCode() {
@@ -12262,7 +12296,14 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           r.append(mk('span', '', name), c);
           body.append(r);
         };
-        const onOff = (name, on, set) => row(name, [['On', true], ['Off', false]], on, set);
+        // a switch: on or off
+        const onOff = (name, on, set) => {
+          const r = mk('div', 'm-row'), b = mk('button', 'm-switch' + (on ? ' on' : ''));
+          b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', name);
+          b.onclick = () => { set(!on); saveEx(); menu(); };
+          r.append(mk('span', '', name), b);
+          body.append(r);
+        };
         const slide = (name, min, max, now, set, unit = '%') => {
           const r = mk('label', 'm-row'), i = mk('input'), v = mk('b', '', now + unit), c = mk('div', 'm-choice');
           Object.assign(i, { type: 'range', min, max, step: 5 });
@@ -12277,11 +12318,11 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         title(page);
         if (page === 'Game') {
           row('Screen', [['Windowed', 'win'], ['Borderless', 'less'], ['Full screen', 'full']], screenNow(), (v) => screenTo(v));
-          text(screenNote || (inApp ? 'The game opens again when you change this. Your save is kept.' : '') || 'Borderless fills your screen and lets you switch to other programs. Full screen also keeps every key in the game.');
-          row('Minimap', [['Show', false], ['Hide', true]], !!ex.noMini, (v) => { ex.noMini = v; miniShow(); });
-          row('Damage meter', [['Show', false], ['Hide', true]], !!ex.noDps, (v) => { ex.noDps = v; $('dps').hidden = v; });
-          button('Put all windows back in place', () => { ['menu', 'dps', 'log', 'bar', ...WINDOWS].forEach((i) => $(i).reset && $(i).reset()); menu('Windows are back in their normal place.'); });
-          button('Change my name and look', () => { toggleMenu(); makeHero(); });
+          text(screenNote || (inApp ? 'The game opens again when you change this. Your save is kept.' : '') || 'Borderless lets you switch to other programs. Full screen keeps every key in the game.');
+          onOff('Minimap', !ex.noMini, (v) => { ex.noMini = !v; miniShow(); });
+          onOff('Damage meter', !ex.noDps, (v) => { ex.noDps = !v; $('dps').hidden = !v; });
+          button('Reset windows', () => { ['menu', 'dps', 'log', 'bar', ...WINDOWS].forEach((i) => $(i).reset && $(i).reset()); menu('Windows are back in their normal place.'); });
+          button('Name and look', () => { toggleMenu(); makeHero(); });
           button(`Cheat menu (${kn('cheat')})`, () => { toggleMenu(); if ($('cheat').hidden) toggleCheat(); });
         } else if (page === 'Characters') {
           const c = readChars(), all = [[c.at, { ...charInfo(), now: 1 }], ...Object.entries(c.list).filter(([id]) => id !== c.at)];
@@ -12307,7 +12348,10 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           if (all.length < CHARMAX) button('Create a new character', () => playChar(null));
           else text(`You have ${CHARMAX} characters, that is the most you can have. Delete one to make room.`);
         } else if (page === 'Keybinds') {
-          text('Click a key, then press the new one. Esc cancels. If something else used that key, it is left without one.');
+          text('Click a key, then press the new one. Esc cancels.');
+          head('Action bar');
+          text('Point at a slot on your action bar and press the key you want.');
+          button('Set action bar keys', barKeysOn);
           Object.entries(KEYGROUPS).forEach(([g, l]) => {
             head(g);
             const box = mk('div', 'm-keys');
@@ -12320,6 +12364,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
             });
             body.append(box);
           });
+          body.append(mk('div'));
           button('Reset all keys', () => { bind = { ...DEF }; waiting = null; saveKeys(); menu('All keys are back to normal.'); });
         } else if (page === 'Graphics') {
           row('Quality', [['Auto', null], ['High', 0], ['Medium', 1], ['Low', 2]], ex.gfx ?? null, (v) => (ex.gfx = v));
@@ -12483,12 +12528,42 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         };
         el.onpointercancel = () => { if (carry && carry.ghost) carry.ghost.remove(); carry = null; };
       }
+      // point at a slot and press a key
+      let barKeys = false, barOver = -1;
+      const barBox = document.createElement('div');
+      barBox.id = 'barkeys'; barBox.hidden = true;
+      barBox.innerHTML = '<b>Action bar keys</b><p>Point at a slot and press the key you want.<br>Backspace removes its key.</p><p class="note" role="status"></p><button type="button">Done</button>';
+      $('wrap').append(barBox);
+      const barNote = (t) => (barBox.querySelector('.note').textContent = t);
+      function barKeysOn() { if (!$('menu').hidden) toggleMenu(); keys = {}; barKeys = true; barOver = -1; barNote(''); barBox.hidden = false; $('wrap').classList.add('barkeys'); }
+      function barKeysOff() { barKeys = false; keys = {}; barBox.hidden = true; stip.hidden = true; $('wrap').classList.remove('barkeys'); }
+      barBox.lastChild.onclick = (e) => { e.currentTarget.blur(); barKeysOff(); };
+      $('bar').addEventListener('pointerover', (e) => { const q = e.target.closest('.aslot'); barOver = q ? +q.dataset.i : -1; });
+      $('bar').addEventListener('pointerleave', () => (barOver = -1));
+      $('bar').addEventListener('pointerdown', (e) => { if (barKeys && e.target.closest('.aslot')) { e.preventDefault(); e.stopPropagation(); } }, true); // no abilities while you do this
+      addEventListener('keydown', (e) => {
+        if (!barKeys || making) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (e.key === 'Escape') return barKeysOff();
+        if (e.repeat || ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (barOver < 0) return barNote('Point at a slot first.');
+        const id = 'a' + (barOver + 1), row9 = barOver < 12 ? `slot ${barOver + 1}` : `slot ${barOver - 11} of the top row`;
+        if (e.key === 'Backspace' || e.key === 'Delete') { bind[id] = ''; saveKeys(); stip.hidden = true; return barNote(`The key of ${row9} is removed.`); }
+        const digit = e.shiftKey && /^(?:Digit(\d)|(Minus)|(Equal))$/.exec(e.code), k = digit ? 'shift+' + (digit[1] || (digit[2] ? '-' : '=')) : e.key.toLowerCase();
+        const o = Object.keys(bind).find((a) => bind[a] === k && a !== id);
+        if (o) bind[o] = '';
+        bind[id] = k;
+        saveKeys();
+        stip.hidden = true;
+        barNote(`${kn(id)} is now the key of ${row9}.${o ? ` ${NAMES[o]} has no key now.` : ''}`);
+      }, true);
+      addEventListener('keyup', (e) => { if (barKeys) e.stopImmediatePropagation(); }, true);
       const slotEls = Array.from({ length: SLOTS }, (_, i) => {
         const b = document.createElement('div');
         b.className = 'aslot';
         b.dataset.i = i;
         b.innerHTML = '<span></span><i></i><em></em><kbd></kbd><small></small>';
-        tip(b, () => { const x = ACTIONS[barNow()[i]]; return x ? actionCard(x, 'Drag it to another slot, or off the bar to remove it.') : `Empty slot${kn('a' + (i + 1)) ? ` (${kn('a' + (i + 1))})` : ''}. Drag an ability here from the ability book (${kn('abook')}), or an item from your inventory.`; });
+        tip(b, () => { if (barKeys) return `<div class="ic-name">${NAMES['a' + (i + 1)]}</div><div>${kn('a' + (i + 1)) ? `Key: ${kn('a' + (i + 1))}` : 'No key'}</div>`; const x = ACTIONS[barNow()[i]]; return x ? actionCard(x, 'Drag it to another slot, or off the bar to remove it.') : `Empty slot${kn('a' + (i + 1)) ? ` (${kn('a' + (i + 1))})` : ''}. Drag an ability here from the ability book (${kn('abook')}), or an item from your inventory.`; });
         grab(b, () => barNow()[i], i, () => act(barNow()[i]));
         return b;
       });
