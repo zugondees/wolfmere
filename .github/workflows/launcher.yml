@@ -1,0 +1,52 @@
+name: Launcher
+on:
+  push:
+    branches: [main]
+    paths: ['launcher/**', '.github/workflows/launcher.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build
+        working-directory: launcher
+        run: |
+          npm ci
+          npx electron-builder --win nsis --x64 --publish never
+      - name: Install and start it
+        run: |
+          Start-Process -Wait launcher/dist/Wolfmere-Setup.exe -ArgumentList '/S'
+          $exe = "$env:LOCALAPPDATA\Programs\wolfmere-launcher\Wolfmere.exe"
+          if (!(Test-Path $exe)) { $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Wolfmere.exe | Select-Object -First 1).FullName }
+          Write-Host "installed at $exe"
+          Start-Process $exe
+          Start-Sleep 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$pwd\launcher.png")
+          $run = Get-Process Wolfmere -ErrorAction SilentlyContinue
+          $game = Get-ChildItem $env:APPDATA -Recurse -Filter version.json -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'game' } | Select-Object -First 1
+          Write-Host "running: $($run.Count) processes, game: $($game.FullName)"
+          Write-Host "desktop icon: $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Wolfmere.lnk")"
+          if (!$run -or !$game) { exit 1 }
+          Write-Host "game version $((Get-Content $game.FullName -Raw | ConvertFrom-Json).version)"
+          Stop-Process -Name Wolfmere -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-picture, path: launcher.png, if-no-files-found: ignore }
+      - name: Put it online
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          $v = "launcher-" + (Get-Content launcher/package.json -Raw | ConvertFrom-Json).version
+          gh release view $v 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release create $v --title "Wolfmere launcher" --notes "Download **Wolfmere-Setup.exe** and open it." --latest }
+          gh release upload $v launcher/dist/Wolfmere-Setup.exe --clobber

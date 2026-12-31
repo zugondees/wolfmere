@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "sha256": "7f5b5fd6d423cbd186d6106ca4e32746294515f1c3d67732904e8dcd3ae0f0ad",
+  "size": 2629863,
+  "news": [
+    {
+      "title": "Your own launcher",
+      "date": "December 31, 2026",
+      "items": [
+        "Wolfmere is now a program on your computer",
+        "It updates the game by itself",
+        "Play windowed, borderless or full screen"
+      ]
+    },
+    {
+      "title": "Minimap and clear paths",
+      "date": "December 31, 2026",
+      "items": [
+        "A round minimap with compass, XP, hitpoints and prayer",
+        "City names moved to the minimap",
+        "Trees, stalls and lamps are off the paths in every city"
+      ]
+    },
+    {
+      "title": "The chapel of Fenholm",
+      "date": "December 31, 2026",
+      "items": [
+        "A wooden chapel with an altar inside",
+        "A new winding path to the church of Stonehaven",
+        "Items you drop go in a bag"
+      ]
+    }
+  ]
+}

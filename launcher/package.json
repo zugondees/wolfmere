@@ -1,0 +1,56 @@
+{
+  "name": "wolfmere-launcher",
+  "productName": "Wolfmere",
+  "version": "1.0.0",
+  "description": "Launcher for Wolfmere",
+  "author": "mispoes077-coder",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.wolfmere.launcher",
+    "productName": "Wolfmere",
+    "files": [
+      "main.js",
+      "preload.js",
+      "game-preload.js",
+      "ui/**",
+      "bundle/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Wolfmere",
+      "runAfterFinish": true,
+      "artifactName": "Wolfmere-Setup.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

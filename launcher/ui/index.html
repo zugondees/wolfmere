@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><title>Wolfmere</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="art"></div><div class="shade"></div>
+  <header><img src="icon.png" alt=""><span>Wolfmere</span><nav><button id="small" aria-label="Minimise"><svg viewBox="0 0 12 12"><path d="M2 8.5H10"/></svg></button><button id="quit" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/></svg></button></nav></header>
+  <h1>Wolfmere</h1>
+  <section id="news" aria-label="What’s new"><h2>What’s new</h2><div id="list"></div></section>
+  <footer>
+    <div class="left">
+      <div id="screens" role="group" aria-label="Screen"><button data-m="win">Windowed</button><button data-m="less">Borderless</button><button data-m="full">Full screen</button></div>
+      <div id="line"><p id="text" role="status">Looking for updates</p><span id="ver"></span></div>
+      <div id="bar"><i></i></div>
+    </div>
+    <button id="play" disabled>Play</button>
+  </footer>
+  <script src="ui.js"></script>
+</body></html>
