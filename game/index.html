@@ -442,7 +442,7 @@
       #menu .m-wide { display: inline-block; width: auto; height: 32px; margin: 14px 8px 0 0; padding: 0 15px; color: #e4d5b0; background: #211a15; border: 1px solid #4d4233; border-radius: 4px; box-shadow: none; }
       #menu .m-wide:hover { color: #fff0c8; border-color: #b98a3a; background: #2a211a; }
       #menu .m-keys { gap: 2px 30px; } #menu .m-key { min-height: 33px; }
-      #menu .m-key button { width: 74px; height: 26px; margin: 0; padding: 0; color: #f0e2bd; background: #211a15; border: 1px solid #3f352a; border-radius: 4px; box-shadow: none; }
+      #menu .m-key button { width: auto; min-width: 74px; padding: 0 9px !important; white-space: nowrap; height: 26px; margin: 0; padding: 0; color: #f0e2bd; background: #211a15; border: 1px solid #3f352a; border-radius: 4px; box-shadow: none; }
       #menu .m-key button:hover { border-color: #b98a3a; } #menu .m-key button.on { width: 92px; color: #ffeec2; background: #6b1f17; border-color: #a8402c; } #menu .m-key button.nokey { color: #8d8069; border-style: dashed; }
       #menu .m-x { right: 10px; top: 10px; color: #a99b7e; background: none; border: 0; box-shadow: none; } #menu .m-x:hover { color: #fff0c8; background: #ffffff12; }
       #menu .m-char { background: #1b1511; border-color: #332a21; border-radius: 4px; padding: 11px 14px; } #menu .m-char.on { border-color: #7a5a2c; background: #211910; }
@@ -961,8 +961,14 @@
       const kn = (a) => {
         const k = bind[a];
         if (!k) return /^a\d+$/.test(a) ? '' : 'no key';
-        return k === ' ' ? 'Space' : k[0].toUpperCase() + k.slice(1);
+        return keyName(k);
       };
+      const KEYWORD = { ' ': 'Space', control: 'Ctrl', arrowup: 'Up', arrowdown: 'Down', arrowleft: 'Left', arrowright: 'Right', mouse4: 'Mouse 4', mouse5: 'Mouse 5', pageup: 'Page Up', pagedown: 'Page Down' };
+      function keyName(k) {
+        const m = /^((?:ctrl\+|alt\+|shift\+)*)([\s\S]+)$/.exec(k), up = (t) => t[0].toUpperCase() + t.slice(1);
+        return m[1].split('+').filter(Boolean).map((t) => up(t) + '+').join('') + (KEYWORD[m[2]] || up(m[2]));
+      }
+      const keyShort = (t) => t.replace('Shift+', '⇧').replace('Ctrl+', 'C').replace('Alt+', 'A').replace('Mouse ', 'M').replace('Space', 'Spc').replace('Page ', 'P');
       const SIZE = 24960, // west to east
         SY = 28800, // north to south
         OLD = 14400, // the old square map the parts are cut from
@@ -1462,25 +1468,52 @@
         const l = wolves.filter((w) => !w.dead && dist(w, P) < 450).sort((a, b) => dist(a, P) - dist(b, P));
         target = l[(l.indexOf(target) + 1) % l.length] || null;
       }
+      // what you pressed: the key itself, and the same with Shift, Ctrl or Alt in front
+      const SIGN = { Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Backquote: '`' };
+      const MODS = ['shift', 'control', 'alt', 'altgraph', 'meta'];
+      const keyOf = (e) => {
+        let base = e.key.toLowerCase();
+        if (MODS.includes(base)) return { base, k: base, mod: true };
+        const alt = e.altKey && !(e.getModifierState && e.getModifierState('AltGraph')), ctrl = e.ctrlKey && !(e.altKey && !alt);
+        // with a second key held your keyboard types another sign, so look at the key itself
+        if (e.shiftKey || alt || ctrl) { const n = /^Digit(\d)$/.exec(e.code || ''); if (n) base = n[1]; else if (SIGN[e.code] && !/^[a-z]$/.test(base)) base = SIGN[e.code]; else if (alt && !/^[a-z0-9]$/.test(base) && base.length === 1 && /^Key[A-Z]$/.test(e.code)) base = e.code[3].toLowerCase(); }
+        return { base, k: (ctrl ? 'ctrl+' : '') + (alt ? 'alt+' : '') + (e.shiftKey ? 'shift+' : '') + base };
+      };
+      const NOTOURS = /^ctrl\+(shift\+)?[wtn]$/; // the browser never gives these away
+      // gives a key to an action; whatever had it is left empty. Returns what to tell you
+      const giveKey = (id, k) => {
+        if (NOTOURS.test(k)) return `${keyName(k)} belongs to the browser. Pick another key.`;
+        const o = Object.keys(bind).find((a) => bind[a] === k && a !== id);
+        if (o) bind[o] = '';
+        bind[id] = k;
+        saveKeys();
+        return o ? `${NAMES[o]} has no key now.` : '';
+      };
+      let modWait = ''; // Shift, Ctrl or Alt alone counts when you let go of it
+      const takeKey = (k) => { const t = giveKey(waiting, k); waiting = null; modWait = ''; menu(t); };
+      // the two side buttons of a mouse work like keys
+      const sideKey = (e) => (e.button === 3 ? 'mouse4' : e.button === 4 ? 'mouse5' : '');
+      const asKey = (e, k) => ({ key: k, code: '', shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: false, repeat: false, preventDefault() {}, stopImmediatePropagation() {} });
+      addEventListener('mousedown', (e) => { const k = sideKey(e); if (!k) return; e.preventDefault(); const q = asKey(e, k); if (barKeys && !making) barKeyDown(q); else onkeydown(q); }, true);
+      ['mouseup', 'auxclick'].forEach((t) => addEventListener(t, (e) => { const k = sideKey(e); if (!k) return; e.preventDefault(); if (t === 'mouseup' && !barKeys) onkeyup(asKey(e, k)); }, true));
       onkeydown = (e) => {
         if (making) return e.key === 'Escape' && ex.name ? making.close() : undefined;
         // Enter presses a button you are on, otherwise it opens the chat
         if (!waiting && e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
-        // Shift with a number is a key of its own, whatever sign your keyboard types
-        const digit = e.shiftKey && /^(?:Digit(\d)|(Minus)|(Equal))$/.exec(e.code), k = digit ? 'shift+' + (digit[1] || (digit[2] ? '-' : '=')) : e.key.toLowerCase();
+        const press = keyOf(e);
+        let k = press.k;
         if (waiting) {
           e.preventDefault();
-          if (k !== 'escape') {
-            const o = Object.keys(bind).find((a) => bind[a] === k);
-            if (o && o !== waiting) { bind[o] = ''; keyNote = `${NAMES[o]} has no key now.`; }
-            bind[waiting] = k;
-            saveKeys();
-          }
-          waiting = null;
-          const note9 = keyNote; keyNote = '';
-          return menu(note9);
+          if (press.base === 'escape') { waiting = null; modWait = ''; return menu(); }
+          if (press.mod) { modWait = press.base === 'altgraph' || press.base === 'meta' ? '' : press.base; return; }
+          return takeKey(k);
         }
-        if (e.metaKey || (e.ctrlKey && k !== 'control')) return;
+        if (e.metaKey) return;
+        const used = (q) => Object.values(bind).includes(q);
+        if (k !== press.base) {
+          if (e.repeat) { if (!keys[press.base]) return e.preventDefault(); k = press.base; } // you were already holding the key, Shift came later
+          else if (!used(k)) { if (e.ctrlKey) return; k = press.base; } // nothing on Shift and this key: it counts as the key alone
+        }
         // with loot open, E always takes everything, whatever keys you changed
         const own = Object.keys(bind).find((a) => bind[a] === 'e');
         if (k === 'e' && openBag && (openBag.gold || !own || own === 'talk' || Object.keys(openBag.items).some((n) => fits(n)))) { e.preventDefault(); return takeAll(openBag); }
@@ -1507,7 +1540,11 @@
         else if (/^a\d+$/.test(a || '')) useSlot(+a.slice(1));
         else keys[k] = 1;
       };
-      onkeyup = (e) => delete keys[e.key.toLowerCase()];
+      onkeyup = (e) => {
+        const { base } = keyOf(e), low = e.key.toLowerCase();
+        if (waiting && modWait && base === modWait) return takeKey(modWait);
+        [base, low].forEach((q) => { delete keys[q]; const m = { control: 'ctrl' }[q] || q; Object.keys(keys).forEach((n) => { if (n.endsWith('+' + q) || n.split('+').slice(0, -1).includes(m)) delete keys[n]; }); });
+      };
       onblur = () => (keys = {});
       let cam = { x: 0, y: 0 };
       cv.onpointerdown = (e) => {
@@ -12324,6 +12361,13 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           button('Reset windows', () => { ['menu', 'dps', 'log', 'bar', ...WINDOWS].forEach((i) => $(i).reset && $(i).reset()); menu('Windows are back in their normal place.'); });
           button('Name and look', () => { toggleMenu(); makeHero(); });
           button(`Cheat menu (${kn('cheat')})`, () => { toggleMenu(); if ($('cheat').hidden) toggleCheat(); });
+          body.append(mk('div'));
+          button('Exit game', () => {
+            saveGame(); saveSk(); saveEx();
+            window.close();
+            // a browser does not let a page close its own tab
+            setTimeout(() => { if (!window.closed) menu('Your game is saved. You can close this tab now.'); }, 400);
+          });
         } else if (page === 'Characters') {
           const c = readChars(), all = [[c.at, { ...charInfo(), now: 1 }], ...Object.entries(c.list).filter(([id]) => id !== c.at)];
           text('Each character has its own skills, gear, bank, quests and collection log.');
@@ -12348,7 +12392,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           if (all.length < CHARMAX) button('Create a new character', () => playChar(null));
           else text(`You have ${CHARMAX} characters, that is the most you can have. Delete one to make room.`);
         } else if (page === 'Keybinds') {
-          text('Click a key, then press the new one. Esc cancels.');
+          text('Click a key, then press the new one. Esc cancels. You can add Shift, Ctrl or Alt, and use the side buttons of your mouse.');
           head('Action bar');
           text('Point at a slot on your action bar and press the key you want.');
           button('Set action bar keys', barKeysOn);
@@ -12532,7 +12576,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       let barKeys = false, barOver = -1;
       const barBox = document.createElement('div');
       barBox.id = 'barkeys'; barBox.hidden = true;
-      barBox.innerHTML = '<b>Action bar keys</b><p>Point at a slot and press the key you want.<br>Backspace removes its key.</p><p class="note" role="status"></p><button type="button">Done</button>';
+      barBox.innerHTML = '<b>Action bar keys</b><p>Point at a slot and press the key you want.<br>You can add Shift, Ctrl or Alt. Backspace removes the key.</p><p class="note" role="status"></p><button type="button">Done</button>';
       $('wrap').append(barBox);
       const barNote = (t) => (barBox.querySelector('.note').textContent = t);
       function barKeysOn() { if (!$('menu').hidden) toggleMenu(); keys = {}; barKeys = true; barOver = -1; barNote(''); barBox.hidden = false; $('wrap').classList.add('barkeys'); }
@@ -12541,22 +12585,18 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       $('bar').addEventListener('pointerover', (e) => { const q = e.target.closest('.aslot'); barOver = q ? +q.dataset.i : -1; });
       $('bar').addEventListener('pointerleave', () => (barOver = -1));
       $('bar').addEventListener('pointerdown', (e) => { if (barKeys && e.target.closest('.aslot')) { e.preventDefault(); e.stopPropagation(); } }, true); // no abilities while you do this
-      addEventListener('keydown', (e) => {
-        if (!barKeys || making) return;
+      addEventListener('keydown', (e) => { if (barKeys && !making) barKeyDown(e); }, true);
+      function barKeyDown(e) {
         e.preventDefault(); e.stopImmediatePropagation();
         if (e.key === 'Escape') return barKeysOff();
-        if (e.repeat || ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.repeat || ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'Unidentified'].includes(e.key) || e.metaKey) return;
         if (barOver < 0) return barNote('Point at a slot first.');
         const id = 'a' + (barOver + 1), row9 = barOver < 12 ? `slot ${barOver + 1}` : `slot ${barOver - 11} of the top row`;
         if (e.key === 'Backspace' || e.key === 'Delete') { bind[id] = ''; saveKeys(); stip.hidden = true; return barNote(`The key of ${row9} is removed.`); }
-        const digit = e.shiftKey && /^(?:Digit(\d)|(Minus)|(Equal))$/.exec(e.code), k = digit ? 'shift+' + (digit[1] || (digit[2] ? '-' : '=')) : e.key.toLowerCase();
-        const o = Object.keys(bind).find((a) => bind[a] === k && a !== id);
-        if (o) bind[o] = '';
-        bind[id] = k;
-        saveKeys();
+        const { k } = keyOf(e), t9 = giveKey(id, k);
         stip.hidden = true;
-        barNote(`${kn(id)} is now the key of ${row9}.${o ? ` ${NAMES[o]} has no key now.` : ''}`);
-      }, true);
+        barNote(bind[id] === k ? `${kn(id)} is now the key of ${row9}. ${t9}` : t9);
+      }
       addEventListener('keyup', (e) => { if (barKeys) e.stopImmediatePropagation(); }, true);
       const slotEls = Array.from({ length: SLOTS }, (_, i) => {
         const b = document.createElement('div');
@@ -12803,7 +12843,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           if (!(t > 0)) cd.style.height = 0;
           tm.textContent = t > 0 && !x.item ? (t > 60 ? clock(t) : Math.ceil(t)) : '';
           num.textContent = x && x.set != null ? x.set + 1 : x && x.pot ? dosesLeft(x.pot) || '' : x && x.item && inv[x.item] > 1 ? inv[x.item] : '';
-          key.textContent = kn('a' + (i + 1)).replace('Shift+', '⇧');
+          key.textContent = keyShort(kn('a' + (i + 1)));
           el.classList.toggle('off', !!x && (locked(x) || !usable(x)));
           el.classList.toggle('has', !!x);
           el.classList.toggle('lit', !!(x && x.pr && praying(x.n)));
