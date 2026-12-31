@@ -5071,7 +5071,7 @@ deco = (W, H) => {
           g.className = 'cgear cbody';
           g.hidden = !on;
           if (on) list.forEach((c) => {
-            const [n, lvl, mats, xp, qty = 1] = c;
+            const [n, lvl, mats, xp] = c, qty = c[4] > 0 ? +c[4] : 1;
             cell(g, icons[n], { n, note: () => `${mats.map(([m, q]) => `<span class="${(inv[m] || 0) >= q ? 'up' : 'down'}">${m} ${inv[m] || 0}/${q}</span>`).join('<br>')}<br><span class="${lv(skill) >= lvl ? 'up' : 'down'}">${skill} level ${lvl}</span>${qty > 1 ? `<br>Makes ${qty}` : ''}` }, () => {
               if (lv(skill) < lvl) return say(`You need ${skill} level ${lvl}.`);
               const short = mats.find(([m, q]) => (inv[m] || 0) < q);
@@ -5105,7 +5105,7 @@ deco = (W, H) => {
       forge = () => {
         shopMode = 'forge';
         if (smelting) workshop('Furnace', 'Smithing', [['Bars', METALS.map((m, t) => [m + ' bar', MLV[t], [[m + ' ore', 1]], 12 * (t + 1)])]], forge);
-        else workshop('Anvil', 'Smithing', METALS.map((m, t) => [m, [...PIECES, ['pickaxe', 2], ['axe', 2], ['arrowheads', 1, 15]].map(([p, q, many]) => [`${m} ${p}`, MLV[t], [[m + ' bar', q]], 25 * q * (t + 1), many])]), forge);
+        else workshop('Anvil', 'Smithing', METALS.map((m, t) => [m, [...PIECES, ['pickaxe', 2], ['axe', 2], ['arrowheads', 1, 15]].map(([p, q, many]) => [`${m} ${p}`, MLV[t], [[m + ' bar', q]], 25 * q * (t + 1), p === 'arrowheads' ? many : 1])]), forge);
       };
       const craftBegin = begin;
       begin = (n) => (n.type !== 'Craft' ? craftBegin(n) : inHouse(P.x, P.y) ? craft() : say('Go inside first.'));

@@ -1,8 +1,16 @@
 {
-  "version": "1.4",
-  "sha256": "c26b9ab06ef728844578895e51cdcc9d6c78f35c96479be948291011577de0f0",
-  "size": 2652412,
+  "version": "1.5",
+  "sha256": "a1cdd7b70cb3b2070d725d56f2b08e516a44d1506c74b97322d4dfd7c0271f1e",
+  "size": 2652456,
   "news": [
+    {
+      "title": "Smithing fixed",
+      "date": "December 31, 2026",
+      "items": [
+        "Swords and armour from the anvil arrive in your inventory again",
+        "A recipe can no longer take your materials for nothing"
+      ]
+    },
     {
       "title": "No more cheats",
       "date": "December 31, 2026",
