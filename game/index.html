@@ -1324,7 +1324,7 @@
         gargoyle: { n: 'Gargoyle', z: 11, num: 6, sl: 60, rich: 3, hp: 1500, atk: 64, xp: 1500, spd: 105, r: 23, c: '#7a7f8a', lvl: 66, drops: [['Adamant bar', 0.35, 3], ['Adamant arrows', 0.25, 30], ['Gargoyle maul', 1 / 70]] },
         fiend: { n: 'Night fiend', z: 14, num: 6, sl: 75, rich: 3, hp: 2300, atk: 84, xp: 3000, spd: 115, r: 19, c: '#2a1c4a', lvl: 82, drops: [['Rune ore', 0.35, 3], ['Rune arrows', 0.25, 25], ['Fiend bow', 1 / 80]] },
         pitlord: { n: 'Pit lord', z: 15, num: 6, sl: 90, rich: 3, hp: 3300, atk: 98, xp: 4600, spd: 110, r: 30, c: '#7a1a14', lvl: 96, drops: [['Rune bar', 0.4, 3], ['Black dragonleather', 0.3, 2], ['Pit blade', 1 / 100]] },
-        gloomcap: { n: 'Gloomcap', z: 0, num: 4, sl: 3, new9: 1, rich: 3, hp: 95, atk: 9, xp: 52, spd: 92, r: 14, c: '#b8322a', lvl: 4, drops: [['Bronze ore', 0.35, 3], ['Logs', 0.3, 3], ['Sporecap hat', 1 / 40]] },
+        gloomcap: { n: 'Gloomcap', z: 0, num: 4, sl: 1, new9: 1, rich: 3, hp: 95, atk: 9, xp: 52, spd: 92, r: 14, c: '#b8322a', lvl: 4, drops: [['Bronze ore', 0.35, 3], ['Logs', 0.3, 3], ['Sporecap hat', 1 / 40]] },
         bristle: { n: 'Bristleback', z: 1, num: 4, sl: 6, new9: 1, rich: 3, hp: 140, atk: 13, xp: 75, spd: 102, r: 19, c: '#6a4a38', lvl: 8, drops: [['Bronze bar', 0.35, 2], ['Boar tusk', 0.3, 2], ['Bristlehide boots', 1 / 40]] },
         thistle: { n: 'Thistle imp', z: 16, num: 4, sl: 9, new9: 1, rich: 3, hp: 165, atk: 15, xp: 92, spd: 112, r: 12, c: '#5f8a4a', lvl: 10, drops: [['Iron ore', 0.35, 3], ['Iron arrows', 0.3, 12], ['Thistle gloves', 1 / 40]] },
         silkm: { n: 'Silk matron', z: 2, num: 4, sl: 12, new9: 1, rich: 3, hp: 205, atk: 18, xp: 118, spd: 108, r: 18, c: '#8a7aa8', lvl: 13, drops: [['Spider silk', 0.5, 2], ['Iron arrows', 0.3, 15], ['Spinneret bow', 1 / 45]] },
@@ -1743,7 +1743,7 @@
             w.hx = Math.max(a, Math.min(a + c, w.x + (R() - 0.5) * 130));
             w.hy = Math.max(b, Math.min(b + e, w.y + (R() - 0.5) * 130));
           }
-          if (!calm && d < 130 && !safe() && !w.back && !(K[w.k].sl && tooStrong(w.k))) w.angry = 1;
+          if (!calm && d < 130 && !safe() && !w.back) w.angry = 1;
           if (d > 480 + K[w.k].r || safe() || w.back) {
             w.angry = 0;
             w.hp = w.max;
@@ -1751,7 +1751,7 @@
           if (w.stun > 0) return;
           if (w.angry) {
             fighting = true;
-            if (!target) target = w;
+            if (!target && !tooStrong(w.k)) target = w; // you cannot hit back without the Slayer level
             // move and attack at the same time, with the same reach you have, so running does not dodge everything
             const sees = d > K[w.k].r + 60 || navSee(w); // not through a wall or a fence
             if (!sees || d > K[w.k].r + 18) step(w, P.x, P.y, sees ? Math.min(K[w.k].spd * dt, d - K[w.k].r - 17) : K[w.k].spd * dt);
@@ -12122,7 +12122,7 @@ const T3 = (() => {
         return;
       }
       const w0 = q.boss ? 130 : 78, h0 = q.boss ? 19 : 16;
-      say3(`${q.sl && tooStrong(w.k) ? '🔒 ' : ''}${q.n}${q.sl ? ` (Slayer ${q.sl})` : ''}`, { x: p.x, y: p.y - h0 - 7 }, '#efe4c8', q.boss ? '14px MedievalSharp, Georgia, serif' : '12px MedievalSharp, Georgia, serif');
+      say3(q.n, { x: p.x, y: p.y - h0 - 7 }, '#efe4c8', q.boss ? '14px MedievalSharp, Georgia, serif' : '12px MedievalSharp, Georgia, serif');
       const wl = qOf(w).lvl;
       lifeBar(p, wl, wl > P.lvl + 4 ? '#ff6b5a' : wl < P.lvl - 4 ? '#bbb' : '#ffe28a', w.hp, w.max, w0, h0, RED);
       dotRow(w, p.x, p.y - h0 - (q.boss ? 24 : 22), q.boss ? 28 : 23);

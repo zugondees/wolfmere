@@ -1,8 +1,17 @@
 {
-  "version": "1.10",
-  "sha256": "43b0e49a6fbf29d689706511a468cc3f962d6b22972571f73be78b50156eb652",
-  "size": 2801446,
+  "version": "1.11",
+  "sha256": "b4cedffed541b6359b20fedeba8514f84482abd3bf855f40aabc62582cd1224c",
+  "size": 2801400,
   "news": [
+    {
+      "title": "Slayer monsters fight back",
+      "date": "January 1, 2027",
+      "items": [
+        "Slayer monsters attack you, whatever your Slayer level is",
+        "No more lock and Slayer level above their name: right-click and Inspect to see it",
+        "Gloomcaps can be fought from Slayer level 1"
+      ]
+    },
     {
       "title": "A medieval lettertype",
       "date": "January 1, 2027",
@@ -104,15 +113,6 @@
         "Wolfmere is now a program on your computer",
         "It updates the game by itself",
         "Play windowed, borderless or full screen"
-      ]
-    },
-    {
-      "title": "Minimap and clear paths",
-      "date": "December 31, 2026",
-      "items": [
-        "A round minimap with compass, XP, hitpoints and prayer",
-        "City names moved to the minimap",
-        "Trees, stalls and lamps are off the paths in every city"
       ]
     }
   ]
