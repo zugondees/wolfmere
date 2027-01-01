@@ -273,7 +273,7 @@
       #savecode { box-sizing: border-box; width: 100%; height: 44px; margin-top: 6px; background: #161514; color: #efe6cc; border: 1px solid #8a6d3b; font: 11px monospace; user-select: text; resize: none; }
       #insp { left: max(8px, calc(50% - 170px)); top: 12%; width: 340px; max-width: calc(100% - 16px); max-height: 72%; overflow: auto; box-sizing: border-box; cursor: move; touch-action: none; z-index: 5; } #insp[hidden] { display: none; }
       #insp h3 { margin: 0 30px 2px 0; font: 600 17px Cinzel, Georgia, serif; color: #ffe28a; } #insp h4 { margin: 12px 0 2px; font: 600 14px Cinzel, Georgia, serif; color: #ff9d2e; } #insp .l-info { margin: 2px 0 6px; }
-      #insp .l-rest { grid-template-columns: 1fr; gap: 0; } #insp .l-rest span { width: 26px; } #insp .raid b { color: #ff9a4a; } #insp .dungeon b { color: #c77dff; }
+      #insp .l-rest { grid-template-columns: 1fr; gap: 0; } #insp .l-rest span { width: 26px; } #insp .l-rest em.down { color: #ff8a6a; } #insp .raid b { color: #ff9a4a; } #insp .dungeon b { color: #c77dff; }
       #loot .lootname { padding: 0 30px; min-height: 22px; line-height: 20px; }
       #loot { left: min(calc(50% + 70px), calc(100% - 258px)); top: 24%; width: 228px; max-height: 60%; overflow: auto; cursor: move; touch-action: none; z-index: 3; text-align: center; }
       .lootrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; margin-top: 4px; padding: 0 8px 0 3px; text-align: left; border-color: #55504a; }
@@ -3653,7 +3653,7 @@
         e.preventDefault(); e.stopPropagation();
         closeCtx(); stip.hidden = true;
         const el = document.createElement('div'), r = $('wrap').getBoundingClientRect();
-        const many = new Set(rows.map((q) => q[1]).filter(Boolean)).size > 1;
+        const many = new Set(rows.map((q) => q[1] && q[1].replace(/ \([^)]*\)$/, '')).filter(Boolean)).size > 1;
         el.id = 'ctx'; el.className = 'world'; el.oncontextmenu = (q) => q.preventDefault();
         [...rows, ['Cancel', '', '', () => {}]].forEach(([what, name, c, fn]) => {
           const b = document.createElement('button'), s = document.createElement('span');
@@ -3691,17 +3691,39 @@
       function worldMenu(e) {
         const hits = T3.pickAll(e).slice(0, 6), rows = [];
         if (!hits.length) return;
+        const near = (o, go) => () => (dist(P, o) <= 70 ? go() : say('Move closer.'));
+        const fire9 = hits[0].o;
+        if (hits.length === 1 && fire9.type === 'Cooking' && rawLeft()) return amountMenu(e, 'Cook', rawLeft(), (k) => near(fire9, () => { begin(fire9); if (job && job.n === fire9) cookRun = { n: fire9, left: k }; })());
         hits.forEach(({ kind, o }) => {
           if (kind === 'pet') rows.push(['Pick-up', petName(ex.pet), 'pet', petPick], ['Talk-to', petName(ex.pet), 'pet', () => { sfx('Pet'); say(`${petName(ex.pet)}: ${PETTALK[(R() * PETTALK.length) | 0]}`); }]);
           if (kind === 'npc') rows.push([o === npc || o === VEX || o.n !== 'Merchant' ? 'Talk-to' : 'Trade-with', o === npc ? 'Marshal Ada' : o.n, 'npc', () => talkTo(o)]);
           if (kind === 'item') rows.push(['Pick-up', o.item + (o.q > 1 ? ` (${o.q})` : ''), 'item', () => (dist(P, o) > LOOT_RANGE ? say('Move closer to pick that up.') : pickUp(o))]);
           if (kind === 'bag') rows.push(['Loot', o.n, 'item', () => (dist(P, o) > LOOT_RANGE ? say('Move closer to loot that.') : showLoot(o))]);
-          if (kind === 'body' && !rows.some((q) => q[0] === 'Skin')) { rows.push(['Skin', K[o.k].n, 'mob', () => skin(o)]); if (carcasses.filter((c) => dist(c, P) < SKINREACH).length > 1) rows.push(['Skin all nearby', '', 'mob', skinAll]); }
+          if (kind === 'node') {
+            const verb = { Fishing: 'Fish', Mining: 'Mine', Cooking: 'Cook', Forge: 'Smith', Furnace: 'Smelt', Craft: 'Craft', Bank: 'Open bank', Store: 'Trade', Shop: 'Trade', Altar: 'Pray', Summon: 'Summon', Wheat: 'Cut', Mill: 'Grind' }[o.type] || 'Use', name = o.type === 'Fishing' ? 'Fishing spot' : o.name.replace(/ ore$/, ' rock');
+            rows.push([verb, name, 'item', near(o, () => begin(o))]);
+            if (o.type === 'Fishing' || o.type === 'Mining') rows.push(['Inspect', name, 'item', () => inspectWork(name, o.type, o.type === 'Mining' ? [[o.name, o.req, o.xp]] : (o.mix ? o.mix.map((m) => m[0]) : [o.name.replace('Raw ', '')]).map((f) => ['Raw ' + f, FISH[f][0], FISH[f][1]]))]);
+          }
+          if (kind === 'tree') rows.push(['Chop down', TREENAMES[o.w || 0], 'item', near(o, () => begin({ type: 'Woodcutting', ref: o, x: o.x, y: o.y, z: o.w || 0 }))], ['Inspect', TREENAMES[o.w || 0], 'item', () => inspectWork(TREENAMES[o.w || 0], 'Woodcutting', [WOOD[o.w || 0]])]);
+          if (kind === 'body' && !rows.some((q) => q[0] === 'Skin')) { rows.push(['Skin', K[o.k].n, 'mob', () => skin(o)]); if (carcasses.filter((c) => dist(c, P) < SKINREACH).length > 1) rows.push(['Skin all nearby', '', 'mob', skinAll]); rows.push(['Inspect', `${K[o.k].n} (body)`, 'mob', () => inspectWork(K[o.k].n, 'Skinning', [SKIN[o.k]])]); }
           if (kind === 'mob') rows.push(['Attack', `${K[o.k].n} (level ${o.lvl || K[o.k].lvl})`, 'mob', () => { if (!o.dead) target = o; }]);
           if (kind === 'mob' && !K[o.k].dummy && !rows.some((q) => q[0] === 'Inspect' && q[1] === K[o.k].n)) rows.push(['Inspect', K[o.k].n, 'mob', () => inspect(o.k)]);
         });
         choiceMenu(e, rows);
       }
+      // what you get from a tree, a rock, a fishing spot or a body. rows of [item, level, XP]
+      function inspectWork(title, skill, list) {
+        const el = $('insp'), mk = (t, c, x) => { const d = document.createElement(t); if (c) d.className = c; if (x != null) d.textContent = x; return d; }, box = mk('div', 'l-rest');
+        el.textContent = '';
+        stip.hidden = true;
+        list.forEach(([n, l, xp]) => { const r = mk('div'), lv9 = mk('em', lv(skill) < l ? 'down' : '', `Level ${l}, ${xp} XP`); r.append(mk('span', '', icons[n]), mk('b', '', n), lv9); tip(r, { n }); r.onpointerleave = () => (stip.hidden = true); box.append(r); });
+        el.append(mk('h3', '', title), mk('p', 'l-info', `Your ${skill} level is ${lv(skill)}.`), box);
+        el.hidden = false;
+        el.scrollTop = 0;
+      }
+      // cook only as many as you asked for
+      let cookRun = null;
+      const rawLeft = () => Object.keys(FISH).reduce((a, f) => a + (lv('Cooking') >= FISH[f][0] ? inv[rawOf(f)] || 0 : 0), 0);
       const noKeys = (i) => { i.onpointerdown = (e) => e.stopPropagation(); i.onkeyup = (e) => e.stopPropagation(); return i; };
       const askNumber = (done) => {
         const i = noKeys(document.createElement('input'));
@@ -5539,7 +5561,7 @@ deco = (W, H) => {
         if (lightRun && lightRun.n === n.name && --lightRun.left > 0 && inv[n.name]) { light(n.name); if (!job) lightRun = null; } else lightRun = null;
       };
       const lightOff = update;
-      update = (dt) => { lightOff(dt); if (lightRun && !job) lightRun = null; };
+      update = (dt) => { lightOff(dt); if (cookRun && (!job || job.n !== cookRun.n)) cookRun = null; if (lightRun && !job) lightRun = null; };
       const fireUp = update;
       update = (dt) => {
         fireUp(dt);
@@ -5807,6 +5829,7 @@ deco = (W, H) => {
           sfx('Food done');
           const f = Object.keys(FISH).find((f) => (inv[f] || 0) > (JSON.parse(had)[f] || 0));
           cookDone = { t: performance.now() / 1000, n, f: f || 'burnt' };
+          if (cookRun && (cookRun.n !== n || --cookRun.left <= 0)) { if (cookRun.n === n) job = null; cookRun = null; }
           if (job && !nextFood()) job = null; // the last one is done
         }
       };
@@ -11325,7 +11348,12 @@ const T3 = (() => {
     lootBags.forEach((b) => (!b.mine || sameFloor(b)) && test('bag', b, 9, 18));
     carcasses.forEach((c) => test('body', c, K[c.k].r * 0.5, K[c.k].r * 1.7));
     wolves.forEach((w) => { if (!w.dead) test('mob', w, K[w.k].r * 1.15, K[w.k].r * 1.7); });
-    return out.sort((a, b) => a.q - b.q);
+    // of the trees and the things you use only the nearest one counts
+    const one = (kind, l, go) => { const had = out.length; l.forEach(go); const mine = out.splice(had).sort((a, b) => a.q - b.q)[0]; if (mine) out.push(mine); };
+    one('node', nodes, (n) => !n.gone && !(n.range && P.up) && test('node', n, n.type === 'Mill' ? 30 : 10, n.type === 'Fishing' ? 60 : n.type === 'Mill' ? 48 : 28));
+    one('tree', trees, (t) => { if (t.gone) return; test('tree', t, 34, 26); test('tree', t, 8, 18); });
+    const last9 = (o) => o.kind === 'node' || o.kind === 'tree';
+    return out.sort((a, b) => last9(a) - last9(b) || a.q - b.q);
   }
   function floor3d(e) {
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
@@ -11355,7 +11383,10 @@ const T3 = (() => {
       drag = { x: e.clientX, y: e.clientY };
       return;
     }
+    stip.hidden = true;
     move2(fake(e));
+    // only the window of an item on the ground, while you hold Shift
+    if (!e.shiftKey || !stip.querySelector('.ic-name')) { stip.hidden = true; return; }
     stip.style.left = Math.min(e.clientX + 12, innerWidth - 190) + 'px';
     stip.style.top = e.clientY + 16 + 'px';
   };

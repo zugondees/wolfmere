@@ -1,8 +1,18 @@
 {
-  "version": "1.8",
-  "sha256": "6f961d8638d313ff9346a5abc0c92d492f051d866b4dc29f057d6d8207229485",
-  "size": 2743582,
+  "version": "1.9",
+  "sha256": "b5b0686fa75713934359bcfad705a2f449a62c7ede1f4126cf465dc0f3df9308",
+  "size": 2747112,
   "news": [
+    {
+      "title": "Right-click everything",
+      "date": "January 1, 2027",
+      "items": [
+        "Right-click trees, rocks, fishing spots, bodies, fires and buildings",
+        "Inspect shows what you get, the level you need and the XP",
+        "Choose how many to cook: 1, 5, 10, X or all",
+        "No more text next to your mouse in the world"
+      ]
+    },
     {
       "title": "Slayer, new abilities and AFK crafting",
       "date": "January 1, 2027",
