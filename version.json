@@ -1,8 +1,16 @@
 {
-  "version": "1.13",
-  "sha256": "9696dfdfcf57272f6cd8cbc32acb6923bd497fc8eafb52a0e23eb0ea1fbd8e60",
-  "size": 2827387,
+  "version": "1.14",
+  "sha256": "dfc5b39d1110998d2aa47fa492a414dabe837a29ad8b424ecc7e5fa85e9e0b23",
+  "size": 2826424,
   "news": [
+    {
+      "title": "Clearer right-click menus",
+      "date": "January 1, 2027",
+      "items": [
+        "The menu says what you do: Chop down yew tree, Mine iron rock, Fish for shrimps and anchovies",
+        "Inspect is now only for living monsters"
+      ]
+    },
     {
       "title": "Yew and magic groves",
       "date": "January 1, 2027",
@@ -104,15 +112,6 @@
         "Use Shift, Ctrl or Alt with any key",
         "Use the side buttons of your mouse",
         "Exit game is in the game menu"
-      ]
-    },
-    {
-      "title": "Cleaner menu and action bar keys",
-      "date": "December 31, 2026",
-      "items": [
-        "A calmer game menu with simple switches",
-        "Set action bar keys: point at a slot and press a key",
-        "Backspace removes the key of a slot"
       ]
     }
   ]

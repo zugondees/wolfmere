@@ -3706,25 +3706,15 @@
           if (kind === 'bag') rows.push(['Loot', o.n, 'item', () => (dist(P, o) > LOOT_RANGE ? say('Move closer to loot that.') : showLoot(o))]);
           if (kind === 'node') {
             const verb = { Fishing: 'Fish', Mining: 'Mine', Cooking: 'Cook', Forge: 'Smith', Furnace: 'Smelt', Craft: 'Craft', Bank: 'Open bank', Store: 'Trade', Shop: 'Trade', Altar: 'Pray', Summon: 'Summon', Wheat: 'Cut', Mill: 'Grind' }[o.type] || 'Use', name = o.type === 'Fishing' ? 'Fishing spot' : o.name.replace(/ ore$/, ' rock');
-            rows.push([verb, name, 'item', near(o, () => begin(o))]);
-            if (o.type === 'Fishing' || o.type === 'Mining') rows.push(['Inspect', name, 'item', () => inspectWork(name, o.type, o.type === 'Mining' ? [[o.name, o.req, o.xp]] : (o.mix ? o.mix.map((m) => m[0]) : [o.name.replace('Raw ', '')]).map((f) => ['Raw ' + f, FISH[f][0], FISH[f][1]]))]);
+            const fish = (l) => l.map((f) => f.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1');
+            rows.push([o.type === 'Mining' ? `Mine ${name.toLowerCase()}` : o.type === 'Fishing' ? `Fish for ${fish(o.mix ? o.mix.map((m) => m[0]) : [o.name.replace('Raw ', '')])}` : o.type === 'Wheat' ? 'Cut wheat' : o.type === 'Mill' ? 'Grind wheat' : verb, '', 'item', near(o, () => begin(o))]);
           }
-          if (kind === 'tree') rows.push(['Chop down', TREENAMES[o.w || 0], 'item', near(o, () => begin({ type: 'Woodcutting', ref: o, x: o.x, y: o.y, z: o.w || 0 }))], ['Inspect', TREENAMES[o.w || 0], 'item', () => inspectWork(TREENAMES[o.w || 0], 'Woodcutting', [WOOD[o.w || 0]])]);
-          if (kind === 'body' && !rows.some((q) => q[0] === 'Skin')) { rows.push(['Skin', K[o.k].n, 'mob', () => skin(o)]); if (carcasses.filter((c) => dist(c, P) < SKINREACH).length > 1) rows.push(['Skin all nearby', '', 'mob', skinAll]); rows.push(['Inspect', `${K[o.k].n} (body)`, 'mob', () => inspectWork(K[o.k].n, 'Skinning', [SKIN[o.k]])]); }
+          if (kind === 'tree') rows.push([`Chop down ${TREENAMES[o.w || 0].toLowerCase()}`, '', 'item', near(o, () => begin({ type: 'Woodcutting', ref: o, x: o.x, y: o.y, z: o.w || 0 }))]);
+          if (kind === 'body' && !rows.some((q) => q[0].startsWith('Skin '))) { rows.push([`Skin ${K[o.k].n}`, '', 'mob', () => skin(o)]); if (carcasses.filter((c) => dist(c, P) < SKINREACH).length > 1) rows.push(['Skin all nearby', '', 'mob', skinAll]); }
           if (kind === 'mob') rows.push(['Attack', `${K[o.k].n} (level ${o.lvl || K[o.k].lvl})`, 'mob', () => { if (!o.dead) target = o; }]);
           if (kind === 'mob' && !K[o.k].dummy && !rows.some((q) => q[0] === 'Inspect' && q[1] === K[o.k].n)) rows.push(['Inspect', K[o.k].n, 'mob', () => inspect(o.k)]);
         });
         choiceMenu(e, rows);
-      }
-      // what you get from a tree, a rock, a fishing spot or a body. rows of [item, level, XP]
-      function inspectWork(title, skill, list) {
-        const el = $('insp'), mk = (t, c, x) => { const d = document.createElement(t); if (c) d.className = c; if (x != null) d.textContent = x; return d; }, box = mk('div', 'l-rest');
-        el.textContent = '';
-        stip.hidden = true;
-        list.forEach(([n, l, xp]) => { const r = mk('div'), lv9 = mk('em', lv(skill) < l ? 'down' : '', `Level ${l}, ${xp} XP`); r.append(mk('span', '', icons[n]), mk('b', '', n), lv9); tip(r, { n }); r.onpointerleave = () => (stip.hidden = true); box.append(r); });
-        el.append(mk('h3', '', title), mk('p', 'l-info', `Your ${skill} level is ${lv(skill)}.`), box);
-        el.hidden = false;
-        el.scrollTop = 0;
       }
       // cook only as many as you asked for
       let cookRun = null;
