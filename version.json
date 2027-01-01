@@ -1,8 +1,18 @@
 {
-  "version": "1.28",
-  "sha256": "362730a2d5472ae1bf09d4ed528161efc0aec046417c711d9952449c4d3df976",
-  "size": 2874196,
+  "version": "1.29",
+  "sha256": "41d329b5d215d7c2b20099b4b9de42b90950b01fd4aaaac5220a4c7c188e535e",
+  "size": 2888340,
   "news": [
+    {
+      "title": "Willowford",
+      "date": "January 1, 2027",
+      "items": [
+        "A new village in Boar Fields, on the river next to the road to Frosthold",
+        "Willowford has a bank, a merchant, round straw cottages and a salmon fountain",
+        "Three willow trees grow along the water",
+        "The trout and salmon pond is gone: fish for them in the river, next to the jetty in Willowford"
+      ]
+    },
     {
       "title": "New roads",
       "date": "January 1, 2027",
@@ -94,15 +104,6 @@
         "The skills have a new order, and pointing at Total level shows your total XP",
         "The XP window stays open while you earn XP, and at level 99 it only shows your XP",
         "Icons on the map only show what you get and the level you need"
-      ]
-    },
-    {
-      "title": "A new skills window",
-      "date": "January 1, 2027",
-      "items": [
-        "The skills window is as big as the inventory and shows your level out of 99",
-        "New icons for Mining, Woodcutting, Fletching, Skinning and Herbalism",
-        "Point at a skill to see its XP, the next level and the XP you still need"
       ]
     }
   ]

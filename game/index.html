@@ -4727,6 +4727,21 @@ const nearBank = (x, y, m = 60) => BANKS.some((k) => k.pier && x > k.x - m && x 
 });
 ROADS.push([[PORT.x + 150, PORT.y + 515], [PORT.x + 300, PORT.y + 515], [PORT.x + 480, PORT.y + 515], [PORT.x + 690, PORT.y + 515]], [[PORT.x + 300, PORT.y + 150], [PORT.x + 480, PORT.y + 150], [PORT.x + 690, PORT.y + 150]]);
 ROADS.slice(-8).forEach((r) => r.forEach((o, i) => { const p = r[i + 1] || o, n = Math.ceil(hyp(p[0] - o[0], p[1] - o[1]) / 28) || 1; for (let t = 0; t < n; t++) for (const dx of [-45, 0, 45]) for (const dy of [-45, 0, 45]) roadCells.add(((o[0] + ((p[0] - o[0]) * t) / n + dx) >> 5) * 1024 + ((o[1] + ((p[1] - o[1]) * t) / n + dy) >> 5)); }));
+// Willowford, on the river bank in Boar Fields
+const FORD = { x: 3985, y: 2130, ring: 72, cots: [[3812, 2050, 1], [4152, 1938, 0.94], [4232, 2100, 1.04], [4206, 2248, 0.92], [3938, 2276, 0.96]], willows: [[3612, 2092], [3786, 2276], [3856, 2346]], stall: [4096, 2198], gate: [4052, 2350] };
+TOWNS.push({ n: 'Willowford', x: 3725, y: 1840, ox: 3725, oy: 1840, w: 520, h: 530, ford: 1 });
+{ const k = { x: 3905, y: 1785, pier: 1 }; k.has = (a, b) => a > k.x && a < k.x + 160 && b > k.y && b < k.y + 180; BANKS.push(k); node('Bank', 'Bank', [[k.x + 80, k.y + 45]], 1, 0, '#8a6a32'); }
+{
+  const C = [FORD.x, FORD.y], way9 = (...p) => p, l = [
+    Array.from({ length: 31 }, (_, i) => [C[0] + Math.cos((i / 30) * 6.2832) * FORD.ring, C[1] + Math.sin((i / 30) * 6.2832) * FORD.ring]),
+    way9([4074, 2392], [4056, 2352], [4030, 2310], [4006, 2262], [3994, 2202]), way9([3913, 2136], [3860, 2158], [3800, 2192], [3742, 2222]), way9([3985, 2058], [3985, 1972]), way9([4057, 2124], [4110, 2112], [4176, 2104]), way9([4035, 2078], [4068, 2030], [4106, 1976]),
+  ];
+  const before = ROADS.length; ROADS.push(...l);
+  ROADS.slice(before).forEach((r) => r.forEach((o, i) => { const p = r[i + 1] || o, n = Math.ceil(hyp(p[0] - o[0], p[1] - o[1]) / 28) || 1; for (let t = 0; t < n; t++) for (const dx of [-30, 0, 30]) for (const dy of [-30, 0, 30]) roadCells.add(((o[0] + ((p[0] - o[0]) * t) / n + dx) >> 5) * 1024 + ((o[1] + ((p[1] - o[1]) * t) / n + dy) >> 5)); }));
+  // the trout and salmon from the pond swim in the river now, next to the jetty
+  const n = nodes.find((q) => q.type === 'Fishing' && !q.open && Math.abs(q.x - 3975) < 4 && Math.abs(q.y - 1350) < 4);
+  if (n) Object.assign(n, { x: 3655, y: 2232, open: 1, where: 'Willowford' });
+}
 // a bridge where a road crosses a new river
 [...STREAMS, { n: 'Wolf River', pts: RIVER, l: 138, box: [-2900, 600, 2700, 2000] }].forEach((R) => ROADS.forEach((r) => { for (let i = 1; i < r.length; i++) {
   const [ax, ay] = r[i - 1], [bx, by] = r[i];
@@ -4766,10 +4781,13 @@ const PIERS = [[9300, 1500, 1, 0], [-2300, 5640, -1, 0], [5600, 10900, 0, 1], [4
   for (let t = -B.l; t < B.l; t += 8) for (let v = -24; v <= 24; v += 8) { const a = B.x + ux * t - uy * v, b = B.y + uy * t + ux * v, k = (b >> 4) * TILES + (a >> 4); if (landGrid[k] || a < 12 - OX || b < 0) continue; landGrid[k] = 1; zoneGrid[k] = zone; partGrid[k] = part; deckWet.add(k); }
   return B;
 });
+const JETTY = { x: 3705, y: 2257, ux: -0.7, uy: 0.714, l: 48, w: 24, pier: 1 };
+DECKS.push(JETTY);
+for (let t = -JETTY.l; t < JETTY.l; t += 6) for (let v = -18; v <= 18; v += 6) { const B = JETTY, a = B.x + B.ux * t - B.uy * v, b = B.y + B.uy * t + B.ux * v, k = (b >> 4) * TILES + (a >> 4); if (landGrid[k]) continue; landGrid[k] = 1; deckWet.add(k); }
 const offWater = (p) => waterDist(p.x, p.y) > 45 && !onBridge(p.x, p.y) && !nearBank(p.x, p.y, 80) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 270);
 // no monsters next to a harbour
 const atSpot9 = (p, m) => Object.values(WESTSPOT).some(([x, y]) => hyp(x - p.x, y - p.y) < m);
-const noMobs9 = (p) => !atSpot9(p, 230) && !nearBank(p.x, p.y, 380) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 620);
+const noMobs9 = (p) => hyp(p.x - FORD.x, p.y - FORD.y) > 560 && !atSpot9(p, 230) && !nearBank(p.x, p.y, 380) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 620);
 // the nearest dry place, for an old save that would now start in a lake
 const ashore = (o) => { for (let r = 16; r < 1600; r += 16) for (let i = 0; i < 24; i++) { const p = { x: o.x + Math.cos(i * 0.2618) * r, y: o.y + Math.sin(i * 0.2618) * r }; if (p.y > 0 && land(p) && offWater(p)) return p; } return { x: 250, y: 250 }; };
 const FARM = { x: 2050, y: 1370, w: 830, h: 650 }, inFarm = (o) => o.x > FARM.x && o.x < FARM.x + FARM.w && o.y > FARM.y && o.y < FARM.y + FARM.h;
@@ -6803,7 +6821,7 @@ deco = (W, H) => {
       BESTSETS.Melee.forEach((n) => { if (extraDmg[n]) { BASEDMG[n] = extraDmg[n]; meleeDmg[n] = (meleeDmg[n] || 0) + extraDmg[n]; delete extraDmg[n]; } });
 
       // ===== CLICK AN NPC TO TALK =====
-      const FOLK = [...TOWNS.filter((t) => t.big).map((t) => { const q = { Highmere: [-226, 131], Duskhold: [-166, 166], Fenholm: [-186, -172] }[t.n]; return [t.x + t.w / 2 + q[0], t.y + t.h / 2 + q[1]]; }), [PORT.x + 478, PORT.y + 372]].map(([x, y]) => ({ n: 'Merchant', x, y, range: 90, go: () => store() }));
+      const FOLK = [...TOWNS.filter((t) => t.big).map((t) => { const q = { Highmere: [-226, 131], Duskhold: [-166, 166], Fenholm: [-186, -172] }[t.n]; return [t.x + t.w / 2 + q[0], t.y + t.h / 2 + q[1]]; }), [PORT.x + 478, PORT.y + 372], [FORD.stall[0] - 38, FORD.stall[1] - 24]].map(([x, y]) => ({ n: 'Merchant', x, y, range: 90, go: () => store() }));
       const oInteract = interact;
       interact = () => { const f = FOLK.find((q) => dist(P, q) < (q.near || 80) && (!q.inside || q.inside(P.x, P.y))); f ? f.go() : oInteract(); };
       // ===== QUESTS: talk, gather, cook, find things and set things up. No kill quests, Slayer has those =====
@@ -7003,6 +7021,7 @@ deco = (W, H) => {
       })();
       // trees inside the cities: [x, y, kind] from the middle
       Object.entries({ Highmere: [[147, 143, 1], [-198, 53, 1], [-120, -395, 1], [189, -80, 1]], Duskhold: [[-262, 285, 4], [262, 285, 4], [80, -400, 4]], Fenholm: [[-375, -70, 3], [273, 250, 3]] }).forEach(([n, l]) => { const t = TOWNS.find((q) => q.n === n); l.forEach(([a, b, w]) => trees.push({ x: Math.round(t.x + 640 + a * CITYBIG), y: Math.round(t.y + 640 + b * CITYBIG), c: ZONES[0].t, zi: ZONES.indexOf(zoneAt({ x: t.x + 640, y: t.y + 640 })), w })); });
+      FORD.willows.forEach(([x, y]) => trees.push({ x, y, c: ZONES[0].t, zi: ZONES.indexOf(zoneAt({ x: FORD.x, y: FORD.y })), w: 2 }));
       // a wood around the walls
       for (let i = 0, n = 0; i < 4000 && n < 120; i++) {
         const p = { x: 40 + R() * 1640, y: -1500 + R() * 1480 }, T = TOWN9;
@@ -7722,7 +7741,7 @@ const T3 = (() => {
 
   // ---------- land heights ----------
   const N = SIZE / 32, NW9 = OX / 32, NY = SY / 32, CELL = 32, W1 = N + 1 + NW9, H = new Float32Array(W1 * (NY + 1));
-  const FLAT = [...Object.values(WESTSPOT).map(([x, y]) => [x, y, 210]), [250, 250, 620], [2360, 1620, 340], [2640, 1660, 260], ...DECKS.filter((B) => !B.pier).map((B) => [B.x, B.y, 190]), ...PIERS.map((B) => [B.x - B.ux * 150, B.y - B.uy * 150, 120]), ...BANKS.filter((k) => k.pier).map((k) => [k.x + 80, k.y + 110, 230]), ...TOWNS.map((t) => [t.x + t.w / 2, t.y + t.h / 2, t.big ? 1060 : 520]), ...RUINS.map((r) => [r.x, r.y, 150]), ...nodes.filter((n) => n.y > 0 && !n.open).map((n) => [n.x, n.y, n.type === 'Fishing' ? 170 : 60]), ...givers.map((g) => [g.x, g.y, 90]), [CRYPT.x, CRYPT.y, 190], [LAIR.x, LAIR.y, 260], [ABBEY.x, ABBEY.y, 420], [MINE.x, MINE.y, 300], [ISLE.x, ISLE.y, 1150]];
+  const FLAT = [...Object.values(WESTSPOT).map(([x, y]) => [x, y, 210]), [250, 250, 620], [2360, 1620, 340], [2640, 1660, 260], ...DECKS.filter((B) => !B.pier).map((B) => [B.x, B.y, 190]), ...PIERS.map((B) => [B.x - B.ux * 150, B.y - B.uy * 150, 120]), ...BANKS.filter((k) => k.pier).map((k) => [k.x + 80, k.y + 110, 230]), ...TOWNS.map((t) => [t.x + t.w / 2, t.y + t.h / 2, t.big ? 1060 : t.ford ? 330 : 520]), ...RUINS.map((r) => [r.x, r.y, 150]), ...nodes.filter((n) => n.y > 0 && !n.open).map((n) => [n.x, n.y, n.type === 'Fishing' ? 170 : 60]), ...givers.map((g) => [g.x, g.y, 90]), [CRYPT.x, CRYPT.y, 190], [LAIR.x, LAIR.y, 260], [ABBEY.x, ABBEY.y, 420], [MINE.x, MINE.y, 300], [ISLE.x, ISLE.y, 1150]];
   const AMP = { Heatherdown: 28, Rustwood: 36, Stonemoor: 46, Frostpeak: 62, Stormcliffs: 70, "Dragon's Reach": 66, 'Ashen Crater': 46, 'Crystal Deeps': 44, Thornwild: 40, 'Scorched Waste': 34, Murkfen: 12, Saltflats: 8, 'Spider Hollow': 34 };
   (() => {
     let mask = new Float32Array(H.length), amp = new Float32Array(H.length);
@@ -8358,6 +8377,7 @@ const T3 = (() => {
   const fontThen = (f) => document.fonts && document.fonts.load('16px MedievalSharp').then(f, () => {});
   // a painted board: the name with a small picture on both sides
   const SIGNPIC = {
+    Willowford: (g) => { g.beginPath(); g.moveTo(-34, 0); g.quadraticCurveTo(-8, -26, 18, -2); g.lineTo(36, -17); g.lineTo(31, 0); g.lineTo(36, 17); g.lineTo(18, 2); g.quadraticCurveTo(-8, 26, -34, 0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#1c0f06'; g.beginPath(); g.arc(-20, -4, 3, 0, 7); g.fill(); },
     Bank: (g) => { for (const [x, y] of [[-13, 12], [13, 12], [0, 12], [-7, 0], [7, 0], [0, -12]]) { g.beginPath(); g.ellipse(x, y, 11, 8, 0, 0, 7); g.fill(); g.stroke(); } },
     Blacksmith: (g) => { g.beginPath(); [[-26, -12], [22, -12], [22, -2], [8, 2], [8, 10], [16, 18], [-14, 18], [-6, 10], [-6, 2], [-26, -6]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.stroke(); },
     'General Store': (g) => { g.beginPath(); g.moveTo(-8, -10); g.bezierCurveTo(-34, 8, -20, 22, 0, 22); g.bezierCurveTo(20, 22, 34, 8, 8, -10); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-8, -12); g.lineTo(-13, -22); g.lineTo(13, -22); g.lineTo(8, -12); g.closePath(); g.fill(); g.stroke(); },
@@ -8430,7 +8450,7 @@ const T3 = (() => {
   room3(642, 120, 702, 'General Store', inStore);
   BANKS.forEach((k) => room3(k.x, 160, k.x + 80, 'Bank', k.has, k.y));
   // the castle has its sign on a post beside the path
-  TOWNS.filter((t) => !t.big).forEach((t) => (t.port ? [[80, 20], [80, 165], [370, 20], [560, 20], [610, 200], [610, 345], [385, 548], [590, 548]] : [[40, 60], [500, 60], [40, 420], [500, 420]]).forEach(([a, b], i, l) => { const k = l.length > 4 ? 1.08 : 1.22; house3(t.x + a + 75 - 75 * k, t.y + b + 45 - 45 * k, 150 * k, 90 * k, { y: ground(t.x + a + 75, t.y + b + 45) - 1 }); }));
+  TOWNS.filter((t) => !t.big && !t.ford).forEach((t) => (t.port ? [[80, 20], [80, 165], [370, 20], [560, 20], [610, 200], [610, 345], [385, 548], [590, 548]] : [[40, 60], [500, 60], [40, 420], [500, 420]]).forEach(([a, b], i, l) => { const k = l.length > 4 ? 1.08 : 1.22; house3(t.x + a + 75 - 75 * k, t.y + b + 45 - 45 * k, 150 * k, 90 * k, { y: ground(t.x + a + 75, t.y + b + 45) - 1 }); }));
   // furniture inside the workshop, store and bank
   const FB = Build(), FG = Build();
   FB.box(385, 0, -530, 52, 46, 30, '#6b625a').box(385, 46, -532, 26, 60, 22, '#5a524a').box(385, 6, -515, 26, 20, 4, '#1c0f08');
@@ -11395,6 +11415,65 @@ const T3 = (() => {
     const B = Build(), M = Build(1); for (const [a, b] of [[202, 655], [388, 652]]) { const h = ground(x + a, y + b); for (const q of [-26, 26]) for (const s of [-1, 1]) B.as(2).box(x + a + q, h - 2, y + b + s * 7, 3, 40, 3, OAK, 0, s * -0.32); B.box(x + a, h + 34, y + b, 62, 3, 3, OAK); for (let i = 0; i < 6; i++) { const u = x + a - 22 + i * 9; M.as(12).ball(u, h + 24, y + b, 2.4, ['#8fa3ae', '#7390a4', '#a9b6bc'][i % 3], 3, 0.8); B.as(5).box(u, h + 30, y + b, 0.6, 5, 0.6, '#b59a64'); } solids.push([x + a - 30, y + b - 9, x + a + 30, y + b + 9]); }
     for (const [a, h, b] of [[404, 0, 454], [422, 0, 450], [412, 14, 452]]) B.as(2).box(x + a, h, y + b, 17, 14, 15, '#75522f', a * 0.03).box(x + a, h + 5, y + b, 17.6, 3, 15.6, '#5a3a20', a * 0.03); solids.push([x + 392, y + 440, x + 434, y + 462]);
     scene.add(B.mesh(), M.mesh()); }
+  // ----- Willowford -----
+  const ford3 = () => {
+    const S = Build(), M = Build(1), L = Build(), T3c = ['#a98a4e', '#9c7d44', '#b8985a', '#8f723d'], W1 = '#5a4028', W2 = '#7a5a3a', torus9 = (x, y, z, r, t, c, k = 5, sy = 1) => M.as(k).raw(new THREE.TorusGeometry(r, t, 7, 26).rotateX(Math.PI / 2).scale(1, sy, 1).translate(x, y, z).toNonIndexed(), c);
+    // a round cottage: field stones below, posts and plaster above, and a big roof of straw in steps
+    FORD.cots.forEach(([x, z, s], n) => {
+      const y = ground(x, z) - 1, a0 = Math.atan2(FORD.x - x, FORD.y - z), R = 42 * s, put = (a, r, dy, f) => f(x + Math.sin(a) * r, y + dy, z + Math.cos(a) * r, a);
+      S.as(1).cyl(x, y - 8, z, R + 2, 25, '#8a8478', 0.97, 22); S.as(5).cyl(x, y + 17, z, R - 1, 40, '#d9ccab', 1, 22);
+      for (let i = 0; i < 26; i++) put((i / 26) * 6.283, R + 1.2, (i % 2) * 8, (a, b, c) => S.as(6).ball(a, b + 4, c, 5.4, ['#98917f', '#7f796d', '#a39b89'][i % 3], 0.75));
+      for (let i = 0; i < 11; i++) { const a = a0 + 0.3 + (i / 10) * (6.283 - 0.6); put(a, R + 0.6, 14, (p, q, r) => S.as(2).box(p, q, r, 4.6, 45, 4, i % 2 ? W1 : '#654830', a)); }
+      // the door with a round top, two warm windows
+      put(a0, R - 1, 0, (p, q, r) => { S.as(1).box(p, q - 3, r, 30, 48, 8, '#8f887a', a0); });
+      put(a0, R + 3.2, 0, (p, q, r) => { S.as(2).box(p, q + 1, r, 20, 32, 2, '#6d3f26', a0); for (const k of [-6, 0, 6]) S.box(p + Math.cos(a0) * k, q + 1, r - Math.sin(a0) * k, 0.9, 36, 2.6, '#3f2415', a0); S.raw(new THREE.CylinderGeometry(10, 10, 2, 20, 1, false, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2).rotateZ(0).rotateY(a0).translate(p, q + 33, r).toNonIndexed(), '#6d3f26'); M.as(4).ball(p + Math.cos(a0) * 6.6 + Math.sin(a0) * 1.8, q + 18, r - Math.sin(a0) * 6.6 + Math.cos(a0) * 1.8, 1.5, '#d8a93a'); });
+      for (const d of [-0.95, 0.95]) put(a0 + d, R + 0.6, 25, (p, q, r, a) => { S.as(2).box(p, q - 1, r, 16, 17, 2.6, W1, a); L.box(p + Math.sin(a) * 0.9, q + 1, r + Math.cos(a) * 0.9, 12, 13, 2, '#ffcf6a', a); S.box(p + Math.sin(a) * 1.9, q + 1, r + Math.cos(a) * 1.9, 1.4, 13, 1.2, W1, a).box(p + Math.sin(a) * 1.9, q + 7, r + Math.cos(a) * 1.9, 12, 1.3, 1.2, W1, a); M.as(8); for (let i = -1; i < 2; i++) M.ball(p + Math.cos(a) * i * 5 + Math.sin(a) * 4, q - 1, r - Math.sin(a) * i * 5 + Math.cos(a) * 4, 2.6, ['#c8433a', '#e0b03a', '#8a5ac0'][(i + 1 + n) % 3]); });
+      // straw: three rings that overlap, with a ragged edge of bundles
+      const ring = (r0, y0, r1, y1, c) => S.as(5).raw(new THREE.LatheGeometry([[r0 - 3, y0 - 2], [r0, y0], [(r0 + r1) / 2 + 2, (y0 + y1) / 2 + 3], [r1, y1]].map((q) => new THREE.Vector2(...q)), 30).translate(x, y, z).toNonIndexed(), c);
+      [[R + 13, 47, R - 9, 74, 34], [R - 3, 70, R - 24, 96, 26], [R - 19, 92, 3, 119, 18]].forEach(([r0, y0, r1, y1, N], k) => {
+        ring(r0, y0, r1, y1, T3c[(k + n) % 4]);
+        for (let i = 0; i < N; i++) { const a = (i / N) * 6.283 + k * 0.1, v = ((i * 7 + k * 3) % 5) / 5; M.as(5).raw(loft([[r0 + 0.6, y0 - 4 - v * 4, 0, (r0 * 3.3) / N, 1.5], [(r0 * 2 + r1) / 3 + 2.4, y0 * 0.66 + y1 * 0.34 + 2.6, 0, (r0 * 2.7) / N, 1.5], [r1 * 0.72 + r0 * 0.28 + 2, y1 * 0.72 + y0 * 0.28 + 1.5, 0, (r0 * 1.5) / N, 0.7]], 6, 2).rotateY(a).translate(x, y, z), shade(T3c[(i + k + n) % 4], 0.9 + v * 0.22)); }
+      });
+      torus9(x, y + 115, z, 5.4, 1.7, '#7a5c30'); for (let i = 0; i < 4; i++) S.as(2).box(x, y + 112, z, 2, 19, 2, W1, i * 0.8, 0.5 * (i % 2 ? 1 : -1), 0.35 * (i < 2 ? 1 : -1));
+      // firewood, a bench or a barrel beside the door
+      put(a0 + 0.62, R + 12, 0, (p, q, r, a) => { if (n % 2) { for (let i = 0; i < 9; i++) S.as(9).raw(new THREE.CylinderGeometry(3, 3, 17, 9).rotateX(Math.PI / 2).rotateY(a).translate(p + Math.cos(a) * ((i % 4) * 6 - 9 + (i > 3 ? 3 : 0)), q + 3 + (i > 3 ? 5.2 : 0) + (i > 6 ? 5.2 : 0), r - Math.sin(a) * ((i % 4) * 6 - 9 + (i > 3 ? 3 : 0))).toNonIndexed(), ['#8a6644', '#9a7450', '#7a5838'][i % 3]); } else S.as(2).cyl(p, q, r, 8.4, 20, '#6e4a2a', 0.94, 14).as(4).cyl(p, q + 4, r, 8.8, 1.8, '#3a3632', 1, 14).cyl(p, q + 14, r, 8.6, 1.8, '#3a3632', 1, 14); });
+      for (const [a, b] of [[R + 2, R * 0.72], [R * 0.72, R + 2]]) solids.push([x - a, z - b, x + a, z + b]);
+      lamps.push([x + Math.sin(a0) * (R + 16), y + 34, z + Math.cos(a0) * (R + 16), '#ffb765', 0.7, 170]);
+    });
+    // the middle: a bronze salmon that leaps out of a stone basin
+    { const { x, y: z } = FORD, y = ground(x, z), F = Build(1), c = '#5f8f80', c2 = '#8ab8a0';
+      S.as(1).cyl(x, y - 6, z, 41, 9, '#8f897c', 1, 28).cyl(x, y + 3, z, 34, 12, '#9a9486', 1, 28).as(13).cyl(x, y + 14.4, z, 29, 1, '#3f86a0', 1, 28); torus9(x, y + 15.5, z, 31.5, 3.2, '#aaa393', 1, 0.8);
+      S.as(6).cyl(x, y + 12, z, 11, 12, '#7f7a6e', 0.7, 9).ball(x - 7, y + 15, z + 5, 7, '#8a8578', 0.7).ball(x + 8, y + 14, z - 4, 6, '#77726a', 0.7);
+      F.as(4).raw(loft([[-20, 21, 0, 0.8, 3], [-15, 30, 0, 2, 4.6], [-7, 41, 0, 4.6, 8.6], [5, 50, 0, 5.8, 10.4], [17, 52, 0, 5, 8.6], [26, 49, 0, 3, 5], [31, 46.5, 0, 1, 1.6]], 16, 6), c);
+      const fin = (p, k = c2) => F.raw(loft(p, 8, 4), k);
+      fin([[-18, 24, 0, 0.9, 2], [-27, 25, 0, 0.7, 6], [-33, 30, 0, 0.5, 2]]); fin([[-18, 24, 0, 0.9, 2], [-22, 15, 0, 0.7, 5], [-20, 8, 0, 0.5, 2]]); fin([[2, 57, 0, 0.9, 5], [-4, 65, 0, 0.7, 4], [-10, 67, 0, 0.4, 1]]); fin([[8, 41, 0, 0.9, 4], [3, 33, 0, 0.7, 3.4], [-2, 30, 0, 0.4, 1]]);
+      for (const q of [-1, 1]) { fin([[16, 46, q * 4, 2.6, 0.8], [12, 39, q * 9, 2.6, 0.7], [7, 35, q * 12, 0.7, 0.4]]); F.ball(25, 50.5, q * 2.9, 1.1, '#1b2a26').ball(25.4, 50.8, q * 3.3, 0.45, '#e8f4ea'); }
+      M.as(13); for (let i = 0; i < 12; i++) { const a = i * 0.524; M.ball(x + Math.cos(a) * (9 + (i % 3) * 4), y + 18 + (i % 4) * 3.4, z + Math.sin(a) * (9 + (i % 3) * 4), 1.5, '#cfeaf2', 1.5); }
+      const g = F.mesh(); g.position.set(x, y, z); g.rotation.y = 0.5; scene.add(g); solids.push([x - 36, z - 36, x + 36, z + 36]); lamps.push([x, y + 40, z, '#9fd8e8', 0.5, 160]);
+      M.as(8); for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.283; M.ball(x + Math.cos(a) * 46, ground(x + Math.cos(a) * 46, z + Math.sin(a) * 46) + 2, z + Math.sin(a) * 46, 3.2 + (i % 3), i % 2 ? '#4f7a34' : '#5d8a3e', 0.8).ball(x + Math.cos(a) * 47, ground(x, z) + 5.6, z + Math.sin(a) * 47, 1.3, ['#e0564a', '#f0d04a', '#f2eee4', '#a878d8'][i % 4]); } }
+    // the gate over the road: two carved posts, a small straw roof and the name
+    { const [x, z] = FORD.gate, g = new THREE.Group(), y = ground(x, z), B = Build(), N = Build(1);
+      for (const q of [-1, 1]) { B.as(1).box(q * 39, -6, 0, 15, 15, 15, '#8a8478').as(2).box(q * 39, 8, 0, 8, 74, 8, W1).box(q * 27, 62, 0, 5, 27, 5, W2, 0, 0, q * 0.85); N.as(2).ball(q * 39, 86, 0, 5.4, '#7a5a3a', 1.2); for (const h of [20, 48]) N.as(5).raw(new THREE.TorusGeometry(5.6, 1, 6, 14).rotateX(Math.PI / 2).scale(1, 1.6, 1).translate(q * 39, h, 0).toNonIndexed(), '#b59a64'); solids.push([x + q * 37 - 8, z - q * 17 - 8, x + q * 37 + 8, z - q * 17 + 8]); }
+      B.as(2).box(0, 78, 0, 102, 6, 6, W1); for (const s of [-1, 1]) for (let i = 0; i < 17; i++) N.as(5).raw(loft([[-56 + i * 7, 84 + (i % 3), s * 17, 4.6, 1.4], [-56 + i * 7, 98, s * 7, 4.6, 1.8], [-56 + i * 7, 104, 0, 4.4, 1.6]], 7, 3), T3c[(i * 3 + s + 1) % 4]);
+      const b = board3('Willowford', 0, 47, 4.6, 66, 22, 0); g.add(B.mesh(smat), N.mesh(), b); for (const q of [-24, 24]) { const c9 = Build().as(4).box(q, 67, 3, 0.9, 12, 0.9, '#3a3632').mesh(); g.add(c9); }
+      g.position.set(x, y, z); g.rotation.y = 0.43; scene.add(g); }
+    stall3(...FORD.stall, 0.78, -2.1);
+    [[3925, 2212], [4086, 2066], [3772, 2178], [4122, 2346]].forEach(([a, b]) => post3(a, b));
+    // by the water: fish that dry in the wind, a boat upside down, a net on poles
+    for (const [x, z, r] of [[3762, 2120, 0.75], [3842, 2226, 0.5]]) { const B = Build(), N = Build(1), g = new THREE.Group(); for (const q of [-26, 26]) for (const s of [-1, 1]) B.as(2).box(q, -2, s * 7, 3, 40, 3, W1, 0, s * -0.32); B.box(0, 34, 0, 62, 3, 3, W1).box(0, 20, 0, 56, 2, 2, W2); for (let i = 0; i < 6; i++) { N.as(12).ball(-22 + i * 9, 24, 0, 2.4, ['#c98a72', '#8fa3ae', '#d59a80'][i % 3], 3.2, 0.8); B.as(5).box(-22 + i * 9, 30, 0, 0.6, 5, 0.6, '#b59a64'); } g.add(B.mesh(), N.mesh()); g.position.set(x, ground(x, z), z); g.rotation.y = r; scene.add(g); solids.push([x - 22, z - 22, x + 22, z + 22]); }
+    { const x = 3696, z = 2156, B = Build(), g = new THREE.Group(); for (let i = 0; i < 15; i++) { const t = (i - 7) / 7.5, w = 17 * Math.sqrt(Math.max(0.03, 1 - t * t)); B.as(2).raw(new THREE.CylinderGeometry(w, w, 6.6, 16, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).scale(1, 0.78, 1).translate(0, 2, t * 46).toNonIndexed(), i % 2 ? '#7a4a2e' : '#8a5636'); } B.box(0, 12, 0, 3, 4, 92, '#4f3020'); g.add(B.mesh()); g.position.set(x, ground(x, z) - 1, z); g.rotation.y = 0.78; scene.add(g); solids.push([x - 32, z - 32, x + 32, z + 32]); }
+    // bee baskets and a vegetable garden with a low fence
+    for (const [x, z] of [[4262, 2178], [4284, 2166], [4300, 2184]]) { const y = ground(x, z); S.as(2).box(x, y - 2, z, 19, 11, 17, W2); for (let i = 0; i < 6; i++) torus9(x, y + 11 + i * 3.1, z, [7.4, 7.6, 7, 5.8, 4, 1.8][i], 2, i % 2 ? '#c8a45a' : '#b8924a'); S.as(5).ball(x, y + 16, z, 7, '#b8924a', 1.2); M.as(5).ball(x, y + 13, z + 8.6, 1.9, '#2a1c0e'); solids.push([x - 10, z - 10, x + 10, z + 10]); }
+    { const [x, z] = [4155, 2040], y = ground(x, z); for (let r = 0; r < 3; r++) { S.as(5).box(x, y - 2, z - 20 + r * 20, 82, 4.4, 11, '#5a4230'); for (let i = 0; i < 7; i++) { const a = x - 34 + i * 11.4, b = z - 20 + r * 20; if (r === 1) M.as(8).ball(a, y + 5, b, 4.4, '#7fa84a', 0.8).ball(a, y + 7, b, 2.6, '#b8d07a'); else if (r) M.as(13).ball(a, y + 4.4, b, 3.8, '#d8742a', 0.8); else M.as(8).cone(a, y + 2, b, 2.8, 9, '#5d8a3e'); } } for (const q of [-1, 1]) { for (let i = 0; i < 6; i++) S.as(2).box(x - 48 + i * 19.2, y - 2, z + q * 34, 3, 17, 3, W1); S.box(x, y + 9, z + q * 34, 98, 2.4, 2, W2).box(x + q * 48, y + 9, z, 2, 2.4, 68, W2); } solids.push([x - 49, z - 35, x + 49, z + 35]); }
+    // the jetty
+    { const B = JETTY, W = Build(), N = Build(1), G9 = Build(), c1 = ['#8a6a48', '#7d5f3f', '#94724e']; for (let t = -B.l; t < B.l; t += 7) W.as(2).box(((t * 7) % 3) * 0.6, deckY(B.x + B.ux * (t + 3), B.y + B.uy * (t + 3), B) - 3, t + 3.5, 46 + (Math.abs(t * 13) % 5), 2.6, 6.2, c1[Math.abs((t * 3) | 0) % 3]);
+      for (const q of [-1, 1]) for (const t of [-16, 14, 44]) { const y = deckY(B.x + B.ux * t, B.y + B.uy * t, B); W.cyl(q * 23, -44, t, 3.2, 44 + y + 12, '#5f4630', 0.92, 10); N.as(5).raw(new THREE.TorusGeometry(3.7, 0.7, 6, 14).rotateX(Math.PI / 2).translate(q * 23, y + 6, t).toNonIndexed(), '#b59a64'); }
+      const y = deckY(B.x + B.ux * 42, B.y + B.uy * 42, B); W.box(-17, y, 42, 4, 48, 4, W1).box(-12, y + 45, 42, 14, 3, 3, W1).as(4).cone(-6, y + 41, 42, 5, 5, '#2f2a26', 6); G9.cyl(-6, y + 32, 42, 2.8, 8, '#ffc25a', 1, 6);
+      const g = new THREE.Group(); g.add(W.mesh(), N.mesh(), G9.mesh(glow)); g.position.set(B.x, 0, B.y); g.rotation.y = Math.atan2(B.ux, B.uy); scene.add(g); lamps.push([B.x + B.ux * 40, y + 38, B.y + B.uy * 40, '#ffb765', 1, 220]); }
+    scene.add(S.mesh(smat), M.mesh(smat), L.mesh(glow));
+  };
+  ford3();
+  if (hyp(P.x - FORD.x, P.y - FORD.y) < 420) for (const [a, b, c, d] of solids) if (P.x > a - 8 && P.x < c + 8 && P.y > b - 8 && P.y < d + 8) { P.x = FORD.x; P.y = FORD.y + 76; break; }
   DECKS.filter((B) => !B.pier).forEach(bridge3);
   (() => {
     const [x, z] = WESTSPOT.camp, B = Build(), M = Build(1), G = (a, b) => ground(a, b);
@@ -14734,7 +14813,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         trees.forEach((t) => { if (!near(t.x, t.y, 40)) return; m.fillStyle = '#1f3318'; m.beginPath(); m.arc(t.x + 3, t.y + 4, 21, 0, 7); m.fill(); m.fillStyle = '#39592a'; m.beginPath(); m.arc(t.x, t.y, 19, 0, 7); m.fill(); m.fillStyle = '#527a3a'; m.beginPath(); m.arc(t.x - 5, t.y - 6, 9, 0, 7); m.fill(); });
         return c;
       }
-      const BRIDGES9 = () => (BRIDGES9.l ||= [...PIERS.map((B) => [B.x, B.y, B.x - B.ux * 100, B.y - B.uy * 100, 44])]);
+      const BRIDGES9 = () => (BRIDGES9.l ||= [[JETTY.x + 30, JETTY.y - 30, JETTY.x - 32, JETTY.y + 33, 30], ...PIERS.map((B) => [B.x, B.y, B.x - B.ux * 100, B.y - B.uy * 100, 44])]);
       const miniCave = (d) => (mini.caves[d.name] ||= { rooms: d.rooms().map((r) => r[0]), halls: d.halls().map(([x, y, w, h, t]) => (t === 'v' ? [[x, y - 30], [x + w, y - 30], [x + w, y + h + 30], [x, y + h + 30]] : [[x - 30, y], [x + w + 30, y], [x + w + 30, y + h], [x - 30, y + h]])) });
       function miniDraw(t) {
         if (ex.noMini && ex.noXp) return;
