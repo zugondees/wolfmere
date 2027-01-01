@@ -1,8 +1,17 @@
 {
-  "version": "1.23",
-  "sha256": "f7f0f4c108803a39e7c41d1a7a0a17e0e5f8498f7d29c90cf06ce1e79000066d",
-  "size": 2862851,
+  "version": "1.24",
+  "sha256": "d17752b4db05f09efbc418588ceba30c2f61e3232899896133062a92b3bbabb0",
+  "size": 2863391,
   "news": [
+    {
+      "title": "Fair fighting styles",
+      "date": "January 1, 2027",
+      "items": [
+        "Melee hits much harder and is now a little stronger than the bow. The staff is stronger at low and middle levels",
+        "Attack, Strength and Defence get 3 times as much XP, and Magic gets 30% more",
+        "Weak spots matter more: 30% extra damage with the bow or staff, and 20% with melee"
+      ]
+    },
     {
       "title": "A nicer square in Stonehaven",
       "date": "January 1, 2027",
@@ -97,15 +106,6 @@
         "Yew and magic trees now stand together in groves of about 8",
         "Every grove has one icon on the minimap and the world map",
         "Point at it to see the logs and the Woodcutting level you need"
-      ]
-    },
-    {
-      "title": "Icons on the maps",
-      "date": "January 1, 2027",
-      "items": [
-        "Icons for fish, ore, furnace, anvil, banks, shops, altars and slayer masters on the minimap and the world map",
-        "Point at a fishing pool or a rock to see what you get and the level you need",
-        "You can zoom in further on the world map"
       ]
     }
   ]

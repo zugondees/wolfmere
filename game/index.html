@@ -2394,7 +2394,7 @@
       };
       // Accuracy grows with the skill you attack with, from 60% to 85%. Monsters above that level are harder to hit.
       // A hit that lands does anything from 1 to your max hit.
-      const AIM = { melee: 'Attack', ranged: 'Ranged', magic: 'Magic' }, ROLL = 1;
+      const AIM = { melee: 'Attack', ranged: 'Ranged', magic: 'Magic' }, ROLL = 1, WEAKUP = { melee: 1.2, ranged: 1.3, magic: 1.3 }, XPUP = { melee: 3, magic: 1.3, ranged: 1 }, STYLEUP = { melee: [1.27, (l) => Math.min(48, l * 0.65)], magic: [1, (l) => Math.min(25, 5 + l * 0.5)], ranged: [1, () => 0] };
       let hitTop = 0, dotTick = 0;
       const accuracy = (k, lvl = 0) => { const l = lv(AIM[k]) + styleBonus(AIM[k]); return Math.max(0.25, Math.min(1, 0.6 + l / 400 - Math.max(0, lvl - l) / 200 + (k === 'melee' ? brewPart('Attack') : 0))); };
       // 10% more damage from one combat style
@@ -2414,7 +2414,7 @@
         // no free XP from inside a town, or from a monster that is walking home and healing
         if (w.dead || w.back || safe()) return;
         const power = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[hitKind];
-        d += lv(power) + styleBonus(power) - 1 + brewHit(hitKind);
+        { const [k, f] = STYLEUP[hitKind], m = d / P.dmg; d = (d + lv(power) + styleBonus(power) - 1 + brewHit(hitKind)) * k + f(lv(power)) * m; }
         if (Date.now() < fury) d *= 1.25;
         d *= 1 + prayPart(hitKind);
         if (!cheat.kill) {
@@ -2423,7 +2423,7 @@
           if (dotTick || R() < accuracy(hitKind, qOf(w).lvl)) {
             d = 1 + Math.floor(R() * top);
             // the part after the point decides the chance of 1 extra, so it is 10% for small hits too
-            if (WEAK[w.k] === hitKind) d = Math.floor(d * 1.1 + R());
+            if (WEAK[w.k] === hitKind) d = Math.floor(d * WEAKUP[hitKind] + R());
             d *= 10;
           }
           else { d = 0; splats.push({ o: w, x: w.x, y: w.y, n: 0, t: Date.now(), dx: R() * 20 - 10 }); }
@@ -2436,7 +2436,7 @@
         meterHit(abHit || (hitKind === 'melee' ? 'Melee attacks' : hitKind === 'ranged' ? 'Bow attacks' : 'Staff attacks'), Math.max(0, dealt), w);
         if (dealt > 0 && !K[w.k].dummy) {
           const trains = styleFor(hitKind).trains;
-          trains.forEach((n) => gain(n, (dealt * rate) / trains.length));
+          trains.forEach((n) => gain(n, (dealt * rate * XPUP[hitKind]) / trains.length)); // melee has three skills to train, so each one goes three times as fast
           gain('Hitpoints', (dealt * rate) / 3);
         }
       };
@@ -2534,7 +2534,7 @@
           });
       };
       // the most a hit can do now, before prayers
-      const normalHit = (m = 1) => { const q = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[kind()]; return Math.max(1, Math.ceil(((P.dmg * m + lv(q) + styleBonus(q) - 1 + brewHit(kind())) * ROLL) / 10 - 1e-6)); };
+      const normalHit = (m = 1) => { const q = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[kind()]; const [k, f] = STYLEUP[kind()]; return Math.max(1, Math.ceil((((P.dmg * m + lv(q) + styleBonus(q) - 1 + brewHit(kind())) * k + f(lv(q)) * m) * ROLL) / 10 - 1e-6)); };
       let gearPanel = () => {
         $('gear').innerHTML =
           'Character<div id="slots">' +
@@ -14084,7 +14084,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         stip.hidden = true;
         const info = mk('p', 'l-info');
         info.append(`Level ${lvlText(k)}, ${placeOf(k)}. ${Math.ceil(q.hp / 10).toLocaleString('en')} health.`);
-        if (WEAK[k]) info.append(mk('br'), `Weak to ${WEAKNAME[WEAK[k]]}: 10% more damage.`);
+        if (WEAK[k]) info.append(mk('br'), `Weak to ${WEAKNAME[WEAK[k]]}: ${Math.round(WEAKUP[WEAK[k]] * 100 - 100)}% more damage.`);
         if (q.sl) info.append(mk('br'), `Needs Slayer level ${q.sl}.`);
         el.append(mk('h3', '', q.n), info);
         const rate = (p) => (p >= 0.995 ? 'Always' : p < 0.1 ? `${rateText(p)} (${percent(p)})` : percent(p));
@@ -14145,7 +14145,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           });
         });
         const q = K[logAt], kills = ex.log.kills[logAt] || 0, grid = mk('div', 'l-grid'), info = mk('p', 'l-info');
-        info.append(`Level ${lvlText(logAt)}, ${placeOf(logAt)}${q.sl ? `. Needs Slayer level ${q.sl}` : ''}.`, mk('br'), ...(WEAK[logAt] ? [`Weak to ${WEAKNAME[WEAK[logAt]]}: 10% more damage.`, mk('br')] : []), `Kills: ${kills.toLocaleString('en')}`);
+        info.append(`Level ${lvlText(logAt)}, ${placeOf(logAt)}${q.sl ? `. Needs Slayer level ${q.sl}` : ''}.`, mk('br'), ...(WEAK[logAt] ? [`Weak to ${WEAKNAME[WEAK[logAt]]}: ${Math.round(WEAKUP[WEAK[logAt]] * 100 - 100)}% more damage.`, mk('br')] : []), `Kills: ${kills.toLocaleString('en')}`);
         const slot = (icon, n, p, count, card) => {
           const d = mk('div', 'l-item' + (count ? ' got' : '')), pic = mk('div', 'l-pic', icon);
           if (count && tint[n]) pic.style.background = tint[n];
