@@ -477,6 +477,11 @@
       #qlog .q-name:hover { filter: brightness(1.35); text-decoration: underline; }
       .q-info { margin: 2px 0 6px 2px; padding: 5px 9px; border-left: 2px solid #6b5838; background: #191510; font-size: 13px; line-height: 1.4; }
       .q-info p { margin: 3px 0; } .q-now { color: #f7e9a0; } .q-pay { color: #d9b56a; }
+      #qlog .q-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; margin: 5px 0 3px; padding: 0 9px; text-align: left; font: 15px MedievalSharp, Georgia, serif; color: #ff9a2e; background: linear-gradient(#3a322a, #241f1a); border: 1px solid #5d4e36; border-radius: 3px; }
+      #qlog .q-head::before { content: ''; width: 7px; height: 7px; margin: -3px 2px 0 0; border: solid #e2c27a; border-width: 0 2px 2px 0; transform: rotate(45deg); } #qlog .q-head[aria-expanded=false]::before { transform: rotate(-45deg); margin-top: 0; }
+      #qlog .q-head i { margin-left: auto; font-style: normal; font-size: 13px; color: #b9ab8c; } #qlog .q-head:hover { border-color: #b98a3a; }
+      .q-task { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: baseline; padding: 7px 12px 8px; font: 14px MedievalSharp, Georgia, serif; color: #d8ccb0; background: linear-gradient(#2c1a16, #1c110e); border-bottom: 1px solid #5d4e36; }
+      .q-task small { grid-column: 1 / -1; font-size: 12.5px; color: #e0684a; } .q-task b { font: 17px MedievalSharp, Georgia, serif; color: #ffe28a; } .q-task .q-where { grid-column: 1 / -1; color: #b9ab8c; }
       .q-foot { padding: 5px; text-align: center; font-size: 12px; color: #b9ab8c; border-top: 1px solid #5d4e36; }
       #log { left: 8px; bottom: 66px; width: 340px; max-width: calc(100% - 66px); box-sizing: border-box; padding: 0; pointer-events: auto; background: #0c0a0899; border: 1px solid #5d4e3699; text-shadow: 1px 1px 0 #000, 0 0 2px #000; font-size: 14px; line-height: 1.35; }
       .c-list { height: 112px; overflow-y: auto; direction: rtl; padding: 4px 6px; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #7a6440 #0c0a0899; overflow-wrap: anywhere; user-select: text; }
@@ -3966,10 +3971,27 @@ const DUNGEONMAPS = [
 ];
 // ----- icons on both maps -----
 // what something is on the map: [picture, colour behind it], or null
-const mapKind = (o) => (o.type === 'Trees' ? ['@' + TREENAMES[o.w], ['#c2d08a', '#5c5490', '#8a5a48'][o.w - 4]] : o.need ? ['@Slayer', '#8a2c22'] : o.n === 'Merchant' ? ['@Store', '#7d6648'] : o.fire ? null : { Fishing: [o.name, '#3a86c0'], Mining: [o.name, '#8a7358'], Furnace: ['@Furnace', '#7d6648'], Forge: ['@Smithing', '#7d6648'], Craft: ['@Crafting', '#7d6648'], Bank: ['Stolen coins', '#7a5a22'], Store: ['@Store', '#7d6648'], Shop: ['@Store', '#7d6648'], Altar: ['@Prayer', '#5a4c8c'], Cooking: ['@Cooking', '#7d6648'], Mill: ['Flour', '#7d6648'], Wheat: o === WHEAT[6] ? ['Wheat', '#64803a'] : null }[o.type] || null);
+const mapKind = (o) => (o.quest ? { '!': ['!', '#d8402a'], '?': ['?', '#4faa4a'], '..': ['..', '#6f7f92'], x: ['x', '#f4dfae'] }[o.quest] : o.type === 'Trees' ? ['@' + TREENAMES[o.w], ['#c2d08a', '#5c5490', '#8a5a48'][o.w - 4]] : o.need ? ['@Slayer', '#8a2c22'] : o.n === 'Merchant' ? ['@Store', '#7d6648'] : o.fire ? null : { Fishing: [o.name, '#3a86c0'], Mining: [o.name, '#8a7358'], Furnace: ['@Furnace', '#7d6648'], Forge: ['@Smithing', '#7d6648'], Craft: ['@Crafting', '#7d6648'], Bank: ['Stolen coins', '#7a5a22'], Store: ['@Store', '#7d6648'], Shop: ['@Store', '#7d6648'], Altar: ['@Prayer', '#5a4c8c'], Cooking: ['@Cooking', '#7d6648'], Mill: ['Flour', '#7d6648'], Wheat: o === WHEAT[6] ? ['Wheat', '#64803a'] : null }[o.type] || null);
 const medals = {}, dim9 = (c) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join('');
 // a round medallion with a gold rim; r = half its size on the screen
+// quests have no medallion: a yellow mark for a person, grey while you are still busy, and a little blue circle where you have to be
+function questSign(m, s, x, y, r) {
+  m.save();
+  m.lineJoin = 'round';
+  if (s === 'x') {
+    const c = r * 0.5;
+    m.beginPath(); m.arc(x, y, c, 0, 7); m.fillStyle = '#4aa8ffaa'; m.fill();
+    m.lineWidth = r * 0.34; m.strokeStyle = '#0b1c33'; m.stroke();
+    m.lineWidth = r * 0.17; m.strokeStyle = '#7cc8ff'; m.stroke();
+  } else {
+    m.fillStyle = s === '..' ? '#c9c5ba' : '#ffe04a'; m.strokeStyle = '#140c06';
+    if (s === '!') { const p = (a, b) => m.lineTo(x + a * r, y + b * r); m.beginPath(); p(-0.25, -0.98); p(0.25, -0.98); p(0.13, 0.28); p(-0.13, 0.28); m.closePath(); m.moveTo(x + r * 0.22, y + r * 0.74); m.arc(x, y + r * 0.74, r * 0.22, 0, 7); m.lineWidth = r * 0.4; m.stroke(); m.fill(); }
+    else { m.textAlign = 'center'; m.font = `${r * 2.15}px MedievalSharp, Georgia, serif`; m.lineWidth = r * 0.44; m.strokeText('?', x, y + r * 0.74); m.lineWidth = r * 0.1; m.strokeStyle = m.fillStyle; m.strokeText('?', x, y + r * 0.74); m.fillText('?', x, y + r * 0.74); }
+  }
+  m.restore();
+}
 function medal(m, [pic, back], x, y, r) {
+  if (pic.length < 3) return questSign(m, pic, x, y, r);
   let c = medals[pic + back];
   if (!c) {
     const at = SHEETIMG.at(pic);
@@ -3985,9 +4007,37 @@ function medal(m, [pic, back], x, y, r) {
   m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high';
   m.drawImage(c, x - r, y - r, r * 2, r * 2);
 }
+// the quests on a map. d = the dungeon map you look at, or nothing for the world
+const questFolk = (n) => (n === 'Marshal Ada' ? npc : [...givers, ...FOLK].find((o) => o.n === n));
+function questMarks(d) {
+  const out = [];
+  if (!d && mq.s < 2) out.push({ quest: !mq.s ? '!' : mqDone() ? '?' : '..', x: TILDA.x, y: TILDA.y, who: TILDA, q: { n: 'The Smith’s Apprentice' }, c: { who: () => ({ n: 'Tilda' }), prog: () => mqText() } });
+  CHAINS.forEach((c) => {
+    const q = c.now(); if (!q) return;
+    const s = c.st(), who = questFolk(c.who(q).n), ready = c.ready();
+    if (who && !d) out.push({ quest: !s.s ? '!' : ready ? '?' : '..', x: who.x, y: who.y, who, q, c });
+    if (!s.s || ready || !q.spots) return;
+    q.spots.forEach(([x, y], i) => {
+      if (s.got.includes(i)) return;
+      const home = DUNGEONMAPS.find((m) => m.at({ x, y }));
+      if (d) { if (home === d) return void out.push({ quest: 'x', x, y, q, c }); const g = home && d.gate && d.gate().find((t) => t[1] === home.name); if (g) out.push({ quest: 'x', x: g[0][0], y: g[0][1], q, c }); return; }
+      const door = home ? { 'Hollow Crypt': CRYPT, 'Saltdeep Mine': MINE, 'Withered Abbey': ABBEY, "Dragon's Lair": LAIR }[home.name] || SEWER : { x, y };
+      out.push({ quest: 'x', x: door.x, y: door.y, q, c });
+    });
+  });
+  return out;
+}
+// the same quest close together is one icon; icons that overlap move apart
+function questIcons(l, r, fixed = []) {
+  const out = [];
+  l.forEach((o) => { if (o.quest === 'x' && out.some((p) => p.o.quest === 'x' && p.o.q === o.q && hyp(p.x - o.px, p.y - o.py) < r * 1.9)) return; out.push({ x: o.px, y: o.py, o }); });
+  spread9([...fixed, ...out], r);
+  return out;
+}
 // the window next to your mouse: what is here, what you get from it and the level you need
 function mapCard(l) {
   const o = l[0], line = (n, lvl, skill) => `<div class="maprow"><span>${icons[n] || ''}</span><b>${n}</b><em class="${lv(skill) < lvl ? 'down' : ''}">Level ${lvl}</em></div>`, head = (t) => `<div class="ic-name">${t}</div>`;
+  if (o.quest) return head(o.q.n) + `<div>${o.quest === '!' ? `${o.c.who(o.q).n} has a quest for you` : o.quest === '?' ? `Go back to ${o.c.who(o.q).n}` : o.quest === 'x' ? o.c.prog(o.q) : `${o.c.who(o.q).n}<br>${o.c.prog(o.q)}`}</div>`;
   if (o.type === 'Fishing') { const f = [...new Set(l.flatMap((n) => (n.mix ? n.mix.map((q) => q[0]) : [n.name.replace('Raw ', '')])))].sort((a, b) => FISH[a][0] - FISH[b][0]); return f.map((n) => line('Raw ' + n, FISH[n][0], 'Fishing')).join(''); }
   if (o.type === 'Mining') { const q = {}; l.forEach((n) => (q[n.name] = n.req)); return Object.entries(q).sort((a, b) => a[1] - b[1]).map(([n, r]) => line(n, r, 'Mining')).join(''); }
   if (o.type === 'Trees') return [...new Set(l.map((g) => g.w))].sort().map((w) => line(WOOD[w][0], WOOD[w][1], 'Woodcutting')).join('');
@@ -4066,6 +4116,7 @@ function drawDungeon(m, v, X, Y, big, d) {
     text(w.n, a, b + 25 * big, 11.5, dead ? '#6f6250' : '#7a1008');
     if (!dead) lvPlate(m, `Lv ${K[w.k].lvl}`, K[w.k].lvl, a, b + 38 * big, 11 * big);
   });
+  { const r = 11 * big; questIcons(questMarks(d).map((o) => Object.assign(o, { px: A(o.x), py: B(o.y) })), r).forEach(({ x, y, o }) => { medal(m, mapKind(o), x, y, r); mapTips.push([x, y, r, [o]]); }); }
   if (!d.at(P)) return; // only looking
   // you, with an arrow for where the camera looks
   const a = A(P.x), b = B(P.y), g = T3 ? T3.G.yaw : 0;
@@ -4188,6 +4239,10 @@ drawMap = () => {
   lair3(ABBEY, 'Withered Abbey', 'Withered Abbey', 17);
   lair3(MINE, 'Saltdeep Mine', 'Saltdeep Mine', 17);
   write('THE GREY SEA', X(350), Y(42), 18);
+  {
+    const r = 11 * big, sx = (o) => X(o.x / MU), sy = (o) => Y((o.y + CITY.h) / MU), doors = [CRYPT, SEWER, LAIR, ABBEY, MINE].map((o) => ({ x: sx(o), y: sy(o), fixed: 1 }));
+    questIcons(questMarks().map((o) => Object.assign(o, { px: sx(o), py: sy(o) })), r, doors).forEach(({ x, y, o }) => { if (x < -r || y < -r || x > MW + r || y > AH + r) return; medal(m, mapKind(o), x, y, r); mapTips.push([x, y, r, [o]]); });
+  }
   const [a, b] = mapMe();
   [[7, '#fff'], [5, '#2f7fe0']].forEach(([r, col]) => {
     m.fillStyle = col;
@@ -13488,12 +13543,18 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         const el = $('qlog'), l = questList(), old = el.querySelector('.q-list'), top = old ? old.scrollTop : 0;
         const mk = (t, c, x) => { const d = document.createElement(t); if (c) d.className = c; if (x != null) d.textContent = x; return d; };
         el.textContent = '';
-        const list = mk('div', 'q-list'), real = l.filter((q) => !q.hunt);
-        el.append(mk('div', 'q-title', 'Quest List'), list);
+        const list = mk('div', 'q-list'), real = l.filter((q) => !q.hunt), h = ex.hunt, task = mk('div', 'q-task');
+        task.append(mk('small', '', 'Slayer task'), mk('b', '', h ? K[h.k].n : 'No task'), mk('span', '', h ? `${h.n - h.left}/${h.n} slain` : 'Visit a slayer master'), ...(h ? [mk('span', 'q-where', placeOf(h.k).replace(/^./, (c) => c.toUpperCase()))] : []));
+        el.append(mk('div', 'q-title', 'Quest List'), task, list);
+        ex.qFold ||= { 0: 1, 2: 1 }; // closed groups
         [['In Progress', 1], ['Not Started', 0], ['Completed', 2]].forEach(([t, st]) => {
-          const part = l.filter((q) => q.state === st);
+          const part = real.filter((q) => q.state === st);
           if (!part.length) return;
-          list.append(mk('div', 'q-head', t));
+          const shut = !!ex.qFold[st], hd = mk('button', 'q-head', t);
+          hd.append(mk('i', '', part.length)); hd.setAttribute('aria-expanded', !shut);
+          hd.onclick = () => { if (shut) delete ex.qFold[st]; else ex.qFold[st] = 1; saveEx(); questPanel(); };
+          list.append(hd);
+          if (shut) return;
           part.forEach((q) => {
             const id = q.hunt ? 'hunt' : q.n, b = mk('button', 'q-name q' + st, q.n + (q.ready ? ' (ready)' : ''));
             b.onclick = () => { questOpen = questOpen === id ? '' : id; questPanel(); };
@@ -14629,6 +14690,8 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (!cave) LAKES.forEach((L) => { if (!inR(L)) return; const l = L.pools9 ||= nodes.filter((n) => lakeOf(n) === L); if (l.length) low9.push([...at(L), 6, l, mapKind(l[0])]); });
         GROVES.forEach((g) => { if (inR(g)) low9.push([...at(g), 7, [g], mapKind(g)]); });
         const folk9 = who9().filter((o) => mapKind(o) && inR(o)).map((o) => [...at(o), 7.5, [o], mapKind(o)]);
+        if (t > (mini.questAt || 0)) { mini.questAt = t + 500; mini.quests = questMarks(cave); }
+        { const r = 8, l = (mini.quests || []).map((o) => { const w = o.who, p = w && w.inside && !w.inside(P.x, P.y) && w.door ? w.door : o; return inR(p) ? Object.assign({}, o, { px: at(p)[0], py: at(p)[1] }) : null; }).filter(Boolean); questIcons(l, r).forEach(({ x, y, o }) => high9.push([x, y, r, [o], mapKind(o)])); }
         { const l = [...high9, ...folk9].map((q) => ({ x: q[0], y: q[1], q })); spread9(l, 7.5); l.forEach((o) => { o.q[0] = o.x; o.q[1] = o.y; }); high9.push(...folk9); }
         [...low9, ...high9].forEach(([x, y, r, , k9]) => medal(m, k9, x, y, r));
         mini.tips = [...low9, ...high9].reverse();
@@ -14636,9 +14699,9 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         lootBags.forEach((b) => dot(b, 2, '#ff9a4a'));
         wolves.forEach((w) => { if (!w.dead) dot(w, K[w.k].boss ? 4 : 2.2, K[w.k].boss ? '#ff4a2a' : '#e8533a'); });
         const who = [npc, VEX, ...givers, ...FOLK].filter((o) => !o.inside || o.inside(P.x, P.y));
-        who.forEach((o) => mapKind(o) || dot(o, 2.3, '#ffe04a'));
+        who.forEach((o) => mapKind(o) || (mini.quests || []).some((q) => q.who === o) || dot(o, 2.3, '#ffe04a'));
         if (ex.pet && K[ex.pet]) dot(pet, 1.8, '#7fe08a');
-        if (t > mini.markAt) { mini.markAt = t + 500; mini.marks = [npc, VEX, ...givers, ...FOLK].filter((o) => o.mark && o.mark()).map((o) => [o, o.mark()]); }
+        if (t > mini.markAt) { mini.markAt = t + 500; mini.marks = [npc, VEX, ...givers, ...FOLK].filter((o) => o.mark && o.mark() && !(mini.quests || []).some((q) => q.who === o)).map((o) => [o, o.mark()]); }
         m.font = '13px MedievalSharp, Georgia, serif'; m.textAlign = 'center'; m.lineJoin = 'round';
         mini.marks.forEach(([o, s]) => { const p = o.inside && !o.inside(P.x, P.y) && o.door ? o.door : o; if (!inR(p)) return; const q9 = high9.find((q) => q[3][0] === o), [x, y] = q9 || at(p); m.lineWidth = 3; m.strokeStyle = '#0d0a08'; const u = mapKind(o) ? 7 : 4; m.strokeText(s, x, y - u); m.fillStyle = '#ffe04a'; m.fillText(s, x, y - u); });
         // the name of the city or village you are in or close to; it stays on the map while you walk through it

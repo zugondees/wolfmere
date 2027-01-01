@@ -1,8 +1,16 @@
 {
-  "version": "1.21",
-  "sha256": "1356fd2f7d8bef804be6c1d45bbea17ca05e7ffe637126c3f76e51d77fcb3aab",
-  "size": 2855669,
+  "version": "1.22",
+  "sha256": "aca26e35d8f5ebcb599345b1ab754f9cebf0774cdfaf5ab3644cc6931b1f8ef2",
+  "size": 2861884,
   "news": [
+    {
+      "title": "Quests on the map",
+      "date": "January 1, 2027",
+      "items": [
+        "Both maps show who has a quest for you (!), who waits for you (?) and where you have to go (a blue circle)",
+        "The quest list has drop-down menus, with your slayer task always on top"
+      ]
+    },
     {
       "title": "Instant teleports and Father Anselm",
       "date": "January 1, 2027",
@@ -98,16 +106,6 @@
         "Slayer monsters attack you, whatever your Slayer level is",
         "No more lock and Slayer level above their name: right-click and Inspect to see it",
         "Gloomcaps can be fought from Slayer level 1"
-      ]
-    },
-    {
-      "title": "A medieval lettertype",
-      "date": "January 1, 2027",
-      "items": [
-        "All text in the game has a new medieval lettertype",
-        "A cleaner slayer window with a picture of the monster",
-        "Click logs to see Firemaking and Fletching under their own names",
-        "Right-click Light a fire to light 1, 5, 10, X or all"
       ]
     }
   ]
