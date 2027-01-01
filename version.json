@@ -1,8 +1,17 @@
 {
-  "version": "1.20",
-  "sha256": "e47bf515b8ffb148bc44a7a962facab17e64b093b4f3e2a56f3956a9277a4714",
-  "size": 2854255,
+  "version": "1.21",
+  "sha256": "1356fd2f7d8bef804be6c1d45bbea17ca05e7ffe637126c3f76e51d77fcb3aab",
+  "size": 2855669,
   "news": [
+    {
+      "title": "Instant teleports and Father Anselm",
+      "date": "January 1, 2027",
+      "items": [
+        "Teleports work at once",
+        "After his last quest, Father Anselm turns notes of bones back into bones",
+        "Rat tails are gone. You get 4 gold for each one you still had"
+      ]
+    },
     {
       "title": "Real skeletons",
       "date": "January 1, 2027",
@@ -99,16 +108,6 @@
         "A cleaner slayer window with a picture of the monster",
         "Click logs to see Firemaking and Fletching under their own names",
         "Right-click Light a fire to light 1, 5, 10, X or all"
-      ]
-    },
-    {
-      "title": "Right-click everything",
-      "date": "January 1, 2027",
-      "items": [
-        "Right-click trees, rocks, fishing spots, bodies, fires and buildings",
-        "Inspect shows what you get, the level you need and the XP",
-        "Choose how many to cook: 1, 5, 10, X or all",
-        "No more text next to your mouse in the world"
       ]
     }
   ]
