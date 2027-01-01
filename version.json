@@ -1,8 +1,18 @@
 {
-  "version": "1.19",
-  "sha256": "efd092ef6062d21e633d8516ca06aaa0c0800d50651beac66bb5f91750e50a60",
-  "size": 2830437,
+  "version": "1.20",
+  "sha256": "e47bf515b8ffb148bc44a7a962facab17e64b093b4f3e2a56f3956a9277a4714",
+  "size": 2854255,
   "news": [
+    {
+      "title": "Real skeletons",
+      "date": "January 1, 2027",
+      "items": [
+        "Skeletons are made of real bones now, and there are 3 new kinds in the Gravemarsh: warrior, archer and mage",
+        "New level 15 weapons: the Bone bow from the archer and the Bone staff from the mage. The Bone cleaver is level 15 too",
+        "Bows have new levels and damage: Oak 10, Willow 20, Maple 30, Yew 40, Magic 50 and Dragon 60",
+        "You hold the Bone cleaver and the Harvest sickle the right way around"
+      ]
+    },
     {
       "title": "See your stuns and slows",
       "date": "January 1, 2027",
@@ -99,21 +109,6 @@
         "Inspect shows what you get, the level you need and the XP",
         "Choose how many to cook: 1, 5, 10, X or all",
         "No more text next to your mouse in the world"
-      ]
-    },
-    {
-      "title": "Slayer, new abilities and AFK crafting",
-      "date": "January 1, 2027",
-      "items": [
-        "Three new slayer masters: Brannoc in Fenholm, Ysolde in Highmere and Orrik in Wyrmhaven",
-        "13 new slayer monsters, each with its own item",
-        "Finished hunts give bonus XP and slayer points",
-        "New abilities: Frost bolt, Stunning blow and Eagle focus, and new levels for the others",
-        "Ranged abilities no longer use arrows",
-        "Right-click to make, bury, light or skin 1, 5, 10, X or all",
-        "Everything you make takes 1 second, cooking too",
-        "Right-click a monster and choose Inspect to see its drops",
-        "Shots fly over fences, buildings block them"
       ]
     }
   ]
