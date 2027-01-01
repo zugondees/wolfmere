@@ -1,8 +1,17 @@
 {
-  "version": "1.12",
-  "sha256": "b772f319d16431a77c462ab2a5a6c8917882a5adec032939252a78e08b8ce68e",
-  "size": 2816161,
+  "version": "1.13",
+  "sha256": "9696dfdfcf57272f6cd8cbc32acb6923bd497fc8eafb52a0e23eb0ea1fbd8e60",
+  "size": 2827387,
   "news": [
+    {
+      "title": "Yew and magic groves",
+      "date": "January 1, 2027",
+      "items": [
+        "Yew and magic trees now stand together in groves of about 8",
+        "Every grove has one icon on the minimap and the world map",
+        "Point at it to see the logs and the Woodcutting level you need"
+      ]
+    },
     {
       "title": "Icons on the maps",
       "date": "January 1, 2027",
@@ -104,15 +113,6 @@
         "A calmer game menu with simple switches",
         "Set action bar keys: point at a slot and press a key",
         "Backspace removes the key of a slot"
-      ]
-    },
-    {
-      "title": "New cursor and keybinds",
-      "date": "December 31, 2026",
-      "items": [
-        "One dagger cursor for the whole game",
-        "A key you give to something else leaves the old action empty",
-        "A shorter game menu"
       ]
     }
   ]
