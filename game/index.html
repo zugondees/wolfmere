@@ -1578,7 +1578,7 @@
       const navShut = (x, y, r) => {
         if (x >= 41000) return navSolid(x, y, r) || !raidWalk(x, y);
         if (x >= 40000) return y > 2900 ? !sewerWalk(x, y, Math.max(1, r)) : navSolid(x, y, r) || x < 40024 || x > 40576 || y < 24 || y > 2376;
-        return navSolid(x, y, r) || !land({ x, y }) || (y < 0 && !headWalk(x, y));
+        return navSolid(x, y, r) || !land({ x, y }) || (y < 0 && !headWalk(x, y)) || deckShut(x, y, Math.min(r, 8));
       };
       // the same for one square, remembered (doors in dungeons can open, so those are looked at every time)
       const navCell = (i, j, r) => {
@@ -4458,6 +4458,28 @@ const DECKS = [BRIDGE];
 const bridgeAt = (x, y, B = BRIDGE) => { const a = x - B.x, b = y - B.y; return [a * B.ux + b * B.uy, b * B.ux - a * B.uy]; };
 const deckAt = (x, y) => { for (const B of DECKS) { if (Math.abs(x - B.x) > 260 || Math.abs(y - B.y) > 260) continue; const [t, s] = bridgeAt(x, y, B); if (Math.abs(t) < B.l && Math.abs(s) < B.w) return B; } return null; };
 const onBridge = (x, y) => !!deckAt(x, y);
+// the walls of a bridge, and the water right next to a bridge or pier. in: how far from the middle you can walk; out: the outside of the wall
+const deckEdge = (B) => (B.pier ? [32, 32] : B.gate ? [50, 58] : [43, 54]);
+const deckNear = (x, y) => DECKS.find((B) => Math.abs(x - B.x) < 260 && Math.abs(y - B.y) < 260 && ((q) => Math.abs(q[0]) < B.l + 6 && Math.abs(q[1]) < 100)(bridgeAt(x, y, B)));
+const deckShut = (x, y, r = 0) => {
+  const B = deckNear(x, y); if (!B) return false;
+  const s = Math.abs(bridgeAt(x, y, B)[1]), [a, b] = deckEdge(B);
+  return s > a - r && (s < b + (b > a ? r : 0) || !!(T3 && T3.ground(x, y) < -3));
+};
+// keeps you on your own side of the wall; you slide along it
+const deckHold = (px, py) => {
+  if (P.x >= 40000 || !T3 || hyp(P.x - px, P.y - py) > 100) return;
+  const R9 = 7, B = deckNear(P.x, P.y) || deckNear(px, py); if (!B) return;
+  const [t, s] = bridgeAt(P.x, P.y, B), [t0, s0] = bridgeAt(px, py, B), [a, b] = deckEdge(B);
+  const inside = Math.abs(s0) <= a - R9 + 0.5 && Math.abs(t0) < B.l + 6, put = (v) => { P.x = B.x + B.ux * t - B.uy * v; P.y = B.y + B.uy * t + B.ux * v; };
+  if (Math.abs(t) >= B.l + 6) return;
+  if (inside) { if (Math.abs(s) > a - R9 && (b > a || T3.ground(P.x, P.y) < -3)) put(Math.sign(s) * (a - R9)); return; }
+  if (!deckShut(P.x, P.y, R9)) return;
+  if (deckShut(px, py, R9)) { // you were already in the wall or above the water: back on the bridge
+    if (Math.abs(s) < b || T3.ground(P.x, P.y) < -3) put(Math.sign(s || 1) * (a - R9));
+  } else if (Math.abs(t0) >= B.l + 6) { P.x = px; P.y = py; } // against the end of the wall
+  else { put(Math.sign(s0) * Math.max(Math.abs(s), b + R9)); if (deckShut(P.x, P.y, R9)) { P.x = px; P.y = py; } }
+};
 const LAKES = [['Boarwater', 5250, 1130, 330, 1], ['Grave Mere', 6300, 4700, 370, 4], ['Thornmere', 3750, 11700, 330, 2], ['Stormpool', 1850, 19700, 300, 5], ['Crystal Lake', 10250, 23350, 390, 3], ['Shadowmere', 15700, 23250, 350, 6], ['Rustmere', -560, 3420, 300, 2], ['Cold Tarn', -720, 7050, 290, 4]].map(([n, x, y, r, s]) => ({ n, x, y, r, s }));
 const STREAMS = [
   // from the Wolfwood river, past the farm, down to the south coast
@@ -4758,6 +4780,7 @@ update = (dt) => {
     else if (land({ x: P.x, y: py })) P.y = py;
     else { P.x = px; P.y = py; }
   }
+  deckHold(px, py);
   if (onRidge(P) && hyp(P.x - px, P.y - py) < 100 && !onRidge({ x: px, y: py })) {
     if (!onRidge({ x: P.x, y: py })) P.y = py;
     else if (!onRidge({ x: px, y: P.y })) P.x = px;
@@ -7008,6 +7031,24 @@ const roadBy = (x, y, r) => { let d = 1e9; for (let i = 1; i < r.length; i++) { 
   const by = (x, y, r) => { let d = 1e9; for (let i = 1; i < r.length; i++) { const [a, b] = r[i - 1], [c, e] = r[i], l = (c - a) ** 2 + (e - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (e - b)) / l)); d = Math.min(d, hyp(a + (c - a) * t - x, b + (e - b) * t - y)); } return d; };
   const off = trees.filter((t) => t.y > 0 && t.x < 40000 && ROADS.some((r) => by(t.x, t.y, r) < 62));
   off.forEach((t) => trees.splice(trees.indexOf(t), 1));
+  // too close to another tree: it moves to the nearest open place in the same area. Murkfen stays a dense, dark wood
+  const GAP = 128, GAPFEN = 66, cells = new Map(), key = (x, y) => (x >> 7) * 4096 + (y >> 7), murk = ZONES.findIndex((z) => z.n === 'Murkfen');
+  const gapOf = (t) => (zoneAt(t) === ZONES[murk] ? GAPFEN : GAP), put = (t) => { const k = key(t.x, t.y); cells.has(k) ? cells.get(k).push(t) : cells.set(k, [t]); };
+  const roomy = (x, y, g) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of cells.get(key(x + i * 128, y + j * 128)) || []) if ((o.x - x) ** 2 + (o.y - y) ** 2 < Math.max(g, gapOf(o)) ** 2) return false; return true; };
+  const rocky = new Map(); nodes.forEach((n) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = key(n.x + i * 128, n.y + j * 128); rocky.has(k) ? rocky.get(k).push(n) : rocky.set(k, [n]); } });
+  const open = (x, y, z) => {
+    const p = { x, y };
+    return y > 60 && zoneAt(p) === z && land(p) && [[45, 0], [-45, 0], [0, 45], [0, -45]].every(([a, b]) => land({ x: x + a, y: y + b })) && sandAt(p) < 0.25 && canReach(p) && !onRoad5(p) && !townAt(p) && !inFarm(p) && offWater(p) && riverDist(x, y) > 115
+      && hyp(x - 250, y - 250) > 330 && hyp(x - 1180, y - 1420) > 100 && !TOWNS.some((o) => x > o.x - 130 && x < o.x + o.w + 130 && y > o.y - 130 && y < o.y + o.h + 130) && !(rocky.get(key(x, y)) || []).some((n) => hyp(n.x - x, n.y - y) < 95)
+      && !DECKS.some((B) => hyp(B.x - x, B.y - y) < 230) && !Object.values(WESTSPOT).some(([a, b]) => hyp(a - x, b - y) < 230) && !RUINS.some((r) => hyp(r.x - x, r.y - y) < 150) && ![CRYPT, LAIR, ABBEY, MINE].some((r) => hyp(r.x - x, r.y - y) < 200) && !ROADS.some((r) => by(x, y, r) < 62);
+  };
+  const late = [], own = new Set(['395 -705', '215 -782', '1090 -760', '948 -288']), all = trees.splice(0).sort((a, b) => (a.y < 0 && !own.has(a.x + ' ' + a.y)) - (b.y < 0 && !own.has(b.x + ' ' + b.y)));
+  // trees in towns, on the headland and in dungeons were placed by hand
+  all.forEach((t) => { if (t.y < 0 && !own.has(t.x + ' ' + t.y)) { if (roomy(t.x, t.y, 112)) { trees.push(t); put(t); } } else if (t.y <= 0 || t.x >= 40000 || townAt(t) || onIsle(t)) { trees.push(t); put(t); } else if (roomy(t.x, t.y, gapOf(t))) { trees.push(t); put(t); } else late.push(t); });
+  late.forEach((t, n) => {
+    const z = zoneAt(t), g = gapOf(t);
+    for (let r = 40; r < 900; r += 34) for (let i = 0; i < 14; i++) { const a = i * 0.4488 + n * 1.7 + r, x = Math.round(t.x + Math.cos(a) * r), y = Math.round(t.y + Math.sin(a) * r); if (roomy(x, y, g) && open(x, y, z)) { t.x = x; t.y = y; trees.push(t); put(t); return; } }
+  });
 }
 
 const CITYGAP = {}; // for every city: how far a spot is from the edge of the closest path (below 0: on it)

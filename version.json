@@ -1,8 +1,16 @@
 {
-  "version": "1.6",
-  "sha256": "ecdb5a96e6f04c06c89b682a36040b630a857d627df1809df089b92420cf777b",
-  "size": 2659775,
+  "version": "1.7",
+  "sha256": "3cfe74744832e6ebd0c816a3bcd22093563fb0aed7ea325ac14a2051c89852af",
+  "size": 2664217,
   "news": [
+    {
+      "title": "Solid bridges and roomier woods",
+      "date": "January 1, 2027",
+      "items": [
+        "You can no longer walk through the sides of bridges and piers",
+        "Trees no longer grow into each other"
+      ]
+    },
     {
       "title": "A better XP counter",
       "date": "December 31, 2026",
