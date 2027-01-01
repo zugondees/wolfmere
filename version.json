@@ -1,8 +1,15 @@
 {
-  "version": "1.18",
-  "sha256": "c60df64b21e6ae92c0c9f6d67bfb4dfa05eeb22433bbb252f826670665982fef",
-  "size": 2829410,
+  "version": "1.19",
+  "sha256": "efd092ef6062d21e633d8516ca06aaa0c0800d50651beac66bb5f91750e50a60",
+  "size": 2830437,
   "news": [
+    {
+      "title": "See your stuns and slows",
+      "date": "January 1, 2027",
+      "items": [
+        "Stunning blow, Freeze, Frost arrow and Frost bolt now show above the health bar of a monster, with the seconds left"
+      ]
+    },
     {
       "title": "Skills in a new order",
       "date": "January 1, 2027",
@@ -107,14 +114,6 @@
         "Everything you make takes 1 second, cooking too",
         "Right-click a monster and choose Inspect to see its drops",
         "Shots fly over fences, buildings block them"
-      ]
-    },
-    {
-      "title": "Solid bridges and roomier woods",
-      "date": "January 1, 2027",
-      "items": [
-        "You can no longer walk through the sides of bridges and piers",
-        "Trees no longer grow into each other"
       ]
     }
   ]
