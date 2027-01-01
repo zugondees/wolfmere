@@ -2361,7 +2361,7 @@
       // 'melee', 'ranged' or 'magic', decided by the weapon you hold
       const kindOf = (n) => (/\bbow$|bow$/i.test(n) ? 'ranged' : /staff$/i.test(n) ? 'magic' : 'melee');
       const kind = () => kindOf(weapon);
-      let hitKind = 'melee', fury = 0;
+      let hitKind = 'melee', fury = 0, furyBy = 'Battle cry';
       const STYLE_SETS = {
         melee: [
           { n: 'Accurate', icon: '⚔️', trains: ['Attack'], bonus: 3 },
@@ -3396,7 +3396,7 @@
           lv: 20,
           cd: 45,
           go: () => {
-            fury = Date.now() + 8000;
+            fury = Date.now() + 8000; furyBy = 'Battle cry';
             P.hp = Math.min(P.max, P.hp + P.max * 0.2);
           },
           tip: 'Do 25% more damage for 8 seconds and restore 20% of your health.',
@@ -5612,14 +5612,17 @@ deco = (W, H) => {
       const brewDraw = draw;
       draw = () => {
         brewDraw();
-        const l = Object.entries(ex.brew || {}), id = l.map(([, b]) => b.n).join();
+        const l = Object.entries(ex.brew || {});
+        if (Date.now() < fury) l.push(['ability', { n: furyBy, s: (fury - Date.now()) / 1000, text: 'You do 25% more damage.' }]);
+        const id = l.map(([, b]) => b.n).join();
         if (id !== brewShown) {
           brewShown = id;
+          if ($('brews').querySelector(':hover')) stip.hidden = true;
           $('brews').textContent = '';
           l.forEach(([k, b]) => {
             const d = document.createElement('div');
-            d.innerHTML = `<span>${icons[b.n]}</span><small></small>`;
-            tip(d, () => `<div class="ic-name">${POT[b.n].base}</div>${potText(b.n)}`);
+            d.innerHTML = `<span>${icons[b.text ? '@' + b.n : b.n]}</span><small></small>`;
+            tip(d, () => `<div class="ic-name">${b.text ? b.n : POT[b.n].base}</div>${b.text || potText(b.n)}`);
             d.addEventListener('pointerleave', () => (stip.hidden = true));
             $('brews').append(d);
           });
@@ -6104,7 +6107,7 @@ deco = (W, H) => {
       skill({ kind: 'ranged', slot: 6, n: 'Poison shot', lv: 30, cd: 16, range: 360, tip: () => `A poisoned arrow ${dotTip('Poison shot')}. The first hit has to land.`, go: (t) => { cast(); shoot(t, 0, { color: '#6ad04a', big: 1, dot: 'Poison shot', top: dotTop('Poison shot') }); } });
       skill({ kind: 'magic', slot: 6, n: 'Fire blast', lv: 40, cd: 12, range: 340, tip: () => `A burst of fire ${dotTip('Fire blast')}. The first hit has to land.`, go: (t) => { cast(); shoot(t, 0, { color: '#ff7a1a', big: 1, dot: 'Fire blast', top: dotTop('Fire blast') }); } });
       skill({ kind: 'melee', slot: 7, n: 'Stunning blow', lv: 10, cd: 15, range: 60, tip: () => `Hit your target for up to ${R1(0.8)} damage and stun it for 3 seconds. Bosses are stunned for 1.5 seconds.`, go: (t) => { cast(); t.stun = K[t.k].dummy ? 3 : Math.max(t.stun || 0, K[t.k].boss ? 1.5 : 3); hold9(t, 'Stunning blow'); flash({ look: 'ring', x: t.x, y: t.y, r: K[t.k].r + 26, color: '#ffe28a', dur: 0.5 }); strike('melee', t, P.dmg * 0.8); } });
-      skill({ kind: 'ranged', slot: 7, n: 'Eagle focus', lv: 20, cd: 45, tip: () => 'Do 25% more damage for 8 seconds.', go: () => { fury = Date.now() + 8000; flash({ look: 'ring', x: P.x, y: P.y, r: 70, color: '#9ae86a', dur: 0.7 }); } });
+      skill({ kind: 'ranged', slot: 7, n: 'Eagle focus', lv: 20, cd: 45, tip: () => 'Do 25% more damage for 8 seconds.', go: () => { fury = Date.now() + 8000; furyBy = 'Eagle focus'; flash({ look: 'ring', x: P.x, y: P.y, r: 70, color: '#9ae86a', dur: 0.7 }); } });
       skill({ kind: 'magic', slot: 7, n: 'Frost bolt', lv: 10, cd: 6, range: 340, tip: () => `A bolt of ice for up to ${R1(1.5)} damage. Your target walks half as fast for 5 seconds.`, go: (t) => { cast(560); shoot(t, P.dmg * 1.5, { color: '#8fdcff', big: 1, slow: 5 }); } });
       function useSlot(n) {
         const i = ab.findIndex((a) => a.slot === n && (a.kind === 'all' || a.kind === kind()));
@@ -12438,10 +12441,15 @@ const T3 = (() => {
     if (making) return;
     O.textAlign = 'center';
     [[CRYPT.x, CRYPT.y, 'Hollow Crypt (dungeon, Lv 28-50)', '#d9b8ff', 110], [LAIR.x, LAIR.y, "Dragon's Lair (raid, Lv 90-100)", '#ffb08a', 185], [MINE.x, MINE.y, 'Saltdeep Mine (dungeon, Lv 57-64)', '#bfeaf2', 135], [62060, 1600, 'Exit', '#fff', 30], [ABBEY.x, ABBEY.y, 'Withered Abbey (raid, Lv 70-76)', '#c8e88a', 250], [52060, 1850, 'Exit', '#fff', 30], [40300, 2340, 'Exit', '#fff', 30], [...SEWER.out, 'Exit', '#fff', 60], [...SEWER.gate, 'Skrit’s Court (boss, Lv 12)', '#ffb08a', 92], [...SEWER.back, 'Leave', '#fff', 84], [44000, 6440, 'Exit', '#fff', 30]].forEach(([x, y, t, c, h]) => { if (near({ x, y }, 1000)) { const p = project(x, stand(x, y) + h, y); if (p) say3(t, p, c, '14px MedievalSharp, Georgia, serif'); } });
+    const mp = project(P.x, py + (/helm$|(Dragon|Bonecaller) Helm$/.test(worn.Head || "") ? 56 : /Helm$/.test(worn.Head || "") ? 51 : 47), P.y), bars9 = [];
     wolves.forEach((w) => {
       if (w.dead || !near(w, w === target ? 1300 : K[w.k].calm && w.hp === w.max ? 120 : 620)) return;
       const q = K[w.k], a = mobs.get(w), big = MODEL[w.k] === MODEL.wolf || ['boar', 'crab', 'bear', 'frost', 'crystal', 'graveling', 'basilisk', 'spider', 'widow', 'scorpion', 'rat', 'grat', 'prat', 'ratking', 'rhound', 'rotfang', 'brinec', 'brinemaw', 'bristle', 'silkm', 'cinder', 'carap', 'prism'].includes(w.k) ? 25.5 : 49.5, p = a && project(w.x, a.g.position.y + (big * q.r) / 15, w.y);
       if (!p) return;
+      bars9.push([w, q, p]);
+    });
+    layBars(bars9, mp, dt);
+    bars9.forEach(([w, q, p]) => {
       if (q.dummy) {
         const u = w.sum, old = !u || Date.now() - u.last > 20000, sec = u && u.n > 1 ? ((u.last - u.t0) / 1000) * (u.n / (u.n - 1)) : 0;
         say3(q.n, { x: p.x, y: p.y - 20 }, '#efe4c8', '12px MedievalSharp, Georgia, serif');
@@ -12458,7 +12466,6 @@ const T3 = (() => {
       if (RAIDCAST[w.k] && w.angry && w.cast != null) { const f = Math.max(0, Math.min(1, 1 - w.cast / RAIDCAST[w.k].every)), a = Math.round(p.x - (w0 + h0 + 6) / 2), b = Math.round(p.y + 3); O.fillStyle = '#0b0a09'; O.fillRect(a - 2, b - 1, w0 + h0 + 10, 8); O.fillStyle = f > 0.85 && Math.sin(now * 22) > 0 ? '#ffe28a' : f > 0.7 ? '#ff9a2a' : '#8a5ad0'; O.fillRect(a, b + 1, (w0 + h0 + 6) * f, 4); }
       if (WEAK[w.k]) say3(`Weak to ${WEAKNAME[WEAK[w.k]]}`, { x: p.x, y: p.y + (RAIDCAST[w.k] && w.angry ? 23 : 15) }, WEAKCOL[WEAK[w.k]], '12px MedievalSharp, Georgia, serif');
     });
-    const mp = project(P.x, py + (/helm$|(Dragon|Bonecaller) Helm$/.test(worn.Head || "") ? 56 : /Helm$/.test(worn.Head || "") ? 51 : 47), P.y);
     if (mp) {
       const f = P.hp / P.max;
       lifeBar(mp, P.lvl, '#ffe28a', P.hp, P.max, 96, 18, f > 0.5 ? GREEN : f > 0.25 ? AMBER : RED);
@@ -12479,15 +12486,79 @@ const T3 = (() => {
     givers.forEach((g) => tag(g, g.n, LANDS.mark(g.n)));
     if (inHouse(P.x, P.y)) tag(TILDA, 'Tilda', mq.s === 0 ? '!' : mq.s === 1 && mqDone() ? '?' : '');
     safeSpots.forEach((s) => { const p = project(s.x, stand(s.x, s.y) + 6, s.y + s.r * 0.6); if (p) say3('SAFE', p, '#8aff9a', '20px MedievalSharp, Georgia, serif'); });
-    splats.forEach((h) => {
-      const o = h.o === P ? P : h, p = project(o.x, stand(o.x, o.y) + 26, o.y);
-      if (!p) return;
-      const y = p.y - (Date.now() - h.t) / 28, x = p.x + h.dx;
-      O.fillStyle = h.c ? h.c : !h.n ? '#2f6fb8' : h.o === P ? '#b3161b' : '#d9481c';
-      O.beginPath(); O.arc(x, y, 13, 0, 7); O.fill();
-      O.strokeStyle = '#0008'; O.lineWidth = 1.5; O.stroke();
-      O.font = '13px MedievalSharp, Georgia, serif'; O.fillStyle = '#fff'; O.fillText(h.n, x, y + 5);
+    splats.forEach((h) => drawSplat(h, splats));
+  }
+  function layBars(l, mp, dt) {
+    const put = [];
+    if (mp) put.push([mp.x - 64, mp.y - (overhead && Date.now() < overhead.until ? 60 : 38), mp.x + 64, mp.y + (prayOn.size || prayPts() < prayMax() ? 9 : 3)]);
+    l.sort((a, b) => (b[0] === target) - (a[0] === target) || b[2].y - a[2].y);
+    l.forEach(([w, q, p]) => {
+      const h = q.boss ? 19 : 16, half = Math.max(((q.boss ? 130 : 78) + h + 12) / 2, q.n.length * (q.boss ? 3.7 : 3.2)), busy = Object.keys(w.dots || {}).length || Object.keys(w.holds || {}).length;
+      const up = q.dummy ? 34 : h + 20 + (busy ? (q.boss ? 46 : 38) : 0), low = q.dummy ? 20 : (RAIDCAST[w.k] && w.angry ? 12 : 3) + (WEAK[w.k] ? 15 : 0);
+      let y = p.y, hit;
+      for (let i = 0; i < 20 && (hit = put.find((b) => p.x + half > b[0] && p.x - half < b[2] && y + low > b[1] && y - up < b[3])); i++) y = hit[1] - low - 1;
+      put.push([p.x - half, y - up, p.x + half, y + low]);
+      const want = p.y - y, was = w.barUp || 0;
+      w.barUp = Math.abs(want - was) < 0.5 ? want : was + (want - was) * Math.min(1, dt * 14); // glide to the new place
+      p.y -= w.barUp;
     });
+  }
+  // ----- hit marks: a spiked star with a gold edge for your hits, a round shield when you miss (blue) or get hurt (red), and a drop, a skull or a flame for damage over time -----
+  const SPLAT = {};
+  function splatPic(kind) {
+    if (SPLAT[kind]) return SPLAT[kind];
+    const c = SPLAT[kind] = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 192; g.translate(96, 96); g.scale(3, 3); g.lineJoin = g.lineCap = 'round';
+    const ball = (a, b, d, r = 18) => { const f = g.createRadialGradient(-4, -6, 1, 0, 0, r); f.addColorStop(0, a); f.addColorStop(0.5, b); f.addColorStop(1, d); return f; };
+    const rim = (gold) => { const f = g.createLinearGradient(-14, -16, 14, 16); (gold ? ['#fff0b0', '#d9a53a', '#7d5416', '#e9bf5c'] : ['#e8eaec', '#8f969c', '#454a50', '#a9afb5']).forEach((q, i) => f.addColorStop(i / 3, q)); return f; };
+    const RED9 = ['#ec4a3c', '#b3161b', '#5c080c'];
+    const layers = (shape, metal, inner) => { shape(1.13); g.fillStyle = '#140d09'; g.fill(); g.shadowColor = '#0000'; shape(1.05); g.fillStyle = metal; g.fill(); shape(0.87); g.fillStyle = '#1c110c'; g.fill(); shape(0.82); g.fillStyle = inner; g.fill(); g.save(); shape(0.82); g.clip(); g.fillStyle = '#ffffff1f'; g.beginPath(); g.ellipse(-3, -9, 13, 7, -0.3, 0, 7); g.fill(); g.restore(); };
+    // dark edge, a thin light edge, then the colour
+    const sticker = (path, edge, inner) => { path(); g.strokeStyle = '#140d09'; g.lineWidth = 6.4; g.stroke(); g.fillStyle = '#140d09'; g.fill(); g.shadowColor = '#0000'; path(); g.strokeStyle = edge; g.lineWidth = 3; g.stroke(); path(); g.fillStyle = inner; g.fill(); };
+    const down = (y0, y1, ...l) => { const f = g.createLinearGradient(0, y0, 0, y1); l.forEach((q, i) => f.addColorStop(i / (l.length - 1), q)); return f; };
+    g.shadowColor = '#000a'; g.shadowBlur = 9; g.shadowOffsetY = 4;
+    if (kind === 'hit' || kind === 'big') {
+      const star = (s) => { g.beginPath(); for (let i = 0; i < 20; i++) { const a = (i / 20) * 6.2832 - 1.571, r = (i % 2 ? 13.4 : i % 4 ? 18.5 : 21) * s; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); };
+      layers(star, rim(1), ball(...RED9));
+    } else if (kind === 'miss' || kind === 'hurt') {
+      const disc = (s) => { g.beginPath(); g.arc(0, 0, 15 * s, 0, 7); };
+      layers(disc, rim(0), kind === 'hurt' ? ball(...RED9) : ball('#7fb0dc', '#3f6f9f', '#1b3a5c'));
+      for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(Math.cos(i * 0.785) * 14.3, Math.sin(i * 0.785) * 14.3, 1, 0, 7); g.fillStyle = '#f2f4f6'; g.fill(); }
+    } else if (kind === 'bleed') {
+      // a big drop that drips at the bottom
+      const drip = () => { g.beginPath(); g.moveTo(0, -24); g.bezierCurveTo(4, -14, 14.5, -5, 14.5, 4.5); g.bezierCurveTo(14.5, 9, 12.4, 11.5, 11.2, 13); g.lineTo(11.2, 17.5); g.bezierCurveTo(11.2, 20.5, 7, 20.5, 7, 17.5); g.bezierCurveTo(7, 14.6, 3.4, 14.8, 3.2, 17.4); g.lineTo(3, 23.5); g.bezierCurveTo(3, 27.6, -2.8, 27.6, -2.8, 23.5); g.lineTo(-3, 17.6); g.bezierCurveTo(-3.2, 15.4, -6, 15.2, -6.4, 17); g.bezierCurveTo(-7, 20.2, -10.8, 19.4, -10.8, 16.6); g.lineTo(-10.8, 13.4); g.bezierCurveTo(-12.6, 11.4, -14.5, 9, -14.5, 4.5); g.bezierCurveTo(-14.5, -5, -4, -14, 0, -24); g.closePath(); };
+      for (const [x, y] of [[-9.6, 25], [9.8, 25.5]]) sticker(() => { g.beginPath(); g.ellipse(x, y, 1.5, 2.3, 0, 0, 7); }, '#ff8a78', '#b0151a');
+      sticker(drip, '#ff8a78', down(-24, 26, '#e8402f', '#c0181c', '#8a0d12'));
+      g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(4.6, -11); g.quadraticCurveTo(9.4, -5, 10.6, 1); g.stroke(); g.beginPath(); g.moveTo(-11.3, 2); g.quadraticCurveTo(-11.4, 9, -5.6, 12); g.stroke();
+    } else if (kind === 'poison') {
+      // a green skull: the number stands on its forehead
+      const skull9 = () => { g.beginPath(); g.moveTo(-9, 12); g.bezierCurveTo(-18, 9, -18.5, -2, -17, -8); g.bezierCurveTo(-14.5, -24, 14.5, -24, 17, -8); g.bezierCurveTo(18.5, -2, 18, 9, 9, 12); g.lineTo(8.6, 20); g.quadraticCurveTo(0, 23.5, -8.6, 20); g.closePath(); };
+      sticker(skull9, '#d6ffa0', down(-20, 22, '#a4e85a', '#5fae34', '#2f6a1c'));
+      g.fillStyle = '#10240a'; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * 7.4, 7, 4.6, 3.7, q * 0.25, 0, 7); g.fill(); }
+      g.beginPath(); g.moveTo(0, 9.4); g.lineTo(2.2, 13.4); g.lineTo(-2.2, 13.4); g.closePath(); g.fill();
+      g.strokeStyle = '#10240a'; g.lineWidth = 1.3; for (const x of [-5, -1.7, 1.7, 5]) { g.beginPath(); g.moveTo(x, 15.6); g.lineTo(x, 20.4); g.stroke(); }
+      g.fillStyle = '#c8ff6a'; for (const q of [-1, 1]) { g.beginPath(); g.arc(q * 7.4, 7.2, 1.2, 0, 7); g.fill(); }
+    } else {
+      // three tongues of flame
+      const fire9 = (s = 1, dy = 0) => { const P9 = (x, y) => [x * s, y * s + dy]; g.beginPath(); g.moveTo(...P9(5, -29)); g.bezierCurveTo(...P9(4.5, -17), ...P9(18, -11), ...P9(18, 5)); g.bezierCurveTo(...P9(18, 15), ...P9(11, 22), ...P9(0, 22)); g.bezierCurveTo(...P9(-12, 22), ...P9(-19, 14), ...P9(-18.5, 4)); g.bezierCurveTo(...P9(-18, -4), ...P9(-13.5, -8), ...P9(-12, -15)); g.bezierCurveTo(...P9(-10.5, -10), ...P9(-9, -7), ...P9(-5, -5.5)); g.bezierCurveTo(...P9(-8, -14), ...P9(-3, -24), ...P9(5, -29)); g.closePath(); };
+      sticker(() => fire9(), '#ffd35a', down(-26, 22, '#e8301f', '#f5692a', '#ffb02e'));
+      g.beginPath(); g.moveTo(-1, -6); g.bezierCurveTo(-2, 2, -11, 5, -10.5, 12); g.bezierCurveTo(-10, 18, -5, 20, 0, 20); g.bezierCurveTo(7, 20, 11, 16, 11, 11); g.bezierCurveTo(11, 7, 9, 5, 8, 1); g.bezierCurveTo(7, 4, 6, 5, 4, 6); g.bezierCurveTo(4.5, 1, 2, -3, -1, -6); g.closePath(); g.fillStyle = down(-6, 20, '#ffa23a', '#ffe67a'); g.fill();
+    }
+    return c;
+  }
+  const SPLATAT = [[0, 0], [-37, 3], [37, 3], [-19, -38], [19, -38], [-56, -34], [56, -34]];
+  function drawSplat(h, all) {
+    const o = h.o === P ? P : h, p = project(o.x, stand(o.x, o.y) + 26, o.y), age = Date.now() - h.t;
+    if (!p) return;
+    if (h.at == null) { const used = all.filter((q) => q !== h && q.o === h.o && q.at != null).map((q) => q.at); h.at = SPLATAT.findIndex((q, i) => !used.includes(i)); if (h.at < 0) h.at = 0; h.big = h.o !== P && h.n > 1 && !h.c && h.n >= realHit(); }
+    const kind = !h.n ? 'miss' : h.o === P ? 'hurt' : h.c ? (h.c === DOTS['Poison shot'].c ? 'poison' : h.c === DOTS['Fire blast'].c ? 'fire' : 'bleed') : h.big ? 'big' : 'hit', ty = { poison: -2, fire: 10, bleed: 8.5 }[kind] ?? 5.5;
+    const pop = age < 90 ? 0.5 + (age / 90) * 0.75 : age < 190 ? 1.25 - ((age - 90) / 100) * 0.25 : 1, s = pop * (kind === 'big' ? 1.4 : 1), x = p.x + SPLATAT[h.at][0], y = p.y + SPLATAT[h.at][1] - Math.sqrt(age) * 0.75, t = String(h.n);
+    O.save();
+    O.globalAlpha = Math.max(0, Math.min(1, (900 - age) / 220));
+    O.translate(x, y); O.scale(s, s);
+    O.drawImage(splatPic(kind), -32, -32, 64, 64);
+    O.font = `${t.length > 2 ? 14 : 18}px MedievalSharp, Georgia, serif`; O.textAlign = 'center'; O.lineJoin = 'round';
+    O.lineWidth = 3.6; O.strokeStyle = '#140805'; O.strokeText(t, 0, ty); O.fillStyle = kind === 'big' ? '#ffe87a' : '#fff'; O.fillText(t, 0, ty);
+    O.restore();
   }
   // houses are solid in 3D, unless you are already standing in one (old saves)
   const inSolid = (x, y) => (inKeep(x, y) && P.up ? solidsUp : solids).some(([a, b, c, d]) => x > a && x < c && y > b && y < d);

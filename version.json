@@ -1,8 +1,17 @@
 {
-  "version": "1.25",
-  "sha256": "ccfd5e76a661bd219f190c4a24f765ff154d6a5835f326429feb9d6e107b535d",
-  "size": 2864610,
+  "version": "1.26",
+  "sha256": "abb12383f215d1ef1c63c8c4986ce2254e8f1058b29b8c4631d12c7d824130d2",
+  "size": 2872838,
   "news": [
+    {
+      "title": "New hitsplats",
+      "date": "January 1, 2027",
+      "items": [
+        "New medieval hitsplats, with their own look for big hits, misses, bleeding, poison and fire",
+        "Health bars don't overlap anymore",
+        "Battle cry and Eagle focus show next to your potions, with the seconds left"
+      ]
+    },
     {
       "title": "Your exact max hit",
       "date": "January 1, 2027",
@@ -97,14 +106,6 @@
         "Melee abilities now need a melee level: the average of your Attack, Strength and Defence",
         "See your melee level in the ability book",
         "Abilities in the skill guides are sorted by level"
-      ]
-    },
-    {
-      "title": "Clearer right-click menus",
-      "date": "January 1, 2027",
-      "items": [
-        "The menu says what you do: Chop down yew tree, Mine iron rock, Fish for shrimps and anchovies",
-        "Inspect is now only for living monsters"
       ]
     }
   ]
