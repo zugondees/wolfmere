@@ -637,6 +637,7 @@
       #gear { top: calc(50% - 56px); max-height: calc(100% - 128px); box-sizing: border-box; width: 250px; overflow: auto; padding: 8px 10px; }
       #gear #slots { grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; grid-template-rows: none; gap: 4px; margin: 4px 0; }
       #gear .slot { width: 46px; height: 46px; box-sizing: border-box; }
+      #gear .gstats { display: grid; grid-template-columns: 1fr auto; margin: 8px 0 6px; padding: 5px 10px; font: 14px/23px MedievalSharp, Georgia, serif; background: #0d0b09; border: 1px solid #4d4233; border-radius: 3px; } .gstats span { color: #b9ab8c; } .gstats b { font-weight: 400; text-align: right; color: #f4ecd8; } .gstats b.up { color: #7fdc6a; } .gstats > :nth-child(n + 3) { border-top: 1px solid #2c261f; }
       #gear #styles button { padding: 2px 5px; }
       #gear #tools div { font-size: 11px; white-space: nowrap; padding: 1px 4px; }
       #sets { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; font-size: 13px; color: #e2c274; }
@@ -2533,8 +2534,10 @@
             if (t >= 0) b.style.background = MC[t];
           });
       };
-      // the most a hit can do now, before prayers
-      const normalHit = (m = 1) => { const q = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[kind()]; const [k, f] = STYLEUP[kind()]; return Math.max(1, Math.ceil((((P.dmg * m + lv(q) + styleBonus(q) - 1 + brewHit(kind())) * k + f(lv(q)) * m) * ROLL) / 10 - 1e-6)); };
+      // the most a hit can do now, before prayers. realHit: with everything that is on at this moment
+      const normalHit = (m = 1, boost = 1) => { const q = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[kind()]; const [k, f] = STYLEUP[kind()]; return Math.max(1, Math.ceil((((P.dmg * m + lv(q) + styleBonus(q) - 1 + brewHit(kind())) * k + f(lv(q)) * m) * boost * ROLL) / 10 - 1e-6)); };
+      const realHit = (m = 1) => normalHit(m, (Date.now() < fury ? 1.25 : 1) * (1 + prayPart(kind())));
+      const gearStats = () => { const row = (t, v, up) => `<span>${t}</span><b${up ? ' class="up"' : ''}>${v}</b>`, pow = { melee: 'Strength', ranged: 'Ranged', magic: 'Magic' }[kind()]; return row('Max hit', realHit(), Date.now() < fury || prayPart(kind()) || brewHit(kind())) + row('Accuracy', Math.round(accuracy(kind()) * 100) + '%', kind() === 'melee' && brewPart('Attack')) + row('Armour', Object.values(worn).reduce((a, n) => a + armour[n][1], 0)) + row('Damage blocked', Math.round((1 - (1 - blocked()) * (1 - prayPart('skin'))) * 100) + '%', prayPart('skin') || brewPart('Defence')); };
       let gearPanel = () => {
         $('gear').innerHTML =
           'Character<div id="slots">' +
@@ -2544,7 +2547,7 @@
               return `<div class="slot${n ? ' on' : ''}" style="grid-area:${r}/${c}" title="${s}: ${n || 'empty'}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></div>`;
             })
             .join('') +
-          `</div>${weapon}<br>Max hit ${normalHit()}, accuracy ${Math.round(accuracy(kind()) * 100)}%<br>Health ${P.max / 10}, armour ${Object.values(worn).reduce((a, n) => a + armour[n][1], 0)}<br>Blocks ${Math.round(blocked() * 100)}% of damage`;
+          `</div><div class="gstats">${gearStats()}</div>`;
       };
 
       // ===== SHOPS AND BUILDINGS =====
@@ -3386,7 +3389,7 @@
           cd: 6,
           range: 60,
           go: (t) => hit(t, P.dmg * 3.5),
-          tip: () => `Finish off a target that has 40% health or less, for up to ${normalHit(3.5)} damage.`,
+          tip: () => `Finish off a target that has 40% health or less, for up to ${realHit(3.5)} damage.`,
         },
         {
           n: 'Battle cry',
@@ -5436,6 +5439,7 @@ deco = (W, H) => {
       draw = () => {
         craftDraw();
         const now = Date.now();
+        if (!$('gear').hidden) { const q = $('gear').querySelector('.gstats'), h = q && gearStats(); if (q && q.look !== h) q.innerHTML = q.look = h; }
         if (carcasses.some((c) => now > c.until)) carcasses = carcasses.filter((c) => now <= c.until);
         if ((shopMode === 'craft' || shopMode === 'forge') && !$('forge').hidden && !atShop($('forge').dataset.at)) { $('forge').hidden = stip.hidden = true; closeCtx(); }
       };
@@ -6006,7 +6010,7 @@ deco = (W, H) => {
         a.el.onclick = () => use(i);
         $('bar').insertBefore(a.el, a.slot < 3 ? bandage.el : bagBtn);
       };
-      const R1 = (m) => normalHit(m);
+      const R1 = (m) => realHit(m);
       skill({ kind: 'ranged', slot: 1, n: 'Power shot', cd: 3, range: 360, tip: () => `A heavy arrow for up to ${R1(1.6)} damage.`, go: (t) => { cast(300); shoot(t, P.dmg * 1.6, { color: '#ffd23a', big: 1 }); } });
       skill({ kind: 'ranged', slot: 2, n: 'Multishot', cd: 8, tip: () => `Hit up to 3 enemies near you for up to ${R1(1.3)} damage each.`, go: () => { cast(300); closest3(P, 300).forEach((w) => shoot(w, P.dmg * 1.3)); } });
       skill({ kind: 'ranged', slot: 4, n: 'Frost arrow', lv: 10, cd: 8, range: 360, tip: () => `Freeze your target for 2.5 seconds and deal up to ${R1(1.2)} damage.`, go: (t) => { cast(300); shoot(t, P.dmg * 1.2, { color: '#8fdcff', big: 1, stun: 2.5 }); } });
@@ -6070,7 +6074,7 @@ deco = (W, H) => {
         if ((w.hp < hp || (K[w.k].dummy && w.took > 0)) && !w.dead) (w.dots ||= {})[n] = { left: q.n, t: q.gap, top: top.tick };
       };
       const dotTop = (n) => ({ first: part(DOTS[n].first), tick: part(DOTS[n].tick) });
-      const dotTip = (n) => { const q = DOTS[n]; return `for up to ${part(q.first)} damage, and up to ${part(q.tick)} more every ${q.gap} seconds for ${q.n * q.gap} seconds`; };
+      const dotTip = (n) => { const q = DOTS[n]; return `for up to ${Math.round(part(q.first) * (1 + prayPart(q.k)))} damage, and up to ${Math.round(part(q.tick) * (1 + prayPart(q.k)))} more every ${q.gap} seconds for ${q.n * q.gap} seconds`; };
       const dotUp = update;
       update = (dt) => {
         dotUp(dt);

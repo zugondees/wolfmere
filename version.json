@@ -1,8 +1,16 @@
 {
-  "version": "1.24",
-  "sha256": "d17752b4db05f09efbc418588ceba30c2f61e3232899896133062a92b3bbabb0",
-  "size": 2863391,
+  "version": "1.25",
+  "sha256": "ccfd5e76a661bd219f190c4a24f765ff154d6a5835f326429feb9d6e107b535d",
+  "size": 2864610,
   "news": [
+    {
+      "title": "Your exact max hit",
+      "date": "January 1, 2027",
+      "items": [
+        "The character window shows your exact max hit, with prayers, potions and boosts. It turns green when something makes you stronger",
+        "The window looks cleaner, and the texts of your abilities show the exact damage too"
+      ]
+    },
     {
       "title": "Fair fighting styles",
       "date": "January 1, 2027",
@@ -97,15 +105,6 @@
       "items": [
         "The menu says what you do: Chop down yew tree, Mine iron rock, Fish for shrimps and anchovies",
         "Inspect is now only for living monsters"
-      ]
-    },
-    {
-      "title": "Yew and magic groves",
-      "date": "January 1, 2027",
-      "items": [
-        "Yew and magic trees now stand together in groves of about 8",
-        "Every grove has one icon on the minimap and the world map",
-        "Point at it to see the logs and the Woodcutting level you need"
       ]
     }
   ]
