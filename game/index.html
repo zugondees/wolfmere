@@ -5426,8 +5426,9 @@ deco = (W, H) => {
         bag();
       };
       const ARROWS = {};
-      const abLevel = (a) => (a.sk === 'Melee' ? lv('Attack') + lv('Strength') + lv('Defence') : a.sk ? lv(a.sk) : P.lvl);
-      const abNeed = (a) => (a.sk === 'Melee' ? `a combined Attack, Strength and Defence level of ${a.lv}` : `${a.sk || 'combat'} level ${a.lv}`);
+      const meleeLv = () => Math.floor((lv('Attack') + lv('Strength') + lv('Defence')) / 3);
+      const abLevel = (a) => (a.sk === 'Melee' ? meleeLv() : a.sk ? lv(a.sk) : P.lvl);
+      const abNeed = (a) => (a.sk === 'Melee' ? `melee level ${a.lv}, the average of Attack, Strength and Defence. Yours is ${meleeLv()}` : `${a.sk || 'combat'} level ${a.lv}`);
       const craftable = (n, group, icon, col, lvl, mats, xp, qty = 1) => {
         CRAFTS.push([n, lvl, mats, xp, group, qty]);
         icons[n] = icon;
@@ -7081,7 +7082,7 @@ deco = (W, H) => {
       };
       const reqOf = (n) => (wearNeed(n) || [0, 1])[1];
       const byDamage = (k) => Object.keys(weapons).filter((n) => kindOf(n) === k).sort((a, b) => weapons[a] - weapons[b]).map((n) => [reqOf(n), n, `+${real(weapons[n])} damage`]);
-      const skillsOf = (f, sk1) => ab.filter(f).sort((a, b) => a.slot - b.slot).map((a) => [a.lv || 1, null, a.n, `${a.cd} second cooldown${a.sk === 'Melee' ? '. Attack, Strength and Defence level combined' : ''}`, a]);
+      const skillsOf = (f, sk1) => ab.filter(f).sort((a, b) => (a.lv || 1) - (b.lv || 1) || a.slot - b.slot).map((a) => [a.lv || 1, null, a.n, `${a.cd} second cooldown${a.sk === 'Melee' ? `. Needs melee level ${a.lv || 1}, yours is ${meleeLv()}` : ''}`, a]);
       const aimRows = steps((l) => `${Math.round(60 + l / 4)}% of your hits land on monsters up to level ${l}`);
       const setRows = (s, d, t) => BESTSETS[s].filter((n) => SETNEED[n]).sort((a, b) => reqOf(a) - reqOf(b)).map((n) => [reqOf(n), n, `+${real(d[n])} ${t} damage, ${armour[n][1]} armour`]);
       const crafts = (g) => CRAFTS.filter((c) => c[4] === g).map(([n, l, mats, xp]) => [l, n, `${mats.map(([m, q]) => `${q} ${m}`).join(', ')}. ${xp} XP`]);
@@ -7124,8 +7125,7 @@ deco = (W, H) => {
         list.onpointerdown = (e) => e.stopPropagation(); // so the scrollbar works
         if (cur === 'Introduction') list.append(mk('p', 'g-intro', intro), mk('p', 'g-intro', `You are level ${l} with ${Math.floor(sk[n]).toLocaleString('en')} XP.${l < 99 ? ` Level ${l + 1} needs ${Math.ceil(XPT[l + 1] - sk[n]).toLocaleString('en')} more XP.` : ' That is the highest level!'}`));
         else tabs[cur].forEach(([req, item, text, small, abil, svg]) => {
-          // melee abilities unlock with your combat level instead
-          const have = (abil && !abil.sk ? P.lvl : l) >= req, row = mk('div', 'g-row' + (have ? '' : ' no')), ic = mk('span', 'g-ic');
+          const have = (abil ? abLevel(abil) : l) >= req, row = mk('div', 'g-row' + (have ? '' : ' no')), ic = mk('span', 'g-ic');
           if (item) {
             ic.textContent = icons[item];
             ic.style.background = tint[item] || MC[METALS.indexOf(item.split(' ')[0])] || '#3b3026';
@@ -13099,7 +13099,8 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         [['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic'], ['all', 'Every weapon']].forEach(([k, title]) => {
           const t = document.createElement('div'), g = document.createElement('div');
           t.className = 'chead';
-          t.textContent = title;
+          t.textContent = k === 'melee' ? `Melee level ${meleeLv()}` : title;
+          if (k === 'melee') tip(t, 'Your melee level is the average of your Attack, Strength and Defence levels. Melee abilities need it.');
           g.className = 'abgrid';
           Object.values(ACTIONS).filter((x) => x.kind === k || (k === 'all' && x.kind === 'spell')).forEach((x) => {
             const d = document.createElement('div'), ic = document.createElement('span');

@@ -1,8 +1,17 @@
 {
-  "version": "1.14",
-  "sha256": "dfc5b39d1110998d2aa47fa492a414dabe837a29ad8b424ecc7e5fa85e9e0b23",
-  "size": 2826424,
+  "version": "1.15",
+  "sha256": "8630799c2d96aac86a7e5d84f61ff102cd20c63f3422874a742f6ed3c4cab72a",
+  "size": 2826667,
   "news": [
+    {
+      "title": "Melee level",
+      "date": "January 1, 2027",
+      "items": [
+        "Melee abilities now need a melee level: the average of your Attack, Strength and Defence",
+        "See your melee level in the ability book",
+        "Abilities in the skill guides are sorted by level"
+      ]
+    },
     {
       "title": "Clearer right-click menus",
       "date": "January 1, 2027",
@@ -103,15 +112,6 @@
       "items": [
         "The cheat menu, map teleport and chat commands are gone from the launcher",
         "Teleport spells still work"
-      ]
-    },
-    {
-      "title": "More keybinds and an exit button",
-      "date": "December 31, 2026",
-      "items": [
-        "Use Shift, Ctrl or Alt with any key",
-        "Use the side buttons of your mouse",
-        "Exit game is in the game menu"
       ]
     }
   ]
