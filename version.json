@@ -1,8 +1,16 @@
 {
-  "version": "1.29",
-  "sha256": "41d329b5d215d7c2b20099b4b9de42b90950b01fd4aaaac5220a4c7c188e535e",
-  "size": 2888340,
+  "version": "1.30",
+  "sha256": "f76df1b83f9cfec1ede09f6ffb920fa98948ec12ec10e70e602891e38fc54c65",
+  "size": 2888371,
   "news": [
+    {
+      "title": "Willowford gate",
+      "date": "January 1, 2027",
+      "items": [
+        "The gate of Willowford is taller, so the sign hangs above your head",
+        "Cleaner letters on the wooden signs"
+      ]
+    },
     {
       "title": "Willowford",
       "date": "January 1, 2027",
@@ -95,15 +103,6 @@
       "date": "January 1, 2027",
       "items": [
         "Stunning blow, Freeze, Frost arrow and Frost bolt now show above the health bar of a monster, with the seconds left"
-      ]
-    },
-    {
-      "title": "Skills in a new order",
-      "date": "January 1, 2027",
-      "items": [
-        "The skills have a new order, and pointing at Total level shows your total XP",
-        "The XP window stays open while you earn XP, and at level 99 it only shows your XP",
-        "Icons on the map only show what you get and the level you need"
       ]
     }
   ]
