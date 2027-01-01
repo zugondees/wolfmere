@@ -1,8 +1,15 @@
 {
-  "version": "1.26",
-  "sha256": "abb12383f215d1ef1c63c8c4986ce2254e8f1058b29b8c4631d12c7d824130d2",
-  "size": 2872838,
+  "version": "1.27",
+  "sha256": "b5088c186965260c5bca50775d65f424b7e2bd369df97119643272dce6d7e308",
+  "size": 2873343,
   "news": [
+    {
+      "title": "Click a health bar",
+      "date": "January 1, 2027",
+      "items": [
+        "Click the health bar or the name of a monster to target it. Right-click works too"
+      ]
+    },
     {
       "title": "New hitsplats",
       "date": "January 1, 2027",
@@ -97,15 +104,6 @@
         "Tabs for Melee, Ranged, Magic and Teleports, sorted from low to high level",
         "The Keybinds button lets you set the keys of your action bar",
         "Bandage is removed"
-      ]
-    },
-    {
-      "title": "Melee level",
-      "date": "January 1, 2027",
-      "items": [
-        "Melee abilities now need a melee level: the average of your Attack, Strength and Defence",
-        "See your melee level in the ability book",
-        "Abilities in the skill guides are sorted by level"
       ]
     }
   ]

@@ -11647,6 +11647,8 @@ const T3 = (() => {
   const RED = ['#b8382a', '#6e1a13'], GREEN = ['#5c9a50', '#2f5a2a'], AMBER = ['#c8932f', '#7a5214'];
   const near = (o, d) => hyp(o.x - P.x, o.y - P.y) < d;
 
+  let barsNow = [];
+  const barAt = (mx, my) => { const b = barsNow.findLast(([w, q, p]) => { const h = q.boss ? 19 : 16; return !w.dead && Math.abs(mx - p.x) < ((q.boss ? 130 : 78) + h + 14) / 2 && my > p.y - h - 19 && my < p.y + 5; }); return b && b[0]; };
   // mouse position -> the spot in the game world it points at
   const ray = new THREE.Raycaster(), M2 = new THREE.Vector2();
   function pick3d(e) {
@@ -11660,6 +11662,7 @@ const T3 = (() => {
       const d = camera.position.distanceTo(S3.set(o.x, base + h, o.y)), R = Math.max(12, (rad * scale) / d), q = hyp(p.x - mx, p.y - my) / R;
       if (q < 1 && q < bd) { bd = q; best = o; }
     };
+    const bar = barAt(mx, my); if (bar) return bar;
     wolves.forEach((w) => { if (!w.dead) test(w, K[w.k].r * 1.15, K[w.k].r * 1.7); });
     [npc, VEX, ...givers, ...FOLK].forEach((o) => (!o.inside || o.inside(P.x, P.y)) && test(o, 22, 26));
     if (inHouse(P.x, P.y)) test(TILDA, 22, 24);
@@ -11687,6 +11690,7 @@ const T3 = (() => {
       const R = Math.max(14, (rad * scale) / camera.position.distanceTo(S3.set(o.x, base + h, o.y))), q = hyp(p.x - mx, p.y - my) / R;
       if (q < 1) out.push({ kind, o, q });
     };
+    const bar = barAt(mx, my); if (bar) return [{ kind: 'mob', o: bar, q: 0 }];
     if (ex.pet && K[ex.pet]) test('pet', pet, 14, 24);
     [npc, VEX, ...givers, ...FOLK, ...(inHouse(P.x, P.y) ? [TILDA] : [])].forEach((o) => (!o.inside || o.inside(P.x, P.y)) && test('npc', o, 22, 26));
     onFloor.forEach((b) => sameFloor(b) && test('item', b, 5, 18));
@@ -12449,6 +12453,7 @@ const T3 = (() => {
       bars9.push([w, q, p]);
     });
     layBars(bars9, mp, dt);
+    barsNow = bars9;
     bars9.forEach(([w, q, p]) => {
       if (q.dummy) {
         const u = w.sum, old = !u || Date.now() - u.last > 20000, sec = u && u.n > 1 ? ((u.last - u.t0) / 1000) * (u.n / (u.n - 1)) : 0;
@@ -12653,7 +12658,7 @@ const T3 = (() => {
     }
     return top;
   };
-  return { G, heightOf, faces, iconStudio, pick3d, pickAll, floor3d, scene, camera, renderer, solids, inSolid, ground, project };
+  return { G, heightOf, faces, iconStudio, pick3d, pickAll, barBox: (w) => { const b = barsNow.find((q) => q[0] === w); return b && [b[2].x, b[2].y]; }, floor3d, scene, camera, renderer, solids, inSolid, ground, project };
 })();
 const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos(a) + dy * Math.sin(a), dy * Math.cos(a) - dx * Math.sin(a)]; };
 
