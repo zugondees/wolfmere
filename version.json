@@ -1,8 +1,18 @@
 {
-  "version": "1.9",
-  "sha256": "b5b0686fa75713934359bcfad705a2f449a62c7ede1f4126cf465dc0f3df9308",
-  "size": 2747112,
+  "version": "1.10",
+  "sha256": "43b0e49a6fbf29d689706511a468cc3f962d6b22972571f73be78b50156eb652",
+  "size": 2801446,
   "news": [
+    {
+      "title": "A medieval lettertype",
+      "date": "January 1, 2027",
+      "items": [
+        "All text in the game has a new medieval lettertype",
+        "A cleaner slayer window with a picture of the monster",
+        "Click logs to see Firemaking and Fletching under their own names",
+        "Right-click Light a fire to light 1, 5, 10, X or all"
+      ]
+    },
     {
       "title": "Right-click everything",
       "date": "January 1, 2027",
@@ -103,15 +113,6 @@
         "A round minimap with compass, XP, hitpoints and prayer",
         "City names moved to the minimap",
         "Trees, stalls and lamps are off the paths in every city"
-      ]
-    },
-    {
-      "title": "The chapel of Fenholm",
-      "date": "December 31, 2026",
-      "items": [
-        "A wooden chapel with an altar inside",
-        "A new winding path to the church of Stonehaven",
-        "Items you drop go in a bag"
       ]
     }
   ]
