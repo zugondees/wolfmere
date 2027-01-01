@@ -1,8 +1,17 @@
 {
-  "version": "1.22",
-  "sha256": "aca26e35d8f5ebcb599345b1ab754f9cebf0774cdfaf5ab3644cc6931b1f8ef2",
-  "size": 2861884,
+  "version": "1.23",
+  "sha256": "f7f0f4c108803a39e7c41d1a7a0a17e0e5f8498f7d29c90cf06ce1e79000066d",
+  "size": 2862851,
   "news": [
+    {
+      "title": "A nicer square in Stonehaven",
+      "date": "January 1, 2027",
+      "items": [
+        "A new path goes from the square up to the castle road",
+        "The market stall has a better place, and no bushes stand on the paths",
+        "The anvil, furnace and crafting table close when you walk away"
+      ]
+    },
     {
       "title": "Quests on the map",
       "date": "January 1, 2027",
@@ -97,15 +106,6 @@
         "Icons for fish, ore, furnace, anvil, banks, shops, altars and slayer masters on the minimap and the world map",
         "Point at a fishing pool or a rock to see what you get and the level you need",
         "You can zoom in further on the world map"
-      ]
-    },
-    {
-      "title": "Slayer monsters fight back",
-      "date": "January 1, 2027",
-      "items": [
-        "Slayer monsters attack you, whatever your Slayer level is",
-        "No more lock and Slayer level above their name: right-click and Inspect to see it",
-        "Gloomcaps can be fought from Slayer level 1"
       ]
     }
   ]

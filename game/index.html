@@ -4187,7 +4187,7 @@ drawMap = () => {
   [[4, '#4a2f18'], [2, '#f3dfae']].forEach(([w, c]) => {
     m.strokeStyle = c;
     m.lineWidth = w * (1 + (v.z - 1) * 0.35);
-    [...ROADS, TOWN9.street, TOWN9.climb, TOWN9.cross, [[270, -600], [330, -648]], CHURCHWAY, [[270, -322], [0, -322]]].forEach((r) => { m.beginPath(); r.forEach(([a, b]) => m.lineTo(X(a / MU), Y((b + CITY.h) / MU))); m.stroke(); });
+    [...ROADS, TOWN9.street, TOWN9.climb, TOWN9.ramp, TOWN9.cross, [[270, -600], [330, -648]], CHURCHWAY, [[270, -322], [0, -322]]].forEach((r) => { m.beginPath(); r.forEach(([a, b]) => m.lineTo(X(a / MU), Y((b + CITY.h) / MU))); m.stroke(); });
   });
   // the icons lie under the names
   if (v.z > 1.3) {
@@ -5322,6 +5322,7 @@ deco = (W, H) => {
       node('Craft', 'Crafting table', [[TABLE.x, TABLE.y]], 1, 0, '#6b4a24');
       // groups: [title, [[item, level, [[material, amount]], xp, how many]]]
       const workOpen = {};
+      const SHOPAT = { Anvil: 'Forge', Furnace: 'Furnace', 'Crafting table': 'Craft' }, atShop = (title) => !SHOPAT[title] || nodes.some((q) => q.type === SHOPAT[title] && dist(q, P) <= 95);
       function workshop(title, skill, groups, again) {
         const el = $('forge'), l = lv(skill), top0 = el.dataset.at === title ? el.scrollTop : 0;
         const canMake = ([, lvl, mats]) => l >= lvl && mats.every(([m, q]) => (inv[m] || 0) >= q);
@@ -5356,6 +5357,7 @@ deco = (W, H) => {
               go9(1);
             });
             const ready9 = () => {
+              if (!atShop(title)) return say(`Move closer to the ${title.toLowerCase()}.`), false;
               if (lv(skill) < lvl) return say(`You need ${skill} level ${lvl}.`), false;
               const short = mats.find(([m, q]) => (inv[m] || 0) < q);
               if (short) return say(`Not enough ${short[0]}.`), false;
@@ -5435,7 +5437,7 @@ deco = (W, H) => {
         craftDraw();
         const now = Date.now();
         if (carcasses.some((c) => now > c.until)) carcasses = carcasses.filter((c) => now <= c.until);
-        if (shopMode === 'craft' && !$('forge').hidden && dist(P, TABLE) > 110) $('forge').hidden = stip.hidden = true;
+        if ((shopMode === 'craft' || shopMode === 'forge') && !$('forge').hidden && !atShop($('forge').dataset.at)) { $('forge').hidden = stip.hidden = true; closeCtx(); }
       };
       const carcassAt = (e) => {
         const r = cv.getBoundingClientRect(), p = { x: e.clientX - r.left + cam.x, y: e.clientY - r.top + cam.y };
@@ -6957,7 +6959,7 @@ deco = (W, H) => {
         const shore = curve([[45, 60], [38, -40], [-24, -150], [-40, -322], [-40, -480], [-25, -640], [20, -790], [95, -905], [125, -1010], [150, -1130], [215, -1270], [330, -1400], [500, -1492], [700, -1530], [900, -1512], [1080, -1440], [1205, -1310], [1290, -1150], [1390, -980], [1500, -800], [1580, -630], [1600, -450], [1610, -300], [1635, -160], [1670, -70], [1700, 0], [1740, 60]], 30, 1);
         // the street from the gate, and the road that winds up to the castle: [x, y, how high]
         const street = curve([[270, 0], [270, -160], [268, -322], [272, -470], [270, -600]], 20), climb = curve([[330, -648, 0], [420, -652, 0], [560, -628, 0], [740, -612, 18], [890, -628, 52], [984, -690, 84], [900, -742, 114], [770, -738, 136], [704, -760, 148], [700, -800, 150], [700, -890, 150]], 14);
-        const cross = curve([[0, -322], [270, -322], [520, -318], [740, -308], [880, -340], [960, -430], [955, -530], [890, -622]], 20), lane = curve([[330, -100], [450, -205], [620, -262], [760, -302]], 20);
+        const cross = curve([[0, -322], [270, -322], [520, -318], [740, -308], [880, -340], [960, -430], [955, -530], [890, -622]], 20), lane = curve([[330, -100], [450, -205], [620, -262], [760, -302]], 20), ramp = curve([[806, -622, 31], [812, -598, 30], [826, -570, 20], [845, -540, 7], [862, -518, 0], [876, -500, 0]], 8);
         const dist9 = (l, x, y) => { let d = 1e18, h = 0; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, e] = l[i], u = c - a, v = e - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))), q = (a + u * t - x) ** 2 + (b + v * t - y) ** 2; if (q < d) { d = q; h = l[i].length > 2 ? l[i - 1][2] + (l[i][2] - l[i - 1][2]) * t : 0; } } return [Math.sqrt(d), h]; };
         const isIn = (l, x, y) => { let o = false; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) o = !o; } return o; };
         const SQ = 10, X0 = -60, Y0 = -1660, NX = 197, NZ = 167, H = new Float32Array(NX * NZ), walk = new Uint8Array(NX * NZ), kind = new Uint8Array(NX * NZ), towers = [], inner = [...wall, ...ring.filter(([x, y]) => y < -985).sort((p, q) => q[0] - p[0]), wall[0]];
@@ -6972,17 +6974,18 @@ deco = (W, H) => {
           if (!ins && w > 40) h += ease(40, 130, w) * ease(30, 90, s) * ease(-20, -120, y) * (9 + 8 * Math.sin(x / 74 + 1) + 7 * Math.sin(y / 61 + x / 150)) * (1 - ease(112, 24, t));
           const [cd, ch] = dist9(climb, x, y), m = ease(64, 36, cd);
           h = h * (1 - m) + ch * m;
+          const [rd, rh] = dist9(ramp, x, y), m2 = ease(50, 20, rd) * ease(33, 42, cd); h = h * (1 - m2) + rh * m2; // the way up from the square
           H[k] = Math.min(h, 200) * ease(-6, 30, s) - 34 * ease(26, -30, s);
           kind[k] = (ins ? 1 : 0) | (s < 34 ? 2 : 0);
           const gate = Math.abs(x - 270) < 58 && y > -120, west = Math.abs(y + 322) < 34 && x < 60, top = Math.abs(x - 700) < 36 && y > -900;
-          walk[k] = s > 16 && (w > 24 || gate || west) && (r > 24 || top) && !towers.some(([a, b, c]) => hyp(a - x, b - y) < c + 9) ? (cd < 34 ? 2 : 1) : 0;
+          walk[k] = s > 16 && (w > 24 || gate || west) && (r > 24 || top) && !towers.some(([a, b, c]) => hyp(a - x, b - y) < c + 9) ? (cd < 34 || rd < 21 ? 2 : 1) : 0;
         }
         for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (walk[k] === 1 && hyp(H[k + 1] - H[k - 1], H[k + NX] - H[k - NX]) / (2 * SQ) > 0.6) walk[k] = 0; }
         // only what you can walk to from the gate
         { const seen = new Uint8Array(NX * NZ), at = (x, y) => Math.round((y - Y0) / SQ) * NX + Math.round((x - X0) / SQ), todo = [at(270, -200)]; seen[todo[0]] = 1; while (todo.length) { const q = todo.pop(); for (const d of [1, -1, NX, -NX]) { const n = q + d; if (n >= 0 && n < seen.length && walk[n] && !seen[n]) { seen[n] = 1; todo.push(n); } } } for (let q = 0; q < seen.length; q++) if (!seen[q]) walk[q] = 0; }
         const grid = (x, y) => { const a = Math.max(0, Math.min(NX - 1.001, (x - X0) / SQ)), b = Math.max(0, Math.min(NZ - 1.001, (y - Y0) / SQ)), i = a | 0, j = b | 0, u = a - i, v = b - j, k = j * NX + i; return u + v < 1 ? H[k] + u * (H[k + 1] - H[k]) + v * (H[k + NX] - H[k]) : H[k + NX + 1] + (1 - u) * (H[k + NX] - H[k + NX + 1]) + (1 - v) * (H[k + 1] - H[k + NX + 1]); };
         const cell = (a, x, y) => { const i = Math.round((x - X0) / SQ), j = Math.round((y - Y0) / SQ); return i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : a[j * NX + i]; };
-        return { HILL, wall, ring, towers, shore, street, climb, cross, lane, H, SQ, X0, Y0, NX, NZ, grid, dist9, walk: (x, y) => !!cell(walk, x, y), kind: (x, y) => cell(kind, x, y), land: (x, y) => isIn(shore, x, y) };
+        return { HILL, wall, ring, towers, shore, street, climb, cross, lane, ramp, ways: [], H, SQ, X0, Y0, NX, NZ, grid, dist9, walk: (x, y) => !!cell(walk, x, y), kind: (x, y) => cell(kind, x, y), land: (x, y) => isIn(shore, x, y) };
       })();
       // trees inside the cities: [x, y, kind] from the middle
       Object.entries({ Highmere: [[147, 143, 1], [-198, 53, 1], [-120, -395, 1], [189, -80, 1]], Duskhold: [[-262, 285, 4], [262, 285, 4], [80, -400, 4]], Fenholm: [[-375, -70, 3], [273, 250, 3]] }).forEach(([n, l]) => { const t = TOWNS.find((q) => q.n === n); l.forEach(([a, b, w]) => trees.push({ x: Math.round(t.x + 640 + a * CITYBIG), y: Math.round(t.y + 640 + b * CITYBIG), c: ZONES[0].t, zi: ZONES.indexOf(zoneAt({ x: t.x + 640, y: t.y + 640 })), w })); });
@@ -8167,7 +8170,7 @@ const T3 = (() => {
     lawn.instanceMatrix.needsUpdate = lawn.instanceColor.needsUpdate = true;
   }
   const BUSHY = { Heatherdown: '#8d5f94', Rustwood: '#b0602a', Stonemoor: '#6f7752', Wolfwood: '#5c7a3a', 'Boar Fields': '#7c8038', 'Goldleaf Vale': '#b07a2c', Thornwild: '#4a7034', Murkfen: '#8a5a22', Stormcliffs: '#5a705c', Shadowfen: '#5c4a7a', Frostpeak: '#7f9a94', 'Spider Hollow': '#5c6444' };
-  inst(crown([[0, 7, 0, 11], [9, 5, 5, 8], [-8, 5, 4, 8], [1, 5, -9, 8]], 8, 0.92).geo(), clusterM, cover.filter((o) => BUSHY[o.z.n] && (o.x * 7 + o.y * 13 | 0) % 5 === 0 && !onRoad(o) && ground(o.x, o.y) > 0), (o) => shade(BUSHY[o.z.n], 1.25 + ((o.x | 0) % 30) / 80), (o) => 0.75 + ((o.y | 0) % 40) / 60, true);
+  inst(crown([[0, 7, 0, 11], [9, 5, 5, 8], [-8, 5, 4, 8], [1, 5, -9, 8]], 8, 0.92).geo(), clusterM, cover.filter((o) => BUSHY[o.z.n] && (o.x * 7 + o.y * 13 | 0) % 5 === 0 && ![[0, 0], [25, 0], [-25, 0], [0, 25], [0, -25], [18, 18], [-18, 18], [18, -18], [-18, -18]].some(([a, b]) => onRoad({ x: o.x + a, y: o.y + b })) && ground(o.x, o.y) > 0), (o) => shade(BUSHY[o.z.n], 1.25 + ((o.x | 0) % 30) / 80), (o) => 0.75 + ((o.y | 0) % 40) / 60, true);
   inst(Build().ball(0, 3, 0, 8, '#fff', 0.7, 0.9, 0).ball(8, 2, 4, 4, '#ddd', 0.7, 1, 0).geo(), vmat, cover.filter((o) => ((o.k >= 0.6 && o.k < 0.8) || (o.k < 0.12 && bare.has(o.z.n))) && !onRoad5(o)), (o) => (bare.has(o.z.n) ? shade(o.z.c, 0.8) : '#8d8a82'), jit, false);
   inst(Build().cyl(0, 0, 0, 0.6, 8, '#5d9a4a', 1, 4).ball(0, 9, 0, 2.6, '#fff', 0.7, 1, 0).geo(), vmat, cover.filter((o) => o.k >= 0.8 && !onRoad5(o) && ['Wolfwood', 'Goldleaf Vale', 'Boar Fields', 'Thornwild', 'Heatherdown'].includes(o.z.n)), (o) => (o.z.n === 'Heatherdown' ? (o.k < 0.92 ? '#b98ad0' : '#f0e6f4') : o.k < 0.9 ? '#ffe46b' : '#f29ac4'), jit, false);
 
@@ -8579,10 +8582,12 @@ const T3 = (() => {
     const doors = [[152, -205, 1.571, 128, 100], [134, -648, 1.571, 130, 80], [655, -166, 3.1], [868, -182, 3.1416], [1070, -282, -2.58], [1206, -432, -1.571], [1206, -652, -1.571]].map(([x, z, ry, w = 186, d = 112]) => house3(x - w / 2, z - d / 2, w, d, { ry, y: ground(x, z) - 1 }).door);
     house3(1480 - 93, -516, 186, 112, { ry: -0.3, kind: 'straw', y: ground(1480, -460) - 1 });
     const pathTo = ([x, z]) => { let b = null, bd = 1e9; const t = (a, c) => { const d = hyp(a - x, c - z); if (d < bd) { bd = d; b = [a, c]; } }; for (const l of [T.street, T.cross, T.lane]) l.forEach(([a, c]) => t(a, c)); for (let i = 0; i < 40; i++) { t(945 + Math.cos(i * 0.157) * 112, -465 + Math.sin(i * 0.157) * 104); t(270 + Math.cos(i * 0.157) * 108, -640 + Math.sin(i * 0.157) * 102); } return b; };
+    T.ways.push([T.street, 56], [T.cross, 27], [T.climb, 29], [T.ramp, 19], [T.lane, 17], [[[270, -600], [330, -648]], 35], [[[480, -365], [480, -318]], 25], [[[120, -365], [120, -322]], 25], [[[700, -365], [700, -312]], 23], ...doors.map((d) => { const t = pathTo(d); return [[[d[0] + (d[0] - t[0]) * 0.12, d[1] + (d[1] - t[1]) * 0.12], t], 14]; }));
+    T.onPath = (x, y, m = 0) => T.ways.some(([l, w]) => T.dist9(l, x, y)[0] < w + 4 + m) || [[270, -640, 118, 112], [945, -465, 122, 112], [700, -1084, 352, 246]].some(([a, b, c, d]) => ((x - a) / (c + 4 + m)) ** 2 + ((y - b) / (d + 4 + m)) ** 2 < 1);
     const cob = g.createPattern(pc, 'repeat'), way = (l, w) => { g.beginPath(); l.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.lineWidth = w; g.stroke(); };
     for (const [c, e] of [['#6b6558', 9], [cob, 0]]) {
       g.strokeStyle = g.fillStyle = c;
-      way(T.street, 112 + e); way(T.cross, 54 + e); way(T.climb, 58 + e); way(T.lane, 34 + e); doors.forEach((d) => { const t = pathTo(d); way([[d[0] + (d[0] - t[0]) * 0.12, d[1] + (d[1] - t[1]) * 0.12], t], 27 + e); }); way([[270, -600], [330, -648]], 70 + e); way([[480, -365], [480, -318]], 50 + e); way([[120, -365], [120, -322]], 50 + e); way([[700, -365], [700, -312]], 46 + e);
+      way(T.street, 112 + e); way(T.cross, 54 + e); way(T.climb, 58 + e); way(T.ramp, 38 + e); way(T.lane, 34 + e); doors.forEach((d) => { const t = pathTo(d); way([[d[0] + (d[0] - t[0]) * 0.12, d[1] + (d[1] - t[1]) * 0.12], t], 27 + e); }); way([[270, -600], [330, -648]], 70 + e); way([[480, -365], [480, -318]], 50 + e); way([[120, -365], [120, -322]], 50 + e); way([[700, -365], [700, -312]], 46 + e);
       for (const [x, y, a, b] of [[270, -640, 118, 112], [945, -465, 122, 112]]) { g.beginPath(); g.ellipse(x, y, a + e / 2, b + e / 2, 0, 0, 7); g.fill(); }
       g.beginPath(); g.ellipse(700, -1084, 352 + e / 2, 246 + e / 2, 0, 0, 7); g.fill();
     }
@@ -8595,7 +8600,7 @@ const T3 = (() => {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
     const land9 = new THREE.Mesh(geo, paveMat(cv9, W, D, 2)); land9.receiveShadow = true; scene.add(land9);
     // rocks stick out of the hill and lie along the water
-    const K9 = Build(); for (let i = 0; i < 1500; i++) { const x = 30 + rn() * 1650, y = -1560 + rn() * 1540, h = ground(x, y), s = hyp(ground(x + 9, y) - ground(x - 9, y), ground(x, y + 9) - ground(x, y - 9)) / 18; if (T.dist9(T.climb, x, y)[0] < 44 || h < -16 || s < 0.5 || (h < 20 && rn() < 0.55)) continue; const r = 7 + rn() * 15; for (let q = 0; q < 3; q++) K9.as(6).ball(x + (rn() - 0.5) * r * 1.8 * (q && 1), h - r * 0.25, y + (rn() - 0.5) * r * 1.8 * (q && 1), r * (q ? 0.65 : 1), ['#7a7061', '#6b6256', '#857a68'][(i + q) % 3], 0.7 + rn() * 0.5, 0.8 + rn() * 0.4); }
+    const K9 = Build(); for (let i = 0; i < 1500; i++) { const x = 30 + rn() * 1650, y = -1560 + rn() * 1540, h = ground(x, y), s = hyp(ground(x + 9, y) - ground(x - 9, y), ground(x, y + 9) - ground(x, y - 9)) / 18; if (T.dist9(T.climb, x, y)[0] < 44 || T.dist9(T.ramp, x, y)[0] < 46 || h < -16 || s < 0.5 || (h < 20 && rn() < 0.55)) continue; const r = 7 + rn() * 15; for (let q = 0; q < 3; q++) K9.as(6).ball(x + (rn() - 0.5) * r * 1.8 * (q && 1), h - r * 0.25, y + (rn() - 0.5) * r * 1.8 * (q && 1), r * (q ? 0.65 : 1), ['#7a7061', '#6b6256', '#857a68'][(i + q) % 3], 0.7 + rn() * 0.5, 0.8 + rn() * 0.4); }
     // ----- walls -----
     let B = Build(), M = Build(), L = Build(), S1 = '#8f887b', S2 = '#7a7468', S3 = '#a39b8c', FL = '';
     const wall9 = (l, h, t, skip) => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], x = (a + c) / 2, z = (b + d) / 2; if (skip(x, z)) continue; const n = hyp(c - a, d - b), ry = -Math.atan2(d - b, c - a), y = Math.max(-6, ground(x, z)), nx = -(d - b) / n, nz = (c - a) / n;
@@ -8629,13 +8634,12 @@ const T3 = (() => {
     gate9(270, -42, 60, 60, 196, 66, 1); gate9(700, -801, 40, 36, 122, 40, 0);
     // planks on the ground under the gate, with low railings outside
     // ----- houses: [middle, which way the door looks] -----
-    // street lamps, and the sign of the castle beside its gate
+    // street lamps
     for (const [x, z] of [[212, -262], [329, -440], [180, -372], [600, -350], [812, -352], [1040, -590], [620, -582], [850, -668], [640, -838]]) { const y = ground(x, z); M.as(1).box(x, y - 4, z, 10, 9, 10, STN).as(2).box(x, y, z, 4, 56, 4, OAK).box(x + 6, y + 52, z, 16, 3, 3, OAK).as(4).cone(x + 12, y + 46, z, 5.4, 5, '#2f2a26', 6).cyl(x + 12, y + 35, z, 4, 1.4, '#2f2a26', 1, 6); L.cyl(x + 12, y + 36.4, z, 3, 9, '#ffc25a', 1, 6); solids.push([x - 6, z - 6, x + 6, z + 6]); lamps.push([x + 12, y + 44, z, '#ffb765', 1, 240]); }
-    { const px = 790, pz = -846, y = ground(px, pz), bd = board3('Castle', px, y + 29, pz + 4, 66, 24, -0.2); scene.add(Build().as(1).box(px, y - 2, pz, 14, 6, 12, STN).as(2).box(px - 28, y, pz, 5, 46, 5, OAK).box(px + 28, y, pz, 5, 46, 5, OAK).box(px, y + 44, pz, 68, 4, 6, OAK).mesh(smat), bd); }
     // a market stall on the grass beside the square
-    stall3(1104, -403, 0.72);
+    const STALL9 = [806, -428], M0 = M; stall3(...STALL9, 0.62, 1.72);
     // bushes and flower beds
-    for (let i = 0; i < 260; i++) { const x = 40 + rn() * 1160, z = -780 + rn() * 720; if (!(T.kind(x, z) & 1) || !T.walk(x, z) || [T.street, T.cross, T.climb, T.lane].some((l) => T.dist9(l, x, z)[0] < 52) || hyp(x - 270, z + 640) < 135 || hyp(x - 945, z + 465) < 135 || solids.some(([a, b, c, d]) => x > a - 8 && x < c + 8 && z > b - 8 && z < d + 8) || (x > 25 && x < 780 && z > -565 && z < -350) || hyp(x - SEWER.x, z - SEWER.y) < 74 || hyp(x - 470, z + 148) < 34) continue; const y = ground(x, z), r = 5 + rn() * 6; for (let q = 0; q < 4; q++) M.as(8).ball(x + Math.cos(q * 1.7) * r * 0.8, y + r * 0.5, z + Math.sin(q * 1.7) * r * 0.8, r, ['#4a6a2e', '#3c5a28', '#5a7a34'][(i + q) % 3], 0.8); if (i % 3 === 0) for (let q = 0; q < 6; q++) M.as(13).ball(x + (rn() - 0.5) * r * 3, y + r * 1.2, z + (rn() - 0.5) * r * 3, 1.5, ['#d8c03a', '#c8433a', '#e8e2d4', '#8a5aa8'][q % 4]); }
+    for (let i = 0; i < 260; i++) { const x = 40 + rn() * 1160, z = -780 + rn() * 720; if (!(T.kind(x, z) & 1) || !T.walk(x, z) || [T.street, T.cross, T.climb, T.lane].some((l) => T.dist9(l, x, z)[0] < 52) || hyp(x - 270, z + 640) < 135 || hyp(x - 945, z + 465) < 135 || solids.some(([a, b, c, d]) => x > a - 8 && x < c + 8 && z > b - 8 && z < d + 8) || (x > 25 && x < 780 && z > -565 && z < -350) || hyp(x - SEWER.x, z - SEWER.y) < 74 || hyp(x - 470, z + 148) < 34) continue; const y = ground(x, z), r = 5 + rn() * 6, M = T.onPath(x, z, r * 1.9) || (Math.abs(x - STALL9[0]) < 44 + r && Math.abs(z - STALL9[1]) < 56 + r) ? Build() : M0; for (let q = 0; q < 4; q++) M.as(8).ball(x + Math.cos(q * 1.7) * r * 0.8, y + r * 0.5, z + Math.sin(q * 1.7) * r * 0.8, r, ['#4a6a2e', '#3c5a28', '#5a7a34'][(i + q) % 3], 0.8); if (i % 3 === 0) for (let q = 0; q < 6; q++) M.as(13).ball(x + (rn() - 0.5) * r * 3, y + r * 1.2, z + (rn() - 0.5) * r * 3, 1.5, ['#d8c03a', '#c8433a', '#e8e2d4', '#8a5aa8'][q % 4]); }
     scene.add(K9.mesh(), B.mesh(smat), M.mesh(smat), L.mesh(sglow));
     // ================= the other cities =================
     // something drawn around 0,0, then turned a quarter if needed and put in its place
@@ -9035,7 +9039,6 @@ const T3 = (() => {
     // ivy climbs the right side, bushes grow at the foot of the walls
     for (let i = 0; i < 90; i++) { const a = i * 2.4, k = (i % 30) / 30, x = 850 + Math.sin(a) * (34 - k * 22) + k * 24, y = 16 + k * 74 + (i % 3) * 3; C.as(8).ball(x, y, -923.5, 5.4 - k * 2, ['#4a6a2e', '#3c5a28', '#5a7a34', '#4f6428'][i % 4], 0.9, 0.42); }
     for (let i = 0; i < 40; i++) { const a = -0.5 + (i % 8) * 0.3, y = 18 + ((i / 8) | 0) * 13 + (i % 3) * 3; C.as(8).ball(938 + Math.sin(a) * 51, y, -928 + Math.cos(a) * 51, 6 - ((i / 8) | 0) * 0.6, ['#4a6a2e', '#3c5a28', '#5a7a34'][i % 3], 0.9, 0.7); }
-    for (const [x, z, k] of [[536, -908, 1], [566, -904, 0.75], [822, -906, 0.95], [636, -906, 0.8], [764, -905, 0.7]]) for (let i = 0; i < 6; i++) F.as(8).ball(x + Math.cos(i * 1.2) * 7 * k, 7 * k + (i % 2) * 5 * k, z + Math.sin(i * 1.2) * 6 * k, 8 * k, ['#4a6a2e', '#3c5a28', '#5a7a34'][i % 3]);
     // inner wall between hall and kitchen
     C.box(745, 16, -1122, 10, 96, 220, '#8f897d').box(745, 16, -950, 10, 96, 20, '#8f897d').box(745, 70, -986, 10, 42, 54, '#8f897d');
     const up = new THREE.Group();
@@ -14635,7 +14638,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         m.drawImage(low, 1, 1, N, N, 0, 0, CP, CP);
         m.scale(k, k); m.translate(-X, -Y);
         m.lineCap = m.lineJoin = 'round';
-        const roads = [...ROADS, TOWN9.street, TOWN9.climb, TOWN9.cross, CHURCHWAY, [[0, -322], [270, -322]]].filter((r) => r.some(([x, y]) => near(x, y, 260)));
+        const roads = [...ROADS, TOWN9.street, TOWN9.climb, TOWN9.ramp, TOWN9.cross, CHURCHWAY, [[0, -322], [270, -322]]].filter((r) => r.some(([x, y]) => near(x, y, 260)));
         for (const [w, col] of [[44, '#6e5836'], [34, '#b3966250']]) { m.lineWidth = w; m.strokeStyle = col === '#b3966250' ? '#b39662' : col; roads.forEach((r) => { m.beginPath(); r.forEach(([x, y]) => m.lineTo(x, y)); m.stroke(); }); }
         BRIDGES9().forEach((B) => { if (!near(B[0], B[1], 300)) return; m.strokeStyle = '#7a5636'; m.lineWidth = B[4]; m.beginPath(); m.moveTo(B[0], B[1]); m.lineTo(B[2], B[3]); m.stroke(); });
         if (T3) { m.fillStyle = '#2b2019'; T3.solids.forEach(([a, b, e, f]) => { if (e > X && a < X + CH && f > Y && b < Y + CH) m.fillRect(a, b, e - a, f - b); }); }
