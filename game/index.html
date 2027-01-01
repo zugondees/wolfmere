@@ -399,7 +399,8 @@
       .abgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 4px; }
       .abil { display: flex; align-items: center; gap: 8px; padding: 3px; background: #14110f; border: 1px solid #4d4233; cursor: grab; touch-action: none; user-select: none; font-size: 13px; }
       .abil:hover { border-color: #ffe28a; }
-      .abil.no { opacity: 0.5; }
+      .abil.no { opacity: 0.5; } .abil b { font-weight: 400; line-height: 1.15; } .abil small { display: block; font-size: 11.5px; color: #b9ab8c; } .abil.no small { color: #ff8a6a; }
+      #abook .l-tabs { grid-template-columns: repeat(4, 1fr); margin: 4px 0 8px; padding: 0; background: none; cursor: default; } #abook .l-tabs button { display: flex; flex-direction: column; align-items: center; gap: 1px; width: auto; min-width: 0; height: auto; margin: 0 0 -1px; padding: 5px 2px 6px; border: 1px solid #40372c; border-bottom-color: #5d4e36; border-radius: 5px 5px 0 0; background: #1a1613; color: #cbbd9f; } #abook .l-tabs button * { pointer-events: none; } #abook .l-tabs span { font-size: 17px; line-height: 1; } #abook .l-tabs small { font: 12px MedievalSharp, Georgia, serif; } #abook .l-tabs button:hover { background: #2a2018; } #abook .l-tabs button.on { background: #3a2a1a; border-color: #b98a3a; border-bottom-color: #3a2a1a; color: #ffb04a; } #abook .abgrid { min-height: 138px; align-content: start; }
       .abil span { display: grid; place-items: center; flex: none; width: 36px; height: 36px; font-size: 21px; border: 1px solid #55483a; }
       #ghost { position: absolute; width: 46px; height: 46px; display: grid; place-items: center; font-size: 28px; background: #1d1712; border: 1px solid #ffe28a; box-shadow: 0 4px 12px #000; pointer-events: none; z-index: 72; }
       #inv { right: 54px; }
@@ -5918,7 +5919,8 @@ deco = (W, H) => {
       };
       const soundUse = use;
       use = (i) => { const a = ab[i], t = a.t; soundUse(i); if (a.t > t) sfx(a.n); };
-      ab.forEach((a, i) => { a.slot = i + 1; a.kind = i === 2 ? 'all' : 'melee'; if (a.n === 'Whirlwind') a.lv = 40; if (a.lv) a.sk = 'Melee'; });
+      ab.forEach((a, i) => { a.slot = i + 1; a.kind = i === 2 ? 'gone' : 'melee'; // the Bandage no longer exists, its place in the list stays
+        if (a.n === 'Whirlwind') a.lv = 40; if (a.lv) a.sk = 'Melee'; });
       const bandage = ab[2];
       const cast = () => { swing = Date.now(); };
       const skill = (o) => {
@@ -12909,12 +12911,12 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       const ACTIONS = {};
       // an item on the bar is saved as 'i:' and its name
       const itemAction = (n) => { if (POT[n]) { const b = POT[n].base, id = 'i:' + doseOf(b, DOSES); ACTIONS[id] ||= { n: b, kind: 'item', pot: b, get item() { for (let d = 1; d <= DOSES; d++) if (inv[doseOf(b, d)]) return doseOf(b, d); return doseOf(b, DOSES); }, get icon() { return icons[this.item]; } }; return id; } const id = 'i:' + n; ACTIONS[id] ||= { n, icon: icons[n], kind: 'item', item: n }; return id; };
-      ab.forEach((a, i) => (ACTIONS[a.n] = { n: a.n, icon: ART[a.n], kind: a.kind, a, i }));
+      ab.forEach((a, i) => a.kind !== 'gone' && (ACTIONS[a.n] = { n: a.n, icon: ART[a.n], kind: a.kind, a, i }));
       SPELLS.forEach((q) => (ACTIONS[q.n] = { n: q.n, icon: q.icon, kind: 'spell', q }));
       PRAYERS.forEach((pr) => (ACTIONS[pr.n] = { n: pr.n, icon: pr.icon, kind: 'prayer', pr }));
       const freshBar = (k) => {
         const l = Array(SLOTS).fill(null);
-        ab.filter((a) => a.kind === k || a.kind === 'all').forEach((a) => (l[a.slot - 1] = a.n));
+        ab.filter((a) => a.kind === k).sort((a, b) => (a.lv || 1) - (b.lv || 1) || a.slot - b.slot).forEach((a, i) => (l[i] = a.n));
         return l;
       };
       ex.bars ||= {};
@@ -12925,6 +12927,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         ab.filter((a) => DOTS[a.n]).forEach((a) => { const l = ex.bars[a.kind]; if (l.includes(a.n)) return; const at = l[5] ? l.indexOf(null) : 5; if (at >= 0) l[at] = a.n; });
         saveEx();
       }
+      Object.values(ex.bars).forEach((l) => { if (Array.isArray(l)) l.forEach((n, i) => { if (n === 'Bandage') l[i] = null; }); });
       if (!ex.newBars7) {
         ex.newBars7 = 1;
         ab.filter((a) => a.slot === 7).forEach((a) => { const l = ex.bars[a.kind]; if (l.includes(a.n)) return; const at = l[6] ? l.indexOf(null) : 6; if (at >= 0) l[at] = a.n; });
@@ -13027,14 +13030,14 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         el.onpointercancel = () => { if (carry && carry.ghost) carry.ghost.remove(); carry = null; };
       }
       // point at a slot and press a key
-      let barKeys = false, barOver = -1;
+      let barKeys = false, barOver = -1, abBack = false;
       const barBox = document.createElement('div');
       barBox.id = 'barkeys'; barBox.hidden = true;
       barBox.innerHTML = '<b>Action bar keys</b><p>Point at a slot and press the key you want.<br>You can add Shift, Ctrl or Alt. Backspace removes the key.</p><p class="note" role="status"></p><button type="button">Done</button>';
       $('wrap').append(barBox);
       const barNote = (t) => (barBox.querySelector('.note').textContent = t);
       function barKeysOn() { if (!$('menu').hidden) toggleMenu(); keys = {}; barKeys = true; barOver = -1; barNote(''); barBox.hidden = false; $('wrap').classList.add('barkeys'); }
-      function barKeysOff() { barKeys = false; keys = {}; barBox.hidden = true; stip.hidden = true; $('wrap').classList.remove('barkeys'); }
+      function barKeysOff() { barKeys = false; keys = {}; barBox.hidden = true; stip.hidden = true; $('wrap').classList.remove('barkeys'); if (abBack) { abBack = false; if ($('abook').hidden) toggleAbook(); } }
       barBox.lastChild.onclick = (e) => { e.currentTarget.blur(); barKeysOff(); };
       $('bar').addEventListener('pointerover', (e) => { const q = e.target.closest('.aslot'); barOver = q ? +q.dataset.i : -1; });
       $('bar').addEventListener('pointerleave', () => (barOver = -1));
@@ -13084,10 +13087,12 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         addEventListener('resize', () => el.inView());
         setTimeout(() => el.inView(), 1500);
       }
-      function toggleAbook() {
+      let abTab9 = null;
+      function toggleAbook(tab) {
         const el = $('abook');
         stip.hidden = true;
-        if (!el.hidden) return (el.hidden = true);
+        if (!el.hidden && !tab) return (el.hidden = true);
+        const TABS9 = [['melee', 'Melee', 'Attack', () => `Melee level ${meleeLv()}`], ['ranged', 'Ranged', 'Ranged', () => `Ranged level ${lv('Ranged')}`], ['magic', 'Magic', 'Magic', () => `Magic level ${lv('Magic')}`], ['spell', 'Teleports', 'Stonehaven teleport', () => `Magic level ${lv('Magic')}`]], now9 = (abTab9 = tab || abTab9 || kind());
         el.textContent = '';
         const h = document.createElement('div');
         h.className = 'chead';
@@ -13095,19 +13100,24 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         const p1 = document.createElement('div');
         p1.className = 'ic-text';
         p1.textContent = 'Drag an ability onto one of the action bars.';
-        el.append(h, p1);
-        [['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic'], ['all', 'Every weapon']].forEach(([k, title]) => {
+        const row9 = document.createElement('div');
+        row9.className = 'l-tabs';
+        TABS9.forEach(([k, name, icon]) => { const b = document.createElement('button'), s9 = document.createElement('small'); b.className = k === now9 ? 'on' : ''; b.append(document.createElement('span'), s9); b.firstChild.textContent = k === 'spell' ? ACTIONS[icon].icon : icons['@' + icon] || ''; s9.textContent = name; b.onclick = () => toggleAbook(k); row9.append(b); });
+        el.append(h, row9, p1);
+        TABS9.filter((q) => q[0] === now9).forEach(([k, , , title]) => {
           const t = document.createElement('div'), g = document.createElement('div');
           t.className = 'chead';
-          t.textContent = k === 'melee' ? `Melee level ${meleeLv()}` : title;
+          t.textContent = title();
           if (k === 'melee') tip(t, 'Your melee level is the average of your Attack, Strength and Defence levels. Melee abilities need it.');
           g.className = 'abgrid';
-          Object.values(ACTIONS).filter((x) => x.kind === k || (k === 'all' && x.kind === 'spell')).forEach((x) => {
+          Object.values(ACTIONS).filter((x) => x.kind === k).sort((p, q) => ((p.a || p.q).lv || 1) - ((q.a || q.q).lv || 1)).forEach((x) => {
             const d = document.createElement('div'), ic = document.createElement('span');
             d.className = 'abil' + (locked(x) ? ' no' : '');
             ic.textContent = x.icon;
             ic.style.background = HUE[x.kind];
-            d.append(ic, x.n);
+            const nm9 = document.createElement('b'), lv9 = document.createElement('small');
+            nm9.textContent = x.n; lv9.textContent = `Level ${(x.a || x.q).lv || 1}`; nm9.append(lv9);
+            d.append(ic, nm9);
             tip(d, () => actionCard(x, 'Drag it onto the action bar.'));
             grab(d, () => x.n, -1);
             g.append(d);
@@ -13116,7 +13126,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         });
         const c = document.createElement('div');
         c.className = 'cgrid';
-        [['Reset the bars', () => { ex.bars[kind()] = freshBar(kind()); saveEx(); say('The action bars are back to normal.'); }], ['Close', () => (el.hidden = true)]].forEach(([n, f]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = f; c.append(b); });
+        [['Reset the bars', () => { ex.bars[kind()] = freshBar(kind()); saveEx(); say('The action bars are back to normal.'); }], ['Keybinds', () => { el.hidden = true; stip.hidden = true; barKeysOn(); abBack = true; }]].forEach(([n, f]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = f; c.append(b); });
         el.append(c);
         el.hidden = false;
       }

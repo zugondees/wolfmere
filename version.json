@@ -1,8 +1,17 @@
 {
-  "version": "1.15",
-  "sha256": "8630799c2d96aac86a7e5d84f61ff102cd20c63f3422874a742f6ed3c4cab72a",
-  "size": 2826667,
+  "version": "1.16",
+  "sha256": "856c31f89388e8f80ec64da17fbd76204fc2049a74c53adddee0f38a82a37ebf",
+  "size": 2829034,
   "news": [
+    {
+      "title": "A better abilities window",
+      "date": "January 1, 2027",
+      "items": [
+        "Tabs for Melee, Ranged, Magic and Teleports, sorted from low to high level",
+        "The Keybinds button lets you set the keys of your action bar",
+        "Bandage is removed"
+      ]
+    },
     {
       "title": "Melee level",
       "date": "January 1, 2027",
@@ -104,14 +113,6 @@
       "items": [
         "Swords and armour from the anvil arrive in your inventory again",
         "A recipe can no longer take your materials for nothing"
-      ]
-    },
-    {
-      "title": "No more cheats",
-      "date": "December 31, 2026",
-      "items": [
-        "The cheat menu, map teleport and chat commands are gone from the launcher",
-        "Teleport spells still work"
       ]
     }
   ]
