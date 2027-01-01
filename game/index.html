@@ -2262,13 +2262,16 @@
       }
       const SKILL_CELLS = [
         ['Attack', '⚔️'], ['Hitpoints', '❤️'], ['Mining', '⛏️'],
-        ['Strength', '💪'], ['Fishing', '🐟'], ['Smithing', '🔨'],
-        ['Defence', '🛡️'], ['Cooking', '🍳'], ['Woodcutting', '🌳'],
-        ['Prayer', '✨'], ['Skinning', '🔪'], ['Crafting', '🧵'],
-        ['Ranged', '🏹'], ['Firemaking', '🔥'], ['Slayer', '💀'],
-        ['Magic', '🔮'], ['Fletching', '🏹'], ['Herbalism', '🌿'],
+        ['Strength', '💪'], ['Herbalism', '🌿'], ['Smithing', '🔨'],
+        ['Defence', '🛡️'], ['Fishing', '🐟'], ['Woodcutting', '🌳'],
+        ['Prayer', '✨'], ['Cooking', '🍳'], ['Firemaking', '🔥'],
+        ['Ranged', '🏹'], ['Fletching', '🏹'], ['Skinning', '🔪'],
+        ['Magic', '🔮'], ['Slayer', '💀'], ['Crafting', '🧵'],
       ];
-      const xpLines = (n) => { const l = lv(n), now = Math.floor(sk[n]), next = l < 99 ? Math.ceil(XPT[l + 1]) : 0, f = (v) => v.toLocaleString('en'); return `<div class="xp3"><span>${n} XP:</span><b>${f(now)}</b><span>Next level at:</span><b>${next ? f(next) : 'Highest level'}</b><span>Remaining XP:</span><b>${f(next ? Math.max(0, next - now) : 0)}</b></div>`; };
+      const xpLines = (n) => { const l = lv(n), now = Math.floor(sk[n]), next = l < 99 ? Math.ceil(XPT[l + 1]) : 0, f = (v) => v.toLocaleString('en'); if (n === 'Total') return `<div class="xp3"><span>Total XP:</span><b>${f(Math.floor(Object.values(sk).reduce((a, v) => a + v, 0)))}</b></div>`; return `<div class="xp3"><span>${n} XP:</span><b>${f(now)}</b>${next ? `<span>Next level at:</span><b>${f(next)}</b><span>Remaining XP:</span><b>${f(Math.max(0, next - now))}</b>` : ''}</div>`; };
+      let overSkill = null;
+      const skillTip = (d, n) => { d.onpointerenter = d.onpointermove = (e) => { overSkill = { n, x: e.clientX, y: e.clientY }; showSkillTip(); }; d.onpointerleave = () => { overSkill = null; stip.hidden = true; }; };
+      const showSkillTip = () => { const o = overSkill, h = xpLines(o.n); if (o.h !== h || stip.hidden) { stip.innerHTML = o.h = h; stip.hidden = false; } stip.style.left = Math.max(4, Math.min(o.x + 12, innerWidth - stip.offsetWidth - 6)) + 'px'; stip.style.top = Math.min(o.y + 16, innerHeight - stip.offsetHeight - 6) + 'px'; };
       let skillEls = null, guideTap = null;
       function buildSkills() {
         const el = $('skills');
@@ -2278,19 +2281,14 @@
           const d = document.createElement('div');
           d.className = 'sk';
           d.innerHTML = `<span>${ic}</span><b></b><b></b><i></i>`;
-          d.onpointerenter = d.onpointermove = (e) => {
-            const h = xpLines(n); if (stip.innerHTML !== h) stip.innerHTML = h;
-            stip.hidden = false;
-            stip.style.left = Math.max(4, Math.min(e.clientX + 12, innerWidth - stip.offsetWidth - 6)) + 'px';
-            stip.style.top = Math.min(e.clientY + 16, innerHeight - stip.offsetHeight - 6) + 'px';
-          };
-          d.onpointerleave = () => (stip.hidden = true);
+          skillTip(d, n);
           d.addEventListener('pointerdown', (e) => (guideTap = { n, x: e.clientX, y: e.clientY }));
           $('skillgrid').append(d);
           skillEls[n] = d;
         });
         const t = document.createElement('div');
         t.id = 'sktotal';
+        skillTip(t, 'Total');
         $('skillgrid').append(t);
       }
       function skillPanel() {
@@ -2304,6 +2302,7 @@
           bar.style.width = (l < 99 ? (sk[n] - XPT[l]) / (XPT[l + 1] - XPT[l]) : 1) * 100 + '%';
         });
         $('sktotal').textContent = `Total level: ${total}`;
+        if (overSkill && !$('skills').hidden) showSkillTip();
       }
       function toggleSkills() {
         skillPanel();
@@ -3064,8 +3063,9 @@
         store();
       };
       const kBag = bag;
+      const tipStays = () => overSkill || ($('xpall') && $('xpall').matches(':hover'));
       bag = () => {
-        stip.hidden = true;
+        if (!tipStays()) stip.hidden = true;
         kBag();
         $('grid')
           .querySelectorAll('button')
@@ -3085,7 +3085,7 @@
       };
       const gGear = gearPanel;
       gearPanel = () => {
-        stip.hidden = true;
+        if (!tipStays()) stip.hidden = true;
         gGear();
         $('gear')
           .querySelectorAll('.slot')
@@ -3982,9 +3982,9 @@ function medal(m, [pic, back], x, y, r) {
 // the window next to your mouse: what is here, what you get from it and the level you need
 function mapCard(l) {
   const o = l[0], line = (n, lvl, skill) => `<div class="maprow"><span>${icons[n] || ''}</span><b>${n}</b><em class="${lv(skill) < lvl ? 'down' : ''}">Level ${lvl}</em></div>`, head = (t) => `<div class="ic-name">${t}</div>`;
-  if (o.type === 'Fishing') { const f = [...new Set(l.flatMap((n) => (n.mix ? n.mix.map((q) => q[0]) : [n.name.replace('Raw ', '')])))].sort((a, b) => FISH[a][0] - FISH[b][0]); return head('Fishing pool') + f.map((n) => line('Raw ' + n, FISH[n][0], 'Fishing')).join(''); }
-  if (o.type === 'Mining') { const q = {}; l.forEach((n) => (q[n.name] = n.req)); return head(l.length > 1 ? 'Rocks' : 'Rock') + Object.entries(q).sort((a, b) => a[1] - b[1]).map(([n, r]) => line(n, r, 'Mining')).join(''); }
-  if (o.type === 'Trees') return head(TREENAMES[o.w] + (l.reduce((a, g) => a + g.l.length, 0) > 1 ? 's' : '')) + [...new Set(l.map((g) => g.w))].sort().map((w) => line(WOOD[w][0], WOOD[w][1], 'Woodcutting')).join('');
+  if (o.type === 'Fishing') { const f = [...new Set(l.flatMap((n) => (n.mix ? n.mix.map((q) => q[0]) : [n.name.replace('Raw ', '')])))].sort((a, b) => FISH[a][0] - FISH[b][0]); return f.map((n) => line('Raw ' + n, FISH[n][0], 'Fishing')).join(''); }
+  if (o.type === 'Mining') { const q = {}; l.forEach((n) => (q[n.name] = n.req)); return Object.entries(q).sort((a, b) => a[1] - b[1]).map(([n, r]) => line(n, r, 'Mining')).join(''); }
+  if (o.type === 'Trees') return [...new Set(l.map((g) => g.w))].sort().map((w) => line(WOOD[w][0], WOOD[w][1], 'Woodcutting')).join('');
   if (o.need) return head(o.n) + `<div class="${lv('Slayer') < o.need ? 'down' : ''}">Slayer level ${o.need}</div>`;
   return head(o.n || { Wheat: 'Wheat field' }[o.type] || o.name);
 }
@@ -7155,7 +7155,7 @@ deco = (W, H) => {
         if (first && first.offsetTop > list.clientHeight) list.scrollTop = first.offsetTop - list.clientHeight / 2;
       }
       $('skills').addEventListener('pointerup', (e) => {
-        if (guideTap && hyp(e.clientX - guideTap.x, e.clientY - guideTap.y) < 5) openGuide(guideTap.n);
+        if (guideTap && hyp(e.clientX - guideTap.x, e.clientY - guideTap.y) < 5) { overSkill = null; openGuide(guideTap.n); }
         guideTap = null;
       });
       const skillDraw = draw;
@@ -7163,6 +7163,7 @@ deco = (W, H) => {
         skillDraw();
         showXp();
         if (!$('skills').hidden) skillPanel();
+        else if (overSkill) { overSkill = null; stip.hidden = true; }
       };
       const skBtn = document.createElement('button');
       skBtn.onclick = () => {

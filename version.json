@@ -1,8 +1,17 @@
 {
-  "version": "1.17",
-  "sha256": "58585590bca1e33043d05cf1b3a0e3c0e34e49026f582b016442eb6faebc713d",
-  "size": 2828967,
+  "version": "1.18",
+  "sha256": "c60df64b21e6ae92c0c9f6d67bfb4dfa05eeb22433bbb252f826670665982fef",
+  "size": 2829410,
   "news": [
+    {
+      "title": "Skills in a new order",
+      "date": "January 1, 2027",
+      "items": [
+        "The skills have a new order, and pointing at Total level shows your total XP",
+        "The XP window stays open while you earn XP, and at level 99 it only shows your XP",
+        "Icons on the map only show what you get and the level you need"
+      ]
+    },
     {
       "title": "A new skills window",
       "date": "January 1, 2027",
@@ -106,14 +115,6 @@
       "items": [
         "You can no longer walk through the sides of bridges and piers",
         "Trees no longer grow into each other"
-      ]
-    },
-    {
-      "title": "A better XP counter",
-      "date": "December 31, 2026",
-      "items": [
-        "Total XP has its own icon",
-        "Right-click the counter to show total XP or the skill you train now"
       ]
     }
   ]
