@@ -4618,9 +4618,16 @@ const ROADS = [];
   });
   ROADS.push([[270, 0], [270, 250]]);
   ROADS.push([[1995, 1760], [2060, 1764], [2200, 1762], [2500, 1762], [2760, 1758]]); // the lane to the farm
-  // the roundabout in the middle of Rivermoor, around the campfire
-  const rm = TOWNS.find((t) => t.n === 'Rivermoor');
-  ROADS.push(Array.from({ length: 37 }, (_, i) => [rm.x + rm.w / 2 + Math.cos((i / 36) * Math.PI * 2) * 125, rm.y + rm.h / 2 + Math.sin((i / 36) * Math.PI * 2) * 125]));
+  // where Rivermoor used to be: a crossroads. The road from the village and the road to Frosthold take a shorter way to it
+  {
+    const C = [3000, 3000], [west, north, south, east] = ROADS, bend = (a, ta, b, tb) => { const D = hyp(b[0] - a[0], b[1] - a[1]), n = Math.round(D / 28), p = [a[0] + ta[0] * D * 0.38, a[1] + ta[1] * D * 0.38], q = [b[0] - tb[0] * D * 0.38, b[1] - tb[1] * D * 0.38]; return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t, f = (k) => u * u * u * a[k] + 3 * u * u * t * p[k] + 3 * u * t * t * q[k] + t * t * t * b[k]; return [f(0), f(1)]; }); };
+    const cut = west.findIndex((p) => p[1] > 2330 && p[0] > 2200), w0 = west[cut], w1 = west[cut - 4], wl = hyp(w0[0] - w1[0], w0[1] - w1[1]);
+    west.splice(cut, west.length, ...bend(w0, [(w0[0] - w1[0]) / wl, (w0[1] - w1[1]) / wl], C, [0.72, 0.69]));
+    const join = north.findIndex((p) => p[0] > 3655), from = east.find((p) => p[0] > 3210);
+    north.splice(0, join, ...bend(from, [0.96, -0.28], north[join], [0.99, 0.03]));
+    south.unshift([...C]); east.unshift([...C]);
+    TOWNS.splice(TOWNS.findIndex((t) => t.n === 'Rivermoor'), 1);
+  }
   pathCells.clear();
   roadCells.clear();
   ROADS.forEach((r) => r.forEach((p, i) => {
