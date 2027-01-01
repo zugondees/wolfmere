@@ -1,8 +1,17 @@
 {
-  "version": "1.16",
-  "sha256": "856c31f89388e8f80ec64da17fbd76204fc2049a74c53adddee0f38a82a37ebf",
-  "size": 2829034,
+  "version": "1.17",
+  "sha256": "58585590bca1e33043d05cf1b3a0e3c0e34e49026f582b016442eb6faebc713d",
+  "size": 2828967,
   "news": [
+    {
+      "title": "A new skills window",
+      "date": "January 1, 2027",
+      "items": [
+        "The skills window is as big as the inventory and shows your level out of 99",
+        "New icons for Mining, Woodcutting, Fletching, Skinning and Herbalism",
+        "Point at a skill to see its XP, the next level and the XP you still need"
+      ]
+    },
     {
       "title": "A better abilities window",
       "date": "January 1, 2027",
@@ -105,14 +114,6 @@
       "items": [
         "Total XP has its own icon",
         "Right-click the counter to show total XP or the skill you train now"
-      ]
-    },
-    {
-      "title": "Smithing fixed",
-      "date": "December 31, 2026",
-      "items": [
-        "Swords and armour from the anvil arrive in your inventory again",
-        "A recipe can no longer take your materials for nothing"
       ]
     }
   ]
