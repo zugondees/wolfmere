@@ -1,8 +1,23 @@
 {
-  "version": "1.7",
-  "sha256": "3cfe74744832e6ebd0c816a3bcd22093563fb0aed7ea325ac14a2051c89852af",
-  "size": 2664217,
+  "version": "1.8",
+  "sha256": "6f961d8638d313ff9346a5abc0c92d492f051d866b4dc29f057d6d8207229485",
+  "size": 2743582,
   "news": [
+    {
+      "title": "Slayer, new abilities and AFK crafting",
+      "date": "January 1, 2027",
+      "items": [
+        "Three new slayer masters: Brannoc in Fenholm, Ysolde in Highmere and Orrik in Wyrmhaven",
+        "13 new slayer monsters, each with its own item",
+        "Finished hunts give bonus XP and slayer points",
+        "New abilities: Frost bolt, Stunning blow and Eagle focus, and new levels for the others",
+        "Ranged abilities no longer use arrows",
+        "Right-click to make, bury, light or skin 1, 5, 10, X or all",
+        "Everything you make takes 1 second, cooking too",
+        "Right-click a monster and choose Inspect to see its drops",
+        "Shots fly over fences, buildings block them"
+      ]
+    },
     {
       "title": "Solid bridges and roomier woods",
       "date": "January 1, 2027",
