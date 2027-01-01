@@ -1,8 +1,17 @@
 {
-  "version": "1.11",
-  "sha256": "b4cedffed541b6359b20fedeba8514f84482abd3bf855f40aabc62582cd1224c",
-  "size": 2801400,
+  "version": "1.12",
+  "sha256": "b772f319d16431a77c462ab2a5a6c8917882a5adec032939252a78e08b8ce68e",
+  "size": 2816161,
   "news": [
+    {
+      "title": "Icons on the maps",
+      "date": "January 1, 2027",
+      "items": [
+        "Icons for fish, ore, furnace, anvil, banks, shops, altars and slayer masters on the minimap and the world map",
+        "Point at a fishing pool or a rock to see what you get and the level you need",
+        "You can zoom in further on the world map"
+      ]
+    },
     {
       "title": "Slayer monsters fight back",
       "date": "January 1, 2027",
@@ -104,15 +113,6 @@
         "One dagger cursor for the whole game",
         "A key you give to something else leaves the old action empty",
         "A shorter game menu"
-      ]
-    },
-    {
-      "title": "Your own launcher",
-      "date": "December 31, 2026",
-      "items": [
-        "Wolfmere is now a program on your computer",
-        "It updates the game by itself",
-        "Play windowed, borderless or full screen"
       ]
     }
   ]
