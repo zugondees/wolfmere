@@ -6869,12 +6869,12 @@ deco = (W, H) => {
           const n = `${h} ${part}`;
           makeable(n, slot, '🧥', col, l, [[h, q]], xp * q, arm[i]);
           CRAFTS[CRAFTS.length - 1][4] = 'Range';
-          rangeDmg[n] = Math.round(dmg[i] * 0.55);
+          rangeDmg[n] = { Green: 2, Blue: 3, Red: 4, Black: 5 }[m]; // 0.2 to 0.5 for every piece
         });
       });
       // ----- the Warhog set: ranged armour from the hide of Grumbletusk, one hide for every time you skin him, ten for the whole set -----
       icons['Warhog hide'] = '📜'; tint['Warhog hide'] = '#5b3d2a'; SELL['Warhog hide'] = 60;
-      const WARHOG = { gloves: ['Gloves', 10, 1, 1, 0, 110, 2, 1], boots: ['Feet', 12, 1, 1, 0, 130, 3, 1], cape: ['Cape', 14, 2, 2, 0, 240, 3, 1], hood: ['Head', 16, 1, 2, 1, 200, 4, 1], chaps: ['Legs', 18, 2, 2, 1, 320, 6, 1], body: ['Chest', 20, 3, 3, 1, 500, 9, 2] };
+      const WARHOG = { gloves: ['Gloves', 10, 1, 1, 0, 110, 2, 1], boots: ['Feet', 12, 1, 1, 0, 130, 3, 1], cape: ['Cape', 14, 2, 2, 0, 240, 3, 1], hood: ['Head', 16, 1, 2, 1, 200, 4, 1], chaps: ['Legs', 18, 2, 2, 1, 320, 6, 1], body: ['Chest', 20, 3, 3, 1, 500, 9, 1] };
       Object.entries(WARHOG).forEach(([part, [slot, l, h, b, bar, xp, arm, dmg]]) => {
         const n = 'Warhog ' + part;
         makeable(n, slot, '🧥', '#5b3d2a', l, [['Warhog hide', h], ['Boar hide', b], ...(bar ? [['Iron bar', bar]] : [])], xp, arm);

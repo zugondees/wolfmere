@@ -1,8 +1,15 @@
 {
-  "version": "1.42",
-  "sha256": "698b6d68aa4e07cfa417a260b3841494290359183071038e43ac2753b6094ac4",
-  "size": 2972961,
+  "version": "1.43",
+  "sha256": "50deb6d6d438308d4f19c1d858c2e7c419d8485ec956e9dcfc2467e0651c28d1",
+  "size": 2973008,
   "news": [
+    {
+      "title": "Bow damage of ranged armour",
+      "date": "January 2, 2027",
+      "items": [
+        "Every piece of a set now gives the same bow damage: Warhog 0.1, green 0.2, blue 0.3, red 0.4 and black 0.5"
+      ]
+    },
     {
       "title": "Cleaner gear sets",
       "date": "January 2, 2027",
@@ -93,15 +100,6 @@
         "Herbalism, Fletching, the anvil, the furnace and the crafting table have 1 / 5 / 10 / X / All buttons on top, like the bank",
         "One click on an item makes the number you picked",
         "Light a fire uses the same buttons"
-      ]
-    },
-    {
-      "title": "New boars",
-      "date": "January 2, 2027",
-      "items": [
-        "Boars look completely new: bristly fur, heavy shoulders, four tusks and a mouth that opens when they are angry",
-        "Bristlebacks got the new look too, with bone spikes on their back",
-        "Cooked salmon and cooked trout are easy to tell apart now"
       ]
     }
   ]
