@@ -1,8 +1,17 @@
 {
-  "version": "1.35",
-  "sha256": "0778076fcdd0a5449333a50d83ec87103092e56616f60a941b20a24639f4bce0",
-  "size": 2919259,
+  "version": "1.36",
+  "sha256": "b621ab3d0bd2dd7c74da93f42fc0e9171dda35a92d4db05f41ff44b4c208f13e",
+  "size": 2922732,
   "news": [
+    {
+      "title": "Gear sets and Gloomcap claws",
+      "date": "January 2, 2027",
+      "items": [
+        "Switching to a gear set takes 5 seconds, and you cannot switch in a fight",
+        "Gloomcaps attack with both claws",
+        "The arrows in the character window count down while you shoot"
+      ]
+    },
     {
       "title": "More Cooking XP",
       "date": "January 2, 2027",
@@ -92,15 +101,6 @@
       "items": [
         "The character window shows your exact max hit, with prayers, potions and boosts. It turns green when something makes you stronger",
         "The window looks cleaner, and the texts of your abilities show the exact damage too"
-      ]
-    },
-    {
-      "title": "Fair fighting styles",
-      "date": "January 1, 2027",
-      "items": [
-        "Melee hits much harder and is now a little stronger than the bow. The staff is stronger at low and middle levels",
-        "Attack, Strength and Defence get 3 times as much XP, and Magic gets 30% more",
-        "Weak spots matter more: 30% extra damage with the bow or staff, and 20% with melee"
       ]
     }
   ]

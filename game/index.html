@@ -350,6 +350,7 @@
       .spells button { width: 46px; height: 46px; padding: 0; font: 26px MedievalSharp, Georgia, serif; background: #2b1f45; border-color: #8a6ad0; }
       .spells button:hover { border-color: #ffe28a; }
       #cast { left: 50%; bottom: 25%; transform: translateX(-50%); width: 190px; text-align: center; pointer-events: none; z-index: 4; }
+      #setwait { left: 50%; bottom: 25%; transform: translateX(-50%); width: 210px; text-align: center; pointer-events: none; z-index: 50; } #setwait .g { margin: 5px 0 3px; } #setwait i { background: #d9a93a; }
       #cast .g { margin: 5px 0 3px; }
       #cast i { background: #9a6cff; }
       .huntbox { margin: 6px 0; padding: 7px 8px; background: #161514; border: 1px solid #6d7885; border-radius: 3px; line-height: 1.4; }
@@ -5481,7 +5482,7 @@ deco = (W, H) => {
       gearPanel = () => {
         sync();
         tintGear();
-        $('gear').querySelectorAll('.slot').forEach((d, i) => { const n = slots[i][0] === 'Weapon' ? weapon : worn[slots[i][0]]; if (tint[n]) d.style.background = tint[n]; if (ARROWS[n]) { const q = document.createElement('small'); q.textContent = ex.arrows || 0; d.append(q); } });
+        $('gear').querySelectorAll('.slot').forEach((d, i) => { const n = slots[i][0] === 'Weapon' ? weapon : worn[slots[i][0]]; if (tint[n]) d.style.background = tint[n]; if (ARROWS[n]) { const q = document.createElement('small'); q.id = 'arrows9'; q.textContent = ex.arrows || 0; d.append(q); } });
       };
       const craftDraw = draw;
       draw = () => {
@@ -9975,6 +9976,7 @@ const T3 = (() => {
     const g = rig({ legL: [-6, 12.4, 0, leg(-1)], legR: [6, 12.4, 0, leg(1)], body: [0, 12.4, 0, B], head: [0, 33.6, 1, H], armL: [-9.4, 29.6, 0.4, arm(-1)], armR: [9.4, 29.6, 0.4, arm(1)] });
     for (const [n, q] of [['armL', -1], ['armR', 1]]) { const m = fore(q).mesh(vmat); m.name = 'fore'; m.position.set(q * 9.6, -4.4, 2.6); g.getObjectByName(n).add(m); }
     const cp = C.mesh(vmat); cp.position.set(0, 12.6, -0.6); cp.rotation.set(-0.16, 0, 0.05); g.getObjectByName('head').add(cp);
+    g.userData.way = 'claws';
     return g;
   }
   // our own dragon: heavy chest, long neck, ragged wings, a crown of horns
@@ -10479,6 +10481,22 @@ const T3 = (() => {
     // a bow is held up and drawn, a staff points at you
     if (g.userData.way === 'bow') { const k = (g.aim9 = (g.aim9 || 0) + ((g.ready ? 1 : 0) - (g.aim9 || 0)) * 0.15), pull = atk > 0 ? Math.sin(Math.min(1, atk * 2) * Math.PI) : 0, mix = (n, v) => { const m = g.parts[n]; m.rotation.x += (v - m.rotation.x) * k; }; mix('armL', -1.5); mix('armR', -1.3); g.parts.armR.rotation.z = 0.5 * k; bend('armL', 'fore', -0.28 * (1 - k)); bend('armR', 'fore', -0.38 - 0.5 * k - pull * 0.9); }
     if (g.userData.way === 'staff' && atk > 0) { set('armR', -0.4 - 1.1 * Math.sin(Math.min(1, atk) * Math.PI)); set('armL', -1.6 * Math.sin(Math.min(1, atk) * Math.PI)); }
+    if (g.userData.way === 'claws') {
+      const q9 = (g.claw9 ||= { w: 0, s: 0, t }), dt = Math.max(0, Math.min(0.1, t - q9.t)), b = g.bite9 || 0, go = (now, want, r) => now + (want - now) * (1 - Math.exp(-dt * r));
+      q9.t = t;
+      const hitting = g.ready && b > 1.22, lift = g.ready && b < 0.5;
+      q9.s = go(q9.s, hitting ? 1 : 0, hitting ? 26 : 7); q9.w = go(q9.w, lift ? 1 : 0, hitting ? 26 : 9);
+      const { w, s: k } = q9, p = g.parts;
+      for (const [n, q] of [['armL', -1], ['armR', 1]]) {
+        const m = p[n], f = m.getObjectByName('fore');
+        m.rotation.set(-0.15 * w + 0.1 * k + idle * 2 + (q < 0 ? s : -s) * 0.25, q * (0.35 * w - 1.2 * k), q * (0.22 * w + 0.2 * k + idle));
+        f.rotation.set(-0.2 * w + 0.1 * k, 0, q * (-0.1 * w - 1.25 * k));
+        m.position.z = 0.4 + 4 * k - 1.2 * w;
+      }
+      p.body.rotation.x = 0.2 * k - 0.1 * w; p.head.position.z = 1 + 4.2 * k - 2.1 * w; p.head.position.y = 33.6 - 1 * k;
+      p.head.rotation.x = 0.2 * k - 0.14 * w + idle;
+      return;
+    }
     if (g.parts.head) g.parts.head.rotation.x = atk > 0 && !g.parts.armR ? Math.sin(atk * Math.PI) * (g.parts.wingL ? 0.75 : -0.5) : idle;
   }
   const actor = (g, x, z) => { const a = { g, x, z, ry: 0, walk: 0 }; g.parts = {}; g.children.forEach((c) => (g.parts[c.name] = c)); g.armed = !!g.getObjectByName('held'); scene.add(g); return a; };
@@ -12499,6 +12517,7 @@ const T3 = (() => {
       if (!a) { a = actor(model(w.k), w.x, w.y); a.ry = K[w.k].dummy ? 0 : i; a.g.rotation.y = a.ry; mobs.set(w, a); }
       const close = w.angry && near(w, q.far ? q.far + 30 : q.r + 60), bit = !close ? 0 : q.far ? (w.bite > 1.35 ? (2 - w.bite) / 0.65 : 0) : w.bite > 1.25 ? (1.6 - w.bite) / 0.35 : 0;
       a.g.ready = close && !w.dead;
+      a.g.bite9 = w.bite || 0;
       drive(a, w.x, w.y, now, dt, close ? Math.atan2(P.x - w.x, P.y - w.y) : null, bit, i, (q.r / 15) * (w.k === 'wolf' || w.k === 'frost' || w.k === 'boar' ? 1.1 : 1));
       if (w.k in FUR9) detail9(a, hyp(w.x - cx9.x, w.y - cx9.z) > 430);
       if (w.k === 'wraith' || w.k === 'shade') a.g.position.y += 8 + Math.sin(now * 2 + i) * 4;
@@ -13541,7 +13560,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         return `<div class="ic-name">${q.n}</div><div class="ic-type">Prayer${prayOn.has(q.n) ? ', on' : ''}</div><div>${q.text}</div>${q.n === 'Last stand' && standLeft() ? `<div class="down">Ready again in ${clock(standLeft())}</div>` : ''}<div class="ic-sell">Uses ${q.drain} prayer points a minute</div><div class="${lv('Prayer') < q.lv ? 'down' : 'up'}">Needs Prayer level ${q.lv}</div>${mates ? `<div>Switches off ${q.group === 'champion' ? 'your skin and damage prayers' : q.group === 'skin' ? 'your other skin prayer' : 'your other damage prayer'}.</div>` : ''}<div class="ic-note">${note}</div>`;
       };
       const actionCard = (x, note) => {
-        if (x.set != null) return setCard(x.set, `Click to put it on. ${note}`);
+        if (x.set != null) return setCard(x.set, `Click to put it on. It takes 5 seconds and does not work in a fight. ${note}`);
         if (x.item) return itemCard(x.item);
         if (x.pr) return prayCard(x.pr, 'Click to switch it on or off. ' + note);
         const need = x.a ? x.a.lv : x.q.lv > 1 ? x.q.lv : 0, d = x.a ? (typeof x.a.tip === 'function' ? x.a.tip() : x.a.tip || tips[x.i]()) : x.q.text;
@@ -13787,7 +13806,52 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         stow();
         gearPanel();
       }
+      const arrowDraw = draw;
+      draw = () => {
+        arrowDraw();
+        const e = $('arrows9');
+        if (!e || $('gear').hidden) return;
+        if (!worn.Quiver && !(carry && carry.on)) return gearPanel(); // that was the last one
+        if (e.textContent !== String(ex.arrows || 0)) e.textContent = ex.arrows || 0;
+      };
+      const SETWAIT = 5;
+      let setWait = null; // { i, t, go }
+      const inFight = () => wolves.some((w) => w.angry && !w.dead && !K[w.k].dummy && dist(w, P) < 600);
+      const waitBar = document.createElement('div');
+      waitBar.id = 'setwait'; waitBar.hidden = true; waitBar.className = 'box';
+      waitBar.innerHTML = '<span></span><div class="g"><i></i></div>';
+      $('cast').after(waitBar);
+      function startSet(i, go) {
+        if (selling() || banking()) return say('Close the other window first.');
+        if (inFight()) return say('You cannot switch gear sets in a fight.');
+        if (setWait && setWait.i === i) return;
+        setWait = { i, t: SETWAIT, go };
+        waitBar.firstChild.textContent = `Switching to gear set ${i + 1}`;
+      }
+      const setUp9 = update;
+      update = (dt) => {
+        setUp9(dt);
+        if (!setWait) return;
+        if (P.hp <= 0) return void (setWait = null);
+        if (inFight()) { setWait = null; return say('You are in a fight. Switching your gear stopped.'); }
+        if ((setWait.t -= dt) > 0) return;
+        const { i, go } = setWait;
+        setWait = null;
+        go(i);
+      };
+      const setDraw9 = draw;
+      draw = () => {
+        setDraw9();
+        if (waitBar.hidden !== !setWait) waitBar.hidden = !setWait;
+        if (setWait) waitBar.querySelector('i').style.width = Math.min(100, (1 - setWait.t / SETWAIT) * 100) + '%';
+      };
       function wearSet(i) {
+        const q = ex.sets[i];
+        if (!q || Object.entries(q).every(([sl, n]) => setWorn(sl) === n)) return wearNow(i);
+        startSet(i, wearNow);
+      }
+      const bareSet = (i) => startSet(i, bareNow);
+      function wearNow(i) {
         const q = ex.sets[i];
         if (!q) return say(`Gear set ${i + 1} is empty. Save one in the character window (${kn('gear')}).`);
         if (selling() || banking()) return say('Close the other window first.');
@@ -13809,7 +13873,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         bag();
       }
       // switch to an empty set: everything comes off. Gear of a saved set waits in that set, the rest goes to your bag (or the bank when it is full)
-      function bareSet(i) {
+      function bareNow(i) {
         if (selling() || banking()) return say('Close the other window first.');
         const off = [];
         slots.forEach(([sl]) => {
@@ -13828,7 +13892,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       }
       const setCard = (i, note) => {
         const q = ex.sets[i];
-        if (!q) return `<div class="ic-name">Gear set ${i + 1}</div><div>Empty. ${setSaving ? 'Click to save what you wear now in this slot.' : setEmpty ? 'There is nothing in it.' : 'Click to switch to it: all your gear comes off.'}</div>`;
+        if (!q) return `<div class="ic-name">Gear set ${i + 1}</div><div>Empty. ${setSaving ? 'Click to save what you wear now in this slot.' : setEmpty ? 'There is nothing in it.' : 'Click to switch to it: all your gear comes off. It takes 5 seconds and does not work in a fight.'}</div>`;
         return `<div class="ic-name">Gear set ${i + 1}</div>${Object.entries(q).map(([sl, n]) => { const on = setWorn(sl) === n; return `<div class="${on || inv[n] || ex.locker[n] ? 'up' : 'down'}">${icons[n]} ${n}${on ? ' (on)' : ex.locker[n] ? ' (in the set)' : inv[n] ? ' (in your bag)' : ' (missing)'}</div>`; }).join('')}<div class="ic-note">${note}</div>`;
       };
       const setPanel = gearPanel;
@@ -13855,7 +13919,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           const d = document.createElement('div');
           d.className = 'gset' + (q ? ' has' : '') + ((q ? Object.entries(q).every(([sl, n]) => setWorn(sl) === n) : ex.setAt === i && !slots.some(([sl]) => sl !== 'Pickaxe' && sl !== 'Axe' && setWorn(sl))) ? ' on' : '');
           d.innerHTML = `<span>${setIcon(i)}</span><small>${i + 1}</small>`;
-          tip(d, () => setCard(i, setEmpty ? 'Click to empty this set. The gear goes back to your inventory.' : setSaving ? 'Click to save what you wear now in this slot.' : 'Click to put it on. Drag it onto another slot to swap them, or onto the action bar.'));
+          tip(d, () => setCard(i, setEmpty ? 'Click to empty this set. The gear goes back to your inventory.' : setSaving ? 'Click to save what you wear now in this slot.' : 'Click to put it on. It takes 5 seconds and does not work in a fight. Drag it onto another slot to swap them, or onto the action bar.'));
           grab(d, () => (ex.sets[i] && !setSaving && !setEmpty ? 's:' + i : null), -1, () => { stip.hidden = true; setEmpty ? emptySet(i) : setSaving ? saveSet(i) : ex.sets[i] ? wearSet(i) : bareSet(i); });
           row.append(d);
         });
