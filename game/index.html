@@ -350,7 +350,6 @@
       .spells button { width: 46px; height: 46px; padding: 0; font: 26px MedievalSharp, Georgia, serif; background: #2b1f45; border-color: #8a6ad0; }
       .spells button:hover { border-color: #ffe28a; }
       #cast { left: 50%; bottom: 25%; transform: translateX(-50%); width: 190px; text-align: center; pointer-events: none; z-index: 4; }
-      #setwait { left: 50%; bottom: 25%; transform: translateX(-50%); width: 210px; text-align: center; pointer-events: none; z-index: 50; } #setwait .g { margin: 5px 0 3px; } #setwait i { background: #d9a93a; }
       #cast .g { margin: 5px 0 3px; }
       #cast i { background: #9a6cff; }
       .huntbox { margin: 6px 0; padding: 7px 8px; background: #161514; border: 1px solid #6d7885; border-radius: 3px; line-height: 1.4; }
@@ -7339,7 +7338,7 @@ deco = (W, H) => {
       const skillsOf = (f, sk1) => ab.filter(f).sort((a, b) => (a.lv || 1) - (b.lv || 1) || a.slot - b.slot).map((a) => [a.lv || 1, null, a.n, `${a.cd} second cooldown${a.sk === 'Melee' ? `. Needs melee level ${a.lv || 1}, yours is ${meleeLv()}` : ''}`, a]);
       const aimRows = steps((l) => `${Math.round(60 + l / 4)}% of your hits land on monsters up to level ${l}`);
       const setRows = (s, d, t) => BESTSETS[s].filter((n) => SETNEED[n]).sort((a, b) => reqOf(a) - reqOf(b)).map((n) => [reqOf(n), n, `+${real(d[n])} ${t} damage, ${armour[n][1]} armour`]);
-      const crafts = (g) => CRAFTS.filter((c) => c[4] === g).map(([n, l, mats, xp]) => [l, n, `${mats.map(([m, q]) => `${q} ${m}`).join(', ')}. ${xp} XP`]);
+      const crafts = (g) => CRAFTS.filter((c) => c[4] === g).map(([n, l, mats, xp]) => [l, n, `${mats.map(([m, q]) => `${q} ${m}`).join(', ')}. ${xp} XP`]).sort((a, b) => a[0] - b[0]);
       // each skill: icon, introduction, tabs of rows [level, item, text, small text]
       const GUIDE = {
         Attack: () => ['Attack lets you use better melee weapons, and makes your melee hits land more often. Monsters with a higher level than your Attack are harder to hit. Train it with the Accurate style, or a little with Controlled.', { Accuracy: aimRows, Weapons: byDamage('melee'), Abilities: skillsOf((a) => a.kind === 'melee' || a.kind === 'all') }],
@@ -7367,7 +7366,9 @@ deco = (W, H) => {
         Crafting: () => ['Use the crafting table in the Blacksmith building to turn logs, hides, cloth and monster loot into gear.', { Staffs: crafts('Staff'), 'Ranged armour': crafts('Range'), 'Mage armour': crafts('Mage'), Cloth: Object.keys(CLOTH).map((m) => [CLOTH[m][1], m + ' cloth', droppedBy(m + ' cloth')]), Gloves: crafts('Gloves'), Capes: crafts('Cape'), Necklaces: crafts('Neck'), Rings: crafts('Ring') }],
       };
       function openGuide(n, tab) {
-        const [intro, tabs] = GUIDE[n](), names = ['Introduction', ...Object.keys(tabs)], cur = tab || (names.includes('Trees') ? 'Trees' : names[1]), l = lv(n);
+        const [intro, tabs] = GUIDE[n]();
+        Object.values(tabs).forEach((r) => { if (r.every((q) => typeof q[0] === 'number')) r.sort((a, b) => a[0] - b[0]); });
+        const names = ['Introduction', ...Object.keys(tabs)], cur = tab || (names.includes('Trees') ? 'Trees' : names[1]), l = lv(n);
         const el = $('guide'), mk = (t, c, x) => { const d = document.createElement(t); d.className = c; if (x != null) d.textContent = x; return d; };
         stip.hidden = true;
         el.hidden = false;
@@ -13772,7 +13773,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         return `<div class="ic-name">${q.n}</div><div class="ic-type">Prayer${prayOn.has(q.n) ? ', on' : ''}</div><div>${q.text}</div>${q.n === 'Last stand' && standLeft() ? `<div class="down">Ready again in ${clock(standLeft())}</div>` : ''}<div class="ic-sell">Uses ${q.drain} prayer points a minute</div><div class="${lv('Prayer') < q.lv ? 'down' : 'up'}">Needs Prayer level ${q.lv}</div>${mates ? `<div>Switches off ${q.group === 'champion' ? 'your skin and damage prayers' : q.group === 'skin' ? 'your other skin prayer' : 'your other damage prayer'}.</div>` : ''}<div class="ic-note">${note}</div>`;
       };
       const actionCard = (x, note) => {
-        if (x.set != null) return setCard(x.set, `Click to put it on. It takes 5 seconds and does not work in a fight. ${note}`);
+        if (x.set != null) return setCard(x.set, `Click to put it on. Not in a fight, or in the 5 seconds after it. ${note}`);
         if (x.item) return itemCard(x.item);
         if (x.pr) return prayCard(x.pr, 'Click to switch it on or off. ' + note);
         const need = x.a ? x.a.lv : x.q.lv > 1 ? x.q.lv : 0, d = x.a ? (typeof x.a.tip === 'function' ? x.a.tip() : x.a.tip || tips[x.i]()) : x.q.text;
@@ -14027,36 +14028,17 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (e.textContent !== String(ex.arrows || 0)) e.textContent = ex.arrows || 0;
       };
       const SETWAIT = 5;
-      let setWait = null; // { i, t, go }
+      let fought9 = 0; // when the last fight ended
       const inFight = () => wolves.some((w) => w.angry && !w.dead && !K[w.k].dummy && dist(w, P) < 600);
-      const waitBar = document.createElement('div');
-      waitBar.id = 'setwait'; waitBar.hidden = true; waitBar.className = 'box';
-      waitBar.innerHTML = '<span></span><div class="g"><i></i></div>';
-      $('cast').after(waitBar);
+      const setUp9 = update;
+      update = (dt) => { setUp9(dt); if (inFight()) fought9 = Date.now(); };
       function startSet(i, go) {
         if (selling() || banking()) return say('Close the other window first.');
         if (inFight()) return say('You cannot switch gear sets in a fight.');
-        if (setWait && setWait.i === i) return;
-        setWait = { i, t: SETWAIT, go };
-        waitBar.firstChild.textContent = `Switching to gear set ${i + 1}`;
-      }
-      const setUp9 = update;
-      update = (dt) => {
-        setUp9(dt);
-        if (!setWait) return;
-        if (P.hp <= 0) return void (setWait = null);
-        if (inFight()) { setWait = null; return say('You are in a fight. Switching your gear stopped.'); }
-        if ((setWait.t -= dt) > 0) return;
-        const { i, go } = setWait;
-        setWait = null;
+        const left = Math.ceil(SETWAIT - (Date.now() - fought9) / 1000);
+        if (left > 0) return say(`You were just in a fight. You can switch gear sets in ${left} second${left > 1 ? 's' : ''}.`);
         go(i);
-      };
-      const setDraw9 = draw;
-      draw = () => {
-        setDraw9();
-        if (waitBar.hidden !== !setWait) waitBar.hidden = !setWait;
-        if (setWait) waitBar.querySelector('i').style.width = Math.min(100, (1 - setWait.t / SETWAIT) * 100) + '%';
-      };
+      }
       function wearSet(i) {
         const q = ex.sets[i];
         if (!q || Object.entries(q).every(([sl, n]) => setWorn(sl) === n)) return wearNow(i);
@@ -14104,7 +14086,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       }
       const setCard = (i, note) => {
         const q = ex.sets[i];
-        if (!q) return `<div class="ic-name">Gear set ${i + 1}</div><div>Empty. ${setSaving ? 'Click to save what you wear now in this slot.' : setEmpty ? 'There is nothing in it.' : 'Click to switch to it: all your gear comes off. It takes 5 seconds and does not work in a fight.'}</div>`;
+        if (!q) return `<div class="ic-name">Gear set ${i + 1}</div><div>Empty. ${setSaving ? 'Click to save what you wear now in this slot.' : setEmpty ? 'There is nothing in it.' : 'Click to switch to it: all your gear comes off. Not in a fight, or in the 5 seconds after it.'}</div>`;
         return `<div class="ic-name">Gear set ${i + 1}</div>${Object.entries(q).map(([sl, n]) => { const on = setWorn(sl) === n; return `<div class="${on || inv[n] || ex.locker[n] ? 'up' : 'down'}">${icons[n]} ${n}${on ? ' (on)' : ex.locker[n] ? ' (in the set)' : inv[n] ? ' (in your bag)' : ' (missing)'}</div>`; }).join('')}<div class="ic-note">${note}</div>`;
       };
       const setPanel = gearPanel;
@@ -14131,7 +14113,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           const d = document.createElement('div');
           d.className = 'gset' + (q ? ' has' : '') + ((q ? Object.entries(q).every(([sl, n]) => setWorn(sl) === n) : ex.setAt === i && !slots.some(([sl]) => sl !== 'Pickaxe' && sl !== 'Axe' && setWorn(sl))) ? ' on' : '');
           d.innerHTML = `<span>${setIcon(i)}</span><small>${i + 1}</small>`;
-          tip(d, () => setCard(i, setEmpty ? 'Click to empty this set. The gear goes back to your inventory.' : setSaving ? 'Click to save what you wear now in this slot.' : 'Click to put it on. It takes 5 seconds and does not work in a fight. Drag it onto another slot to swap them, or onto the action bar.'));
+          tip(d, () => setCard(i, setEmpty ? 'Click to empty this set. The gear goes back to your inventory.' : setSaving ? 'Click to save what you wear now in this slot.' : 'Click to put it on. Not in a fight, or in the 5 seconds after it. Drag it onto another slot to swap them, or onto the action bar.'));
           grab(d, () => (ex.sets[i] && !setSaving && !setEmpty ? 's:' + i : null), -1, () => { stip.hidden = true; setEmpty ? emptySet(i) : setSaving ? saveSet(i) : ex.sets[i] ? wearSet(i) : bareSet(i); });
           row.append(d);
         });

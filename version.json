@@ -1,8 +1,17 @@
 {
-  "version": "1.39",
-  "sha256": "565bc7131f0502749c8262ff9e58430b7377a213d60fdecf2621f238e43cd9de",
-  "size": 2972543,
+  "version": "1.40",
+  "sha256": "ae51bd8ea9f8f80f4818642280ff61fdebc2748762a5d2968a3265f6a9d1e03e",
+  "size": 2971770,
   "news": [
+    {
+      "title": "Instant gear sets",
+      "date": "January 2, 2027",
+      "items": [
+        "Switching gear sets is instant again",
+        "You cannot switch in a fight, and you can switch again 5 seconds after it",
+        "The skill guides show everything from low to high level"
+      ]
+    },
     {
       "title": "Melee armour is heavy",
       "date": "January 2, 2027",
@@ -95,14 +104,6 @@
         "Willowford has a bank, a merchant, round straw cottages and a salmon fountain",
         "Three willow trees grow along the water",
         "The trout and salmon pond is gone: fish for them in the river, next to the jetty in Willowford"
-      ]
-    },
-    {
-      "title": "New roads",
-      "date": "January 1, 2027",
-      "items": [
-        "The little village Rivermoor is gone, and there is a crossroads in its place",
-        "The roads to Stonehaven and Frosthold take a shorter way there"
       ]
     }
   ]
