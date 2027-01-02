@@ -1,8 +1,17 @@
 {
-  "version": "1.30",
-  "sha256": "f76df1b83f9cfec1ede09f6ffb920fa98948ec12ec10e70e602891e38fc54c65",
-  "size": 2888371,
+  "version": "1.31",
+  "sha256": "5353638b39e2bdad6ccd27d5e9a7780a352900fe885bf834640fc52aa6194d54",
+  "size": 2899379,
   "news": [
+    {
+      "title": "New boars",
+      "date": "January 2, 2027",
+      "items": [
+        "Boars look completely new: bristly fur, heavy shoulders, four tusks and a mouth that opens when they are angry",
+        "Bristlebacks got the new look too, with bone spikes on their back",
+        "Cooked salmon and cooked trout are easy to tell apart now"
+      ]
+    },
     {
       "title": "Willowford gate",
       "date": "January 1, 2027",
@@ -96,13 +105,6 @@
         "New level 15 weapons: the Bone bow from the archer and the Bone staff from the mage. The Bone cleaver is level 15 too",
         "Bows have new levels and damage: Oak 10, Willow 20, Maple 30, Yew 40, Magic 50 and Dragon 60",
         "You hold the Bone cleaver and the Harvest sickle the right way around"
-      ]
-    },
-    {
-      "title": "See your stuns and slows",
-      "date": "January 1, 2027",
-      "items": [
-        "Stunning blow, Freeze, Frost arrow and Frost bolt now show above the health bar of a monster, with the seconds left"
       ]
     }
   ]
