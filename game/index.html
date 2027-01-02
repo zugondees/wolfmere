@@ -9860,8 +9860,69 @@ const T3 = (() => {
     if (!o.far) { const f = boar9({ ...o, far: 1 }), l = []; f.traverse((q) => q.isMesh && l.push(q.geometry)); g.traverse((q) => { if (q.isMesh) FAR9.set(q.geometry, l.shift()); }); }
     return g;
   }
-  const NEAR9 = new Map();
+  const NEAR9 = new Map(), FUR9 = { boar: 33, bristle: 33, wolf: 36, frost: 36, cinder: 42, rhound: 37, rotfang: 50 };
   const detail9 = (a, far) => { if (a.far9 === far) return; a.far9 = far; a.g.traverse((q) => { if (!q.isMesh) return; const m = (far ? FAR9 : NEAR9).get(q.geometry); if (m) { if (far) NEAR9.set(m, q.geometry); q.geometry = m; } }); };
+  // a wolf or hound: head low, a thick mane on the shoulders, a narrow waist, big paws and a jaw that opens
+  function wolf9(o) {
+    const c = o.c, mn = o.mane, dk = shade(c, 0.58), lt = o.lt || shade(c, 1.42), md = shade(c, 0.82), IV = '#efe6cc', k0 = o.fat || 1, rnd = (i) => { const v = Math.sin(i * 91.7 + 5.3) * 43758.5; return v - Math.floor(v); };
+    const B = Build(1).as(8), H = Build(1).as(8), J = Build(1);
+    const lo9 = (p, n, k = 5) => loft(p, o.far ? Math.max(4, n >> 1) : n, o.far ? Math.max(1, k >> 1) : k), ri9 = (p, n) => rings3(p, o.far ? 8 : n, o.far ? 1 : 4), up9 = (pts, n, k) => lo9(pts.map(([x, y, z, w, h]) => [x, -z, y, w, h]), n, k).rotateX(-Math.PI / 2);
+    let lk = 0;
+    const lock = (b, p, n, d, len, w, col, up = 0.4) => { if (o.far && lk++ % 4) return b; if (o.far) w *= 1.9; return b.as(8).raw(loft([0, 1, 2].map((i) => { const t = [0, 0.5, 1][i], u = [-0.7, up, up * 0.8][i], s = [1, 0.7, 0][i]; return [p[0] + d[0] * len * t + n[0] * u, p[1] + d[1] * len * t + n[1] * u, p[2] + d[2] * len * t + n[2] * u, w * s + 0.05, w * s * 0.55 + 0.05]; }), 4, 1), col); };
+    const T = [[-18, 2, 2.8, 1.6], [-15.4, 4.6, 5.6, 1], [-10, 5, 6.2, 1.2], [-4, 4.7, 5.9, 1.5], [2, 5.8, 7.8, 0.4], [8, 6.7, 9.2, 0], [13, 6, 8.4, 0.9], [17, 4.8, 6.6, 1.6], [21, 3.8, 5, 1.6]].map(([z, w, h, y]) => [z, w * k0, h * (k0 > 1 ? 1 + (k0 - 1) * 0.6 : k0), y]);
+    B.raw(lo9(T.map(([z, w, h, y]) => [0, y, z, w, h]), 20, 5), md);
+    const skinAt = (z) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < z) i++; const a = T[i], b = T[i + 1], f = Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0]))), e = f * f * (3 - 2 * f); return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * e); };
+    for (let k = 0; k < 17; k++) for (let i = 0; i < 20; i++) {
+      const id = k * 20 + i, z = 20.6 - k * 2.25 + (rnd(id) - 0.5) * 1.4, a = -2.7 + (i + (k % 2) * 0.5) * 0.277, [w, h, y] = skinAt(z), n = [Math.sin(a), Math.cos(a), 0], top = Math.max(0, n[1]), mane = Math.max(0, Math.min(1, (z - 1) / 7)), r = rnd(id + 7);
+      const col = r < 0.16 + top * 0.5 ? (r < 0.1 ? dk : mn) : n[1] < -0.5 ? shade(lt, 0.9) : [c, md, c, lt][(rnd(id + 2) * 4) | 0];
+      lock(B, [n[0] * w, y + n[1] * h, z], n, [n[0] * (0.08 + mane * 0.34), n[1] * mane * 0.3 - 0.2 * (1 - top), -1 + mane * 0.2], 3.8 + mane * 3 + rnd(id + 1) * 1.8, 0.95 + mane * 0.3, col, 0.4 + mane * 0.7);
+    }
+    // hackles: the fur on the neck and back stands up
+    for (let k = 0; k < 20; k++) { const z = 19 - k * 1.7, [, h, y] = skinAt(z), t = Math.max(0.2, Math.sin(Math.min(1, (k + 4) / 15) * 3)); for (const q of [-1, 0, 1]) lock(B, [q * 1.4, y + h - Math.abs(q) * 0.3, z], [q * 0.3, 1, 0], [q * 0.2, 0.44, -0.88], 3.6 + t * 3.8 + rnd(k * 3 + q) * 1.6, 0.95, (k + q) % 3 ? mn : dk, 0.7); }
+    if (o.spikes) for (let k = 0; k < 9; k++) { const z = 16 - k * 3.6, [w, h, y] = skinAt(z), x = (k % 2 ? 1 : -1) * w * 0.25, L = 8 + rnd(k) * 4; B.as(9).raw(lo9([[x, y + h * 0.9, z, 1.1, 1.1], [x * 1.3, y + h * 0.9 + L * 0.6, z - 2.6, 0.7, 0.7], [x * 1.5, y + h * 0.9 + L, z - 6.4, 0.06, 0.06]], 7, 3), k % 3 ? o.spikes : shade(o.spikes, 0.8)); }
+    const leg = (f, q) => {
+      const b = Build(1).as(8).raw(ri9(f ? [[5, 1.6, 2.6, 0], [2, 3.3, 4.8, 0.2], [-3, 3, 3.9, 0], [-7.5, 2.1, 2.5, -0.7, q * 0.3], [-12, 1.65, 1.8, -0.1, q * 0.7], [-16.6, 1.55, 1.6, 0.5, q * 1], [-19, 2, 2.3, 1.3, q * 1.1]] : [[4.6, 1.8, 3.2, 0], [1.6, 3.5, 5.8, 0.8], [-3.4, 3.1, 5, 1], [-7.6, 2.1, 3.1, -0.6], [-11.6, 1.5, 1.9, -3.4], [-15.4, 1.4, 1.5, -2.8], [-18.8, 1.9, 2.1, -1.2]], 14), f ? c : md);
+      const x = f ? q * 1.1 : 0, z = f ? 2.4 : 0;
+      b.raw(lo9([[x, -19.3, z - 2.4, 1.6, 1.3], [x, -19.2, z + 0.4, 2.6, 1.7], [x, -19.8, z + 2.6, 2.4, 1.2], [x, -20.2, z + 3.6, 1.4, 0.6]], 12, 4), dk);
+      for (let i = 0; i < 4; i++) { const u = x + (i - 1.5) * 1.3, v = z + 2.4 + (i === 1 || i === 2 ? 0.9 : 0); b.as(8).ball(u, -19.8, v, 1.05, shade(c, 0.7), 0.85, 1.35).as(9).raw(lo9([[u, -19.6, v + 1, 0.42, 0.42], [u, -19.8, v + 2.2, 0.32, 0.32], [u, -20.8, v + 3, 0.05, 0.05]], 5, 2), '#1c1613'); }
+      for (let i = 0; i < 20; i++) { const a = i * 2.4, y = 2 - (i % 10) * 1.25, r = f ? 3.3 + (y - 1) * 0.13 : 3.5 + (y - 1) * 0.12, e = f ? 1.35 : 1.55; lock(b, [Math.sin(a) * r, y, Math.cos(a) * r * e + (f ? 0 : 0.8)], [Math.sin(a), 0, Math.cos(a)], [0, -1, -0.35], 3.6, 0.95, [c, md, lt, dk][i % 4], 0.3); }
+      for (let i = 0; i < 5; i++) lock(b, [x * 0.5, -6 - i * 1.9, f ? -2.6 : -2.8 - i * 0.4], [0, 0, -1], [0, -0.7, -0.6], 2.8, 0.7, i % 2 ? dk : md, 0.2);
+      return b;
+    };
+    // the head: a broad skull with a long narrow muzzle
+    H.as(8).raw(lo9([[0, 0.6, -6, 3.9, 4.4], [0, 1, -1.6, 5.1, 5], [0, 0.7, 2.6, 4.5, 4.3], [0, -0.2, 6, 3, 3], [0, -0.9, 9.6, 2.25, 2], [0, -1.2, 13, 1.9, 1.65], [0, -1.2, 14.6, 1.2, 1.1]], 16, 5), c).raw(lo9([[0, 2.6, 4.6, 1.1, 1.1], [0, 1.1, 8, 1.1, 0.8], [0, 0.35, 12.6, 0.95, 0.6]], 8, 4), mn);
+    H.as(5).ball(0, -0.6, 14.1, 1.35, '#0f0c0b', 0.8, 0.85).ball(0, -1.5, 14.5, 0.5, '#0f0c0b', 1.2, 0.6);
+    for (const q of [-1, 1]) {
+      H.as(5).ball(q * 0.65, -0.7, 15.05, 0.34, '#000000');
+      // pale slanted eyes in a dark rim under an angry brow
+      H.as(5).raw(lo9([[q * 1.5, 1.2, 6.5, 0.4, 0.35], [q * 2.6, 2, 5.7, 1.15, 0.85], [q * 4, 3, 4, 0.3, 0.3]], 8, 3), '#0e0a08').as(13).ball(q * 2.65, 1.85, 6.12, 0.98, o.eye, 0.7, 0.75).as(5).ball(q * 2.72, 1.85, 6.74, 0.28, '#080505', 1.3, 0.4);
+      H.as(8).raw(lo9([[q * 0.9, 2.3, 7, 0.5, 0.45], [q * 2.4, 3.2, 6, 0.8, 0.6], [q * 4.4, 4.5, 3.6, 0.7, 0.6], [q * 5.2, 4.6, 1.6, 0.2, 0.2]], 7, 4), mn);
+      H.raw(lo9([[q * 1.7, 0, 8.6, 0.1, 0.1], [q * 2.9, 0.1, 5.8, 0.7, 1.2], [q * 4, -0.1, 3, 0.6, 1.3], [q * 4.4, -0.3, 0, 0.1, 0.1]], 8, 3), lt);
+      // tall ears, pale inside
+      H.as(8).raw(up9([[q * 3, 4, -1.6, 1.9, 1.3], [q * 4.2, 7.4, -2, 1.9, 1], [q * 5.2, 10.8, -2.5, 1.1, 0.6], [q * 5.7, 13.6, -3, 0.08, 0.08]], 10, 4), dk).as(14).raw(up9([[q * 3.2, 5.2, -0.6, 1, 0.5], [q * 4.3, 7.6, -1.2, 1.15, 0.4], [q * 5.2, 10.8, -2.1, 0.4, 0.2], [q * 5.4, 11.8, -2.4, 0.04, 0.04]], 8, 3), shade(lt, 0.62));
+      for (let i = 0; i < 4; i++) lock(H, [q * (2.9 + i * 0.5), 4.8 + i * 1.5, -0.9 - i * 0.3], [0, 0, 1], [q * 0.3, 0.9, 0.1], 2.8, 0.55, i % 2 ? lt : c, 0.3);
+      // the lip curls up over the teeth
+      H.as(14).raw(lo9([[q * 3, -1.9, 4.4, 0.5, 0.5], [q * 2.2, -2, 8, 0.6, 0.55], [q * 1.75, -2.3, 11.6, 0.55, 0.5], [q * 0.5, -2.5, 14, 0.4, 0.4]], 7, 4), '#1f1412');
+      for (let i = 0; i < 6; i++) H.as(9).cone(q * (2.25 - i * 0.24), i === 4 ? -4.9 : -3.7, 6.2 + i * 1.45, i === 4 ? 0.55 : 0.4, i === 4 ? 2.9 : 1.6, IV, 6, Math.PI);
+      H.as(9).cone(q * 0.4, -3.3, 13.4, 0.28, 1.1, IV, 5, Math.PI);
+      if (o.horns) H.as(9).raw(up9([[q * 2, 4.6, 0.6, 1.3, 1.3], [q * 3.2, 9, -2.4, 1, 1], [q * 3.4, 13, -7, 0.06, 0.06]], 8, 4), o.horns);
+      if (o.tusk) H.as(9).cone(q * 1.9, -4.2, 11.4, 0.7, 4.4, IV, 6, Math.PI, 0, q * 0.12);
+      // the ruff on the cheeks
+      for (let k = 0; k < 3; k++) for (let i = 0; i < 9; i++) { const a = 0.5 + i * 0.27, n = [q * Math.sin(a), Math.cos(a), 0], r = 4.9 - Math.max(0, k - 1) * 0.5, id = k * 9 + i + (q > 0 ? 50 : 0); lock(H, [n[0] * r, 0.8 + n[1] * r, -4.4 + k * 2.6], n, [n[0] * 0.66, n[1] * 0.45 - 0.22, -0.66], 4.6 + rnd(id) * 2.2, 1, [lt, c, i > 4 ? lt : mn, md][(rnd(id + 3) * 4) | 0], 0.5); }
+    }
+    for (let k = 0; k < 5; k++) for (let i = -2; i < 3; i++) lock(H, [i * 1.2, 5.9 - Math.max(0, k - 1) * 0.72 - Math.abs(i) * 0.3, -3 + k * 1.8], [i * 0.15, 1, 0.1], [i * 0.16, 0.42, -0.88], 3.8 - k * 0.3 + rnd(k * 5 + i + 70), 0.8, i === 0 || (k + i) % 3 === 0 ? mn : i % 2 ? c : lt, 0.35);
+    H.as(14).raw(lo9([[0, -1.9, 2, 2.6, 0.9], [0, -2, 8, 1.9, 0.6], [0, -2.2, 13, 1.1, 0.4]], 10, 3), '#5a1c1e');
+    // the lower jaw
+    J.as(8).raw(lo9([[0, -0.5, -1, 2.9, 1.7], [0, -0.8, 3, 2.3, 1.3], [0, -0.7, 7.4, 1.6, 0.95], [0, -0.5, 11, 1.1, 0.7], [0, -0.4, 12, 0.4, 0.3]], 12, 4), md).as(14).raw(lo9([[0, 0.35, 0.6, 2, 0.4], [0, 0.15, 6.4, 1.35, 0.4], [0, 0.1, 10.8, 0.8, 0.3]], 10, 3), '#4a181a').raw(lo9([[0, 0.6, 1, 1.2, 0.5], [0, 0.8, 5.4, 1.15, 0.45], [0, 0.55, 9.2, 0.8, 0.35], [0, 0.3, 10.4, 0.1, 0.1]], 10, 3), '#9c4c50');
+    for (const q of [-1, 1]) { for (let i = 0; i < 5; i++) J.as(9).cone(q * (1.75 - i * 0.22), i === 4 ? 0.1 : 0.2, 4.2 + i * 1.6, i === 4 ? 0.44 : 0.32, i === 4 ? 2.3 : 1.4, IV, 6); for (let i = 0; i < 6; i++) lock(J, [q * (2.3 - i * 0.16), -1.2, -0.6 + i * 1.5], [q * 0.5, -0.8, 0], [q * 0.3, -0.62, -0.68], 3.4 - i * 0.25, 0.75, i % 2 ? lt : md, 0.2); }
+    // a bushy tail
+    const Tl = Build(1).as(8).raw(lo9([[0, 0, 2, 1.5, 1.5], [0, -0.6, -3, 2, 2], [0, -4, -8.6, 2.6, 2.6], [0, -9, -12.6, 2.1, 2.1], [0, -13.4, -14.6, 0.5, 0.5]], 10, 4), md);
+    for (let k = 0; k < 9; k++) for (let i = 0; i < 7; i++) { const t = k / 8, a = i * 0.898 + k * 0.4, r = 1.6 + Math.sin(t * 3) * 1, n = [Math.sin(a), Math.cos(a) * 0.8, Math.cos(a) * 0.5]; lock(Tl, [n[0] * r, -t * t * 11.6 - t * 0.6 + n[1] * r, 1 - t * 15.4 + n[2] * r], n, [n[0] * 0.3, -0.25 - t * 0.62 + n[1] * 0.2, -0.8 + t * 0.4], 4.6 + Math.sin(t * 3) * 1.4, 0.95, t > 0.8 ? mn : [c, mn, md, lt][(k * 3 + i) % 4], 0.5); }
+    const g = rig({ legA: [-4.4 * k0, 21, 9, leg(1, -1)], legB: [4.4 * k0, 21, 9, leg(1, 1)], legC: [-3.9 * k0, 21, -11.6, leg(0, -1)], legD: [3.9 * k0, 21, -11.6, leg(0, 1)], body: [0, 23.4, 0, B], head: [0, 23.2, 22.4, H], tail: [0, 26.4, -16.4, Tl] }, o.mat);
+    const j = J.mesh(o.mat || vmat); j.name = 'jaw'; j.position.set(0, -2.3, 2); j.userData.o = [0.12, 0.42]; g.getObjectByName('head').add(j);
+    if (!o.far) { const f = wolf9({ ...o, far: 1 }), l = []; f.traverse((q) => q.isMesh && l.push(q.geometry)); g.traverse((q) => { if (q.isMesh) FAR9.set(q.geometry, l.shift()); }); }
+    return g;
+  }
   // our own dragon: heavy chest, long neck, ragged wings, a crown of horns
   function dragon(c, big) {
     const dk = shade(c, 0.55), belly = '#8f7650', bone = big ? '#cbb98f' : '#b7a88a', claw = '#1d1713', web = shade(c, big ? 0.95 : 1.15);
@@ -9978,7 +10039,7 @@ const T3 = (() => {
     return rig({ body: [0, 20, 0, B] });
   }
   const MODEL = {
-    wolf: () => beast({ c: '#6a6660', mane: '#3c3936' }),
+    wolf: () => wolf9({ c: '#6a6660', mane: '#3c3936', eye: '#e8b83a' }),
     cow: () => {
       const c = '#e6ddcd', d = '#4a342a', B = Build(1).as(8), H3 = Build(1).as(8), leg = (q) => Build(1).as(8).raw(loft([[0, 1, 0, 2.7, 3.2], [0, -5, 0, 1.9, 2.2], [0, -11, 0, 1.5, 1.6]], 10, 4), q ? d : c).as(9).box(0, -14, 0.4, 3.6, 3.2, 4.4, '#2a201a');
       B.raw(loft([[0, 1, -17, 3.4, 4], [0, 1.4, -14, 6.8, 7.4], [0, 0, -4, 7.8, 8.4], [0, 0.6, 7, 7.2, 8], [0, 2.4, 14, 5, 6.4], [0, 5, 18, 3.4, 4.6]], 18, 6), c);
@@ -10044,7 +10105,7 @@ const T3 = (() => {
     mogre: () => person({ skin: '#77805c', cloth: '#5a4a34', leg: '#4a3f30', boot: '#3e3a2c', wide: 1.5, trim: '#3a2c1c', beard: '#4a3a28', eye: '#ffd23a', weapon: maul3('#7b7a72') }),
     banshee: () => person({ fem: 1, skin: '#c8e4dc', cloth: '#6f9a94', hair: '#e4f2ee', long: 1, eye: '#e8fffa', floating: 1, mat: ghost(0.74) }),
     boar: () => boar9({ c: '#6a4c38', tan: '#bd8850', eye: '#d8862a' }),
-    frost: () => beast({ c: '#b9c0c4', mane: '#8d989f', eye: '#4ab8ff' }),
+    frost: () => wolf9({ c: '#b9c0c4', mane: '#8d989f', lt: '#eef4f8', eye: '#4ab8ff' }),
     crystal: () => beast({ c: '#5aa9c8', fat: 1.15, spikes: '#c4f4ff', eye: '#fff', horns: '#c4f4ff' }),
     spider: () => crawler('#2b2432'),
     widow: () => crawler('#4a2560'),
@@ -10090,7 +10151,7 @@ const T3 = (() => {
     lantern: () => { const g = person({ skin: '#a8ccc4', cloth: '#3f6a64', hood: '#2c4a46', eye: '#ffe28a', floating: 1, mat: ghost(0.78) }), L = Build(1), F = Build(1); L.as(4).cyl(0, -24, 3, 4.4, 1.6, '#4a4034', 0.9, 10).cyl(0, -13, 3, 4, 1.6, '#4a4034', 0.7, 10).raw(new THREE.TorusGeometry(2.4, 0.5, 6, 14).translate(0, -9.6, 3).toNonIndexed(), '#4a4034'); for (let i = 0; i < 4; i++) L.box(Math.cos(i * 1.571) * 3.4, -22.6, 3 + Math.sin(i * 1.571) * 3.4, 0.7, 10, 0.7, '#4a4034'); F.ball(0, -18.4, 3, 3, '#ffd25a', 1.3).ball(0, -18.4, 3, 1.8, '#fff6c8', 1.3); const a = g.getObjectByName('armR'); a.add(L.mesh(), F.mesh(glow), halo3('#ffc25a', 22)); a.children[a.children.length - 1].position.set(0, -18, 3); return g; },
     rime: () => person({ skin: '#dff4ff', cloth: '#8fc4dc', hood: '#6aa0bc', cape: '#b8e4f4', eye: '#4ae0ff', floating: 1, mat: ghost(0.84), weapon: sword3('#c8f4ff', 1.2) }),
     mummy: () => { const g = person({ skin: '#cdb88e', cloth: '#bda67a', leg: '#c4ae82', boot: '#a8926a', glove: '#cdb88e', wide: 1.1, eye: '#4affc0' }), put = (n, b) => g.getObjectByName(n).add(b.mesh()), B = Build(1).as(5), H = Build(1).as(5); for (let i = 0; i < 8; i++) B.box(0, -2 + i * 2.6, 0, 14.6 - Math.abs(i - 5) * 0.5, 1, 10.4, i % 2 ? '#dcc9a0' : '#a8926a', 0, 0, (i % 3 - 1) * 0.16); for (let i = 0; i < 5; i++) H.box(0, 2 + i * 2.3, -0.2, 11.4, 1, 11, i % 2 ? '#dcc9a0' : '#a8926a', 0, 0, (i % 3 - 1) * 0.2); B.box(7, -12, 3, 2.4, 14, 0.5, '#d2bd92', 0, 0.2, 0.15).box(-5, -14, -5, 2.2, 17, 0.5, '#bda67a', 0, -0.25, -0.1); put('body', B); put('head', H); return g; },
-    cinder: () => { const g = beast({ c: '#2c1d1a', mane: '#ff6a1a', fat: 1.05, spikes: '#ff8a2a', eye: '#ffd23a' }), F = Build(1); for (const [x, y, z, r] of [[5.6, 3, 8, 1.3], [-5.8, 1, 3, 1.5], [5, 5, -4, 1.2], [-5, 4, -9, 1.4], [5.6, -1, -10, 1.1], [-6, 6, 11, 1.1]]) F.ball(x, y, z, r, '#ff7a1a'); g.getObjectByName('body').add(F.mesh(glow), halo3('#ff6a1a', 34)); return g; },
+    cinder: () => { const g = wolf9({ c: '#2c1d1a', mane: '#ff6a1a', fat: 1.05, spikes: '#ff8a2a', eye: '#ffd23a' }), F = Build(1); for (const [x, y, z, r] of [[5.6, 3, 8, 1.3], [-5.8, 1, 3, 1.5], [5, 5, -4, 1.2], [-5, 4, -9, 1.4], [5.6, -1, -10, 1.1], [-6, 6, 11, 1.1]]) F.ball(x, y, z, r, '#ff7a1a'); g.getObjectByName('body').add(F.mesh(glow), halo3('#ff6a1a', 34)); return g; },
     brineh: () => person({ skin: '#c8dcd8', cloth: '#4a6a74', hood: '#35505a', hair: '#e8f4f4', long: 1, cape: '#5a7c86', eye: '#6af0ff', floating: 1, weapon: staff3('#6af0d8') }),
     carap: () => { const g = crawler('#6f7f30', true), B = Build(1).as(12); for (let i = 0; i < 7; i++) B.ball(0, 7 + Math.sin(i * 0.5) * 3, 6 - i * 4, 9.6 - Math.abs(i - 3) * 0.9, i % 2 ? '#55621f' : '#7f9038', 0.62, 0.5); for (const q of [-1, 1]) for (let i = 0; i < 4; i++) B.as(9).cone(q * (8 - i * 0.4), 9, 2 - i * 5, 1.4, 7, '#d8ccA4'.toLowerCase(), 5, -0.3, 0, -q * 0.9); const F = Build(1); for (const [x, y, z, r] of [[3, 14, -3, 1.7], [-4, 13.4, -9, 2], [4.4, 12, -14, 1.5]]) F.ball(x, y, z, r, '#c8ff4a'); g.getObjectByName('body').add(B.mesh(), F.mesh(glow)); return g; },
     prism: () => { const g = beast({ c: '#7fc4e4', fat: 0.95, spikes: '#f4d0ff', eye: '#ff6af0', horns: '#ffffff' }), B = Build(1).as(12); for (const [x, z, h, a, c] of [[3.4, 8, 15, -0.5, '#ffb0f0'], [-3.4, 4, 18, 0.5, '#b0f0ff'], [3, -2, 16, -0.45, '#fff0a8'], [-3, -7, 14, 0.5, '#c0b0ff'], [0, -12, 12, 0, '#a8ffd8']]) B.cone(x, 8, z, 2, h, c, 6, -0.45, 0, a); g.getObjectByName('body').add(B.mesh()); return g; },
@@ -10134,13 +10195,13 @@ const T3 = (() => {
       g.getObjectByName('head').add(b.mesh(vmat)); g.getObjectByName('body').add(k.mesh(vmat));
       return g;
     },
-    rhound: () => beast({ c: '#5a5640', mane: '#33301f', fat: 0.95, eye: '#b8ff4a' }),
+    rhound: () => wolf9({ c: '#5a5640', mane: '#33301f', fat: 0.95, eye: '#b8ff4a' }),
     pmonk: () => person({ skin: '#8f9a70', cloth: '#4a4630', hood: '#38351f', cape: '#2c2a1a', leg: '#33301f', eye: '#c8ff5a', weapon: staff3('#a8e84a') }),
     withered: () => golem3('#54452f', { lump: '#a8d84a', eye: '#d8ff5a' }),
     templar: () => person({ skin: '#7a806a', cloth: '#cfc8b0', leg: '#6a6c68', boot: '#4a4a44', plate: '#7f8078', helm: '#7f8078', pad: '#94958c', legMetal: 1, cape: '#5a5f38', wide: 1.12, eye: '#b8ff4a', weapon: sword3('#a8aaa0', 1.15), shield: shield3('#cfc8b0') }),
     choir: () => person({ skin: '#dfe8ec', cloth: '#b8c4cc', hood: '#94a2ac', eye: '#e8ffff', floating: 1, mat: ghost(0.72) }),
     hask: () => person({ skin: '#7f8a6a', cloth: '#4a4a34', leg: '#4f5048', boot: '#33332a', plate: '#6a6c58', helm: '#5c5e4c', pad: '#7a7c64', legMetal: 1, cape: '#33381f', horns: '#b8ae90', wide: 1.35, eye: '#b8ff4a', weapon: maul3('#8a7a3a'), shield: shield3('#5c5e4c') }),
-    rotfang: () => beast({ c: '#4f4a34', fat: 1.3, mane: '#241f14', spikes: '#cfc4a0', horns: '#cfc4a0', tusk: 1, eye: '#b8ff4a' }),
+    rotfang: () => wolf9({ c: '#4f4a34', fat: 1.3, mane: '#241f14', spikes: '#cfc4a0', horns: '#cfc4a0', tusk: 1, eye: '#b8ff4a' }),
     blightroot: () => golem3('#4f3f2a', { leaf: '#6f6a2a', lump: '#b8e84a', eye: '#e8ff6a' }),
     bulgor: () => person({ skin: '#a3ab7c', cloth: '#5a3f5f', leg: '#3a2a3f', boot: '#241a28', wide: 1.65, crown: '#c9a23a', trim: '#c9a23a', beard: '#8a8a6a', cape: '#6f2f3a', pad: '#8a6a3a', eye: '#e8ff6a', weapon: staff3('#c8ff4a') }),
     morwen: () => person({ skin: '#dfe8f0', cloth: '#8fa4b8', hair: '#f4f8ff', long: 1, eye: '#aef0ff', cape: '#64788c', floating: 1, mat: ghost(0.86), weapon: staff3('#bfeaff') }),
@@ -10366,7 +10427,7 @@ const T3 = (() => {
     if (g.parts.wingL) { const f = Math.sin(t * 2.6 + seed) * 0.24 + Math.sin(t * 1.3 + seed) * 0.08; g.parts.wingL.rotation.z = -f; g.parts.wingR.rotation.z = f; }
     if (g.parts.tail) g.parts.tail.rotation.y = Math.sin(t * 3 + seed) * 0.3;
     if (g.jaw9 === undefined) g.jaw9 = (g.parts.head && g.parts.head.getObjectByName('jaw')) || null;
-    if (g.jaw9) { const want = atk > 0 ? 0.3 + 0.5 * Math.sin(Math.min(1, atk) * Math.PI) : g.ready ? 0.56 : 0.34 + Math.sin(t * 2.2 + seed) * 0.05; g.jaw9.rotation.x += (want - g.jaw9.rotation.x) * 0.25; }
+    if (g.jaw9) { const [j0, j1] = g.jaw9.userData.o || [0.34, 0.56], want = atk > 0 ? 0.3 + 0.5 * Math.sin(Math.min(1, atk) * Math.PI) : g.ready ? j1 : j0 + Math.sin(t * 2.2 + seed) * 0.05; g.jaw9.rotation.x += (want - g.jaw9.rotation.x) * 0.25; }
     // a bow is held up and drawn, a staff points at you
     if (g.userData.way === 'bow') { const k = (g.aim9 = (g.aim9 || 0) + ((g.ready ? 1 : 0) - (g.aim9 || 0)) * 0.15), pull = atk > 0 ? Math.sin(Math.min(1, atk * 2) * Math.PI) : 0, mix = (n, v) => { const m = g.parts[n]; m.rotation.x += (v - m.rotation.x) * k; }; mix('armL', -1.5); mix('armR', -1.3); g.parts.armR.rotation.z = 0.5 * k; bend('armL', 'fore', -0.28 * (1 - k)); bend('armR', 'fore', -0.38 - 0.5 * k - pull * 0.9); }
     if (g.userData.way === 'staff' && atk > 0) { set('armR', -0.4 - 1.1 * Math.sin(Math.min(1, atk) * Math.PI)); set('armL', -1.6 * Math.sin(Math.min(1, atk) * Math.PI)); }
@@ -12391,7 +12452,7 @@ const T3 = (() => {
       const close = w.angry && near(w, q.far ? q.far + 30 : q.r + 60), bit = !close ? 0 : q.far ? (w.bite > 1.35 ? (2 - w.bite) / 0.65 : 0) : w.bite > 1.25 ? (1.6 - w.bite) / 0.35 : 0;
       a.g.ready = close && !w.dead;
       drive(a, w.x, w.y, now, dt, close ? Math.atan2(P.x - w.x, P.y - w.y) : null, bit, i, (q.r / 15) * (w.k === 'wolf' || w.k === 'frost' || w.k === 'boar' ? 1.1 : 1));
-      if (w.k === 'boar' || w.k === 'bristle') detail9(a, hyp(w.x - cx9.x, w.y - cx9.z) > 430);
+      if (w.k in FUR9) detail9(a, hyp(w.x - cx9.x, w.y - cx9.z) > 430);
       if (w.k === 'wraith' || w.k === 'shade') a.g.position.y += 8 + Math.sin(now * 2 + i) * 4;
       if (w.k === 'fire') a.g.scale.y *= 1 + Math.sin(now * 9 + i) * 0.08;
       if (q.dummy) { const t = w.sum ? (Date.now() - w.sum.last) / 1000 : 9; a.g.rotation.x = -Math.sin(t * 15) * 0.2 * Math.exp(-t * 4) * (w.took ? 1 : 0); }
@@ -12630,7 +12691,7 @@ const T3 = (() => {
     const mp = project(P.x, py + (/helm$|(Dragon|Bonecaller) Helm$/.test(worn.Head || "") ? 56 : /Helm$/.test(worn.Head || "") ? 51 : 47), P.y), bars9 = [];
     wolves.forEach((w) => {
       if (w.dead || !near(w, w === target ? 1300 : K[w.k].calm && w.hp === w.max ? 120 : 620)) return;
-      const q = K[w.k], a = mobs.get(w), big = w.k === 'boar' || w.k === 'bristle' ? 33 : MODEL[w.k] === MODEL.wolf || ['boar', 'crab', 'bear', 'frost', 'crystal', 'graveling', 'basilisk', 'spider', 'widow', 'scorpion', 'rat', 'grat', 'prat', 'ratking', 'rhound', 'rotfang', 'brinec', 'brinemaw', 'bristle', 'silkm', 'cinder', 'carap', 'prism'].includes(w.k) ? 25.5 : 49.5, p = a && project(w.x, a.g.position.y + (big * q.r) / 15, w.y);
+      const q = K[w.k], a = mobs.get(w), big = FUR9[w.k] || MODEL[w.k] === MODEL.wolf || ['boar', 'crab', 'bear', 'frost', 'crystal', 'graveling', 'basilisk', 'spider', 'widow', 'scorpion', 'rat', 'grat', 'prat', 'ratking', 'rhound', 'rotfang', 'brinec', 'brinemaw', 'bristle', 'silkm', 'cinder', 'carap', 'prism'].includes(w.k) ? 25.5 : 49.5, p = a && project(w.x, a.g.position.y + (big * q.r) / 15, w.y);
       if (!p) return;
       bars9.push([w, q, p]);
     });

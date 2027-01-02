@@ -1,8 +1,16 @@
 {
-  "version": "1.32",
-  "sha256": "a03d1c953c0537e3abccf3f73dc738b5cb211bf2eecfe0d15c6ee276126e13bd",
-  "size": 2901567,
+  "version": "1.33",
+  "sha256": "59d7b365d7af66a4f3795f65f4230f48ccf0389c639065869152c76f57e4ca00",
+  "size": 2911451,
   "news": [
+    {
+      "title": "New wolves",
+      "date": "January 2, 2027",
+      "items": [
+        "Wolves and Frost wolves look completely new: a shaggy mane, long legs, big paws and bared teeth",
+        "Cinder hounds, Rot hounds and the boss Rotfang got the new look too, in their own colours"
+      ]
+    },
     {
       "title": "Choose how many you make",
       "date": "January 2, 2027",
@@ -95,15 +103,6 @@
       "items": [
         "Both maps show who has a quest for you (!), who waits for you (?) and where you have to go (a blue circle)",
         "The quest list has drop-down menus, with your slayer task always on top"
-      ]
-    },
-    {
-      "title": "Instant teleports and Father Anselm",
-      "date": "January 1, 2027",
-      "items": [
-        "Teleports work at once",
-        "After his last quest, Father Anselm turns notes of bones back into bones",
-        "Rat tails are gone. You get 4 gold for each one you still had"
       ]
     }
   ]
