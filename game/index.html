@@ -574,6 +574,8 @@
       #inv.dropping #grid button { cursor: pointer; border-color: #c8452f !important; box-shadow: inset 0 0 8px #c8452f88; }
       .w-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 2px 6px; border-bottom: 1px solid #55483a; }
       #making9 { margin: 7px 2px 4px; font-size: 13px; color: #e6dabb; } #making9[hidden] { display: none; } #making9 i { display: block; height: 5px; margin-top: 4px; background: #14110f; border: 1px solid #55483a; } #making9 i b { display: block; height: 100%; width: 0; background: #d9a93a; }
+      .w-top.w-qty { justify-content: flex-start; gap: 4px; padding-bottom: 7px; } #forge .w-qty button { flex: 1 1 0; min-width: 0; width: auto; height: 26px; margin: 0; padding: 0; text-align: center; font: 14px MedievalSharp, Georgia, serif; color: #e8b04a; border: 1px solid #40372c; background: linear-gradient(#2e2822, #1c1814); } #forge .w-qty button.on { background: linear-gradient(#8a2018, #5a120e); border-color: #c8553a; color: #ffd27a; } #forge .w-qty button:hover { border-color: #ffe28a; }
+      .w-ask { margin: 7px 2px 2px; font: 14px MedievalSharp, Georgia, serif; color: #cbbd9f; } .w-ask input { width: 90px; margin-left: 6px; padding: 3px 7px; font: 14px MedievalSharp, Georgia, serif; color: #f2e6c8; background: #14110f; border: 1px solid #55483a; }
       .w-top b { font: 600 16px MedievalSharp, Georgia, serif; color: #ffe28a; } .w-top span { font-size: 14px; color: #cbbd9f; }
       #forge:has(.w-top) { width: 300px; box-sizing: border-box; } #forge .cdrop { display: flex; width: 100%; margin: 5px 0 0; } #forge .cdrop span { flex: 1; } #forge .cdrop em { font: 12px MedievalSharp, Georgia, serif; color: #8fd06a; margin-right: 10px; }
       #forge .cgear.cbody { justify-content: start; padding: 7px 2px 4px; } #forge .cgear.cbody[hidden] { display: none; }
@@ -5351,7 +5353,11 @@ deco = (W, H) => {
       // groups: [title, [[item, level, [[material, amount]], xp, how many]]]
       const workOpen = {};
       const SHOPAT = { Anvil: 'Forge', Furnace: 'Furnace', 'Crafting table': 'Craft' }, atShop = (title) => !SHOPAT[title] || nodes.some((q) => q.type === SHOPAT[title] && dist(q, P) <= 95);
+      // how many one click makes: 1, 5, 10, your own number or all
+      let makeAsk = false, makeTyped = null;
+      const makeMode = () => ex.makeQty || 1, makeX = () => ex.makeX || 50, makeCount = (most) => Math.min(most, makeMode() === 'All' ? most : makeMode() === 'X' ? makeX() : makeMode());
       function workshop(title, skill, groups, again) {
+        if ($('forge').hidden || $('forge').dataset.at !== title) makeAsk = false;
         const el = $('forge'), l = lv(skill), top0 = el.dataset.at === title ? el.scrollTop : 0;
         const canMake = ([, lvl, mats]) => l >= lvl && mats.every(([m, q]) => (inv[m] || 0) >= q);
         stip.hidden = true;
@@ -5359,12 +5365,29 @@ deco = (W, H) => {
         el.dataset.at = title;
         el.classList.remove('side');
         el.textContent = '';
-        const head = document.createElement('div'), nm = document.createElement('b'), lvl0 = document.createElement('span');
+        const head = document.createElement('div');
         head.className = 'w-top';
-        nm.textContent = title;
-        lvl0.textContent = `${skill} ${l}`;
-        head.append(nm, lvl0);
+        el.setAttribute('aria-label', title);
+        head.classList.add('w-qty');
+        [1, 5, 10, 'X', 'All'].forEach((k) => {
+          const q = document.createElement('button'), on = makeMode() === k;
+          q.textContent = k === 'X' && on ? makeX() : k;
+          q.className = on ? 'on' : '';
+          q.setAttribute('aria-pressed', on);
+          q.onclick = () => { ex.makeQty = k; makeAsk = k === 'X'; makeTyped = null; saveEx(); again(); };
+          tip(q, () => (k === 'X' ? 'Your own number. Click to type it, then press Enter.' : k === 'All' ? 'One click makes as many as you can.' : `One click makes ${k}.`));
+          head.append(q);
+        });
         el.append(head);
+        if (makeAsk) {
+          const d = document.createElement('div'), i = noKeys(document.createElement('input'));
+          d.className = 'w-ask';
+          i.type = 'text'; i.inputMode = 'numeric'; i.value = makeTyped ?? makeX(); i.oninput = () => (makeTyped = i.value); i.maxLength = 7; i.setAttribute('aria-label', 'How many');
+          i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Escape') { makeAsk = false; return again(); } if (e.key !== 'Enter') return; const v = Math.floor(+i.value.replace(/\D/g, '')); if (!v) return; ex.makeX = v; makeAsk = false; saveEx(); again(); };
+          d.append('How many? ', i);
+          el.append(d);
+          setTimeout(() => { if (i.isConnected) { i.focus(); if (makeTyped == null) i.select(); } });
+        }
         { const b = document.createElement('div'), t = document.createElement('span'), l = document.createElement('i'); b.id = 'making9'; l.append(document.createElement('b')); b.append(t, l); b.hidden = true; el.append(b); showMaking(); }
         // the first time, open the groups you can use, or else the first one
         const open = (workOpen[title] ||= new Set((groups.some((g) => g[1].some(canMake)) ? groups.filter((g) => g[1].some(canMake)) : groups.slice(0, 1)).map((g) => g[0])));
@@ -5382,7 +5405,7 @@ deco = (W, H) => {
           if (on) list.forEach((c) => {
             const [n, lvl, mats, xp] = c, qty = c[4] > 0 ? +c[4] : 1;
             cell(g, icons[n], { n, note: () => `${mats.map(([m, q]) => `<span class="${(inv[m] || 0) >= q ? 'up' : 'down'}">${m} ${inv[m] || 0}/${q}</span>`).join('<br>')}<br><span class="${lv(skill) >= lvl ? 'up' : 'down'}">${skill} level ${lvl}</span>${qty > 1 ? `<br>Makes ${qty}` : ''}` }, () => {
-              go9(1);
+              go9(makeCount(maxMake(mats) || 1));
             });
             const ready9 = () => {
               if (!atShop(title)) return say(`Move closer to the ${title.toLowerCase()}.`), false;
@@ -5393,7 +5416,7 @@ deco = (W, H) => {
               return true;
             };
             const at9 = { Anvil: 'Forge', Furnace: 'Furnace', 'Crafting table': 'Craft' }[title], spot9 = at9 && nodes.filter((q) => q.type === at9).sort((a, b) => dist(a, P) - dist(b, P))[0];
-            const go9 = (count) => ready9() && makeMany(skill, n, Math.min(count, maxMake(mats)), () => {
+            const go9 = (count) => ready9() && makeMany(skill, n, Math.max(0, Math.min(count, maxMake(mats) - (job && job.n.make && job.n.name === n ? job.n.left : 0))), () => {
               if (!ready9()) return false;
               mats.forEach(([m, q]) => take(m, q));
               const madeBefore = mq.s === 1 && mqDone();
@@ -5669,11 +5692,9 @@ deco = (W, H) => {
         const b = document.createElement('button');
         b.className = 'w-fire';
         b.innerHTML = `<span>${icons['@Firemaking'] || '🔥'}</span>Light a fire`;
-        b.onclick = () => { b.blur(); stip.hidden = true; if (!job || job.n.type !== 'Firemaking') light(log); };
+        b.onclick = () => { b.blur(); stip.hidden = true; if (!job || job.n.type !== 'Firemaking') { const k = makeCount(inv[log] || 1); k > 1 ? lightMany(log, k) : light(log); } };
         b.oncontextmenu = (e) => amountMenu(e, 'Light', inv[log], (k) => lightMany(log, k));
-        const top = $('forge').querySelector('.w-top'), part = (t) => { const d = document.createElement('div'), n = document.createElement('b'), l = document.createElement('span'); d.className = 'w-part'; n.textContent = t; l.textContent = `Level ${lv(t)}`; d.append(n, l); return d; };
-        top.firstChild.textContent = log; top.lastChild.textContent = '';
-        $('making9').after(part('Firemaking'), b, part('Fletching'));
+        $('making9').after(b);
       }
       const fires = () => nodes.filter((n) => n.fire), indoors = () => inHouse(P.x, P.y) || inStore(P.x, P.y) || inBank(P.x, P.y) || inKeep(P.x, P.y) || inChurch(P.x, P.y) || inChapel(P.x, P.y);
       const putOut = (f) => { const i = nodes.indexOf(f); if (i >= 0) nodes.splice(i, 1); if (job && job.n === f) { job = null; say('The fire burned out.'); } };
