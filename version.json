@@ -1,8 +1,15 @@
 {
-  "version": "1.47",
-  "sha256": "381c0b053cf9595c149c4ec11a616973ff3bc657bfd6410427845036ddeb4d5e",
-  "size": 2973759,
+  "version": "1.48",
+  "sha256": "95c223e2cd1df2e7bffab3e62456129d6d722efbea1ba7bd98c54270c896741b",
+  "size": 2967535,
   "news": [
+    {
+      "title": "A better letter y",
+      "date": "January 2, 2027",
+      "items": [
+        "The small letter y has a new shape, so it no longer looks like a 4"
+      ]
+    },
     {
       "title": "Bury all your bones",
       "date": "January 2, 2027",
@@ -90,15 +97,6 @@
         "A new level 10 boss: Grumbletusk, in his own pen behind the ruins in Boar Fields",
         "Get out of the red lane when he charges, and he crashes into the fence",
         "Skin him for Warhog hide and craft the Warhog set: ranged armour for level 10 to 20"
-      ]
-    },
-    {
-      "title": "Gear sets and Gloomcap claws",
-      "date": "January 2, 2027",
-      "items": [
-        "Switching to a gear set takes 5 seconds, and you cannot switch in a fight",
-        "Gloomcaps attack with both claws",
-        "The arrows in the character window count down while you shoot"
       ]
     }
   ]
