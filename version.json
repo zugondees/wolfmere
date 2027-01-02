@@ -1,8 +1,18 @@
 {
-    "version":  "1.56",
-    "sha256":  "d9aed1ead3cfeffc56b36fc41659fbf2a85b3ac23b44aa86b189f9f667fc55f0",
-    "size":  4663102,
+    "version":  "1.57",
+    "sha256":  "cf2f405736da34a941fd4ef256822c738b09b2a628461f0daca9ba162c4668ff",
+    "size":  4686155,
     "news":  [
+                 {
+                     "title":  "New demons, dragon-folk and giants",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "The night fiend, pit lord, magma brute and drakonid have new bodies, faces and skin",
+                                   "The two-headed giant has two heads that look around on their own",
+                                   "Magma brutes glow with lava, and drakonids have real dragon heads and scales",
+                                   "They move, attack, flinch and fall over like the other new monsters"
+                               ]
+                 },
                  {
                      "title":  "New big monsters",
                      "date":  "January 2, 2027",
@@ -106,14 +116,6 @@
                      "date":  "January 2, 2027",
                      "items":  [
                                    "You can skin Bristlebacks for Boar hide, from Skinning level 10"
-                               ]
-                 },
-                 {
-                     "title":  "Cleaner prayer book",
-                     "date":  "January 2, 2027",
-                     "items":  [
-                                   "The prayer book only shows your prayer points and your prayers",
-                                   "Close it with the X or Esc, and click a prayer again to turn it off"
                                ]
                  }
              ]
