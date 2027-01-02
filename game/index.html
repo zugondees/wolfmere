@@ -13969,10 +13969,6 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           grab(d, () => q.n, -1, () => pray(q));
           g.append(d);
         });
-        el.append(div('ic-text', 'Fill your prayer points at an altar in a city or in the church west of Stonehaven, or bury bones.'));
-        const c = div('cgrid');
-        [['All prayers off', prayOff], ['Close', () => (el.hidden = true)]].forEach(([n, f]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = f; c.append(b); });
-        el.append(c);
         el.hidden = false;
       }
       const pbDraw = draw;

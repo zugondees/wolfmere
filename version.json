@@ -1,8 +1,16 @@
 {
-  "version": "1.44",
-  "sha256": "5c3eb5cc0ea5d5a370ced67b3df9f792ee700b1227584fecca2c988362bf627c",
-  "size": 2973942,
+  "version": "1.45",
+  "sha256": "e7591431ee26a665e573f98bdd9f1b5b5b0a41918527f443d954b2617a9bb3ce",
+  "size": 2973559,
   "news": [
+    {
+      "title": "Cleaner prayer book",
+      "date": "January 2, 2027",
+      "items": [
+        "The prayer book only shows your prayer points and your prayers",
+        "Close it with the X or Esc, and click a prayer again to turn it off"
+      ]
+    },
     {
       "title": "No more Boar gloves and cape",
       "date": "January 2, 2027",
@@ -91,14 +99,6 @@
       "date": "January 2, 2027",
       "items": [
         "Gloomcaps look completely new: a fat belly, a wide grin full of teeth, long claws and a big red cap with gills underneath"
-      ]
-    },
-    {
-      "title": "New wolves",
-      "date": "January 2, 2027",
-      "items": [
-        "Wolves and Frost wolves look completely new: a shaggy mane, long legs, big paws and bared teeth",
-        "Cinder hounds, Rot hounds and the boss Rotfang got the new look too, in their own colours"
       ]
     }
   ]
