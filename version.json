@@ -1,8 +1,18 @@
 {
-    "version":  "1.55",
-    "sha256":  "c8b3597236c70419d5f68085882a5eb8785c9322b7a98eb096f91a96b2ce4cc3",
-    "size":  4621962,
+    "version":  "1.56",
+    "sha256":  "d9aed1ead3cfeffc56b36fc41659fbf2a85b3ac23b44aa86b189f9f667fc55f0",
+    "size":  4663102,
     "news":  [
+                 {
+                     "title":  "New big monsters",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "Ogres, bog trolls, yetis and gargoyles have new bodies, faces and skin",
+                                   "Grubjaw the Ogre is bigger, with horns, tusks and spiked armour",
+                                   "They swing their weapons and claws, and smash down from above",
+                                   "Yetis have real shaggy fur, and gargoyles have big stone wings"
+                               ]
+                 },
                  {
                      "title":  "New human enemies",
                      "date":  "January 2, 2027",
@@ -104,14 +114,6 @@
                      "items":  [
                                    "The prayer book only shows your prayer points and your prayers",
                                    "Close it with the X or Esc, and click a prayer again to turn it off"
-                               ]
-                 },
-                 {
-                     "title":  "No more Boar gloves and cape",
-                     "date":  "January 2, 2027",
-                     "items":  [
-                                   "The Boar gloves and Boar cape are removed. If you had them, the Boar hide is back in your bank",
-                                   "Use your Boar hide for the Warhog set"
                                ]
                  }
              ]
