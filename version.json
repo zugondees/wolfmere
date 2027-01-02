@@ -1,8 +1,15 @@
 {
-  "version": "1.33",
-  "sha256": "59d7b365d7af66a4f3795f65f4230f48ccf0389c639065869152c76f57e4ca00",
-  "size": 2911451,
+  "version": "1.34",
+  "sha256": "5f8f3c0f152dd9f14d5c77d2661e4e281896518267d3e2649f0e80c3a52f9d1b",
+  "size": 2919173,
   "news": [
+    {
+      "title": "New Gloomcaps",
+      "date": "January 2, 2027",
+      "items": [
+        "Gloomcaps look completely new: a fat belly, a wide grin full of teeth, long claws and a big red cap with gills underneath"
+      ]
+    },
     {
       "title": "New wolves",
       "date": "January 2, 2027",
@@ -95,14 +102,6 @@
         "A new path goes from the square up to the castle road",
         "The market stall has a better place, and no bushes stand on the paths",
         "The anvil, furnace and crafting table close when you walk away"
-      ]
-    },
-    {
-      "title": "Quests on the map",
-      "date": "January 1, 2027",
-      "items": [
-        "Both maps show who has a quest for you (!), who waits for you (?) and where you have to go (a blue circle)",
-        "The quest list has drop-down menus, with your slayer task always on top"
       ]
     }
   ]
