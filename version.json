@@ -1,115 +1,118 @@
 {
-  "version": "1.54",
-  "sha256": "de15b715ba480b15d2b9e386154ead3e2fa685384b6994f9a2e13d1a4148a232",
-  "size": 4591497,
-  "news": [
-    {
-      "title": "New townspeople",
-      "date": "January 2, 2027",
-      "items": [
-        "All 17 quest givers, slayer masters, villagers and merchants have new realistic bodies, faces and clothes",
-        "Every merchant looks different now",
-        "People breathe, look around and stand in their own way",
-        "Merchants wave when you walk up, and people move their hands when you talk to them",
-        "Human enemies get the new look later"
-      ]
-    },
-    {
-      "title": "New characters",
-      "date": "January 2, 2027",
-      "items": [
-        "Your character has a completely new, realistic body, face, hair and beard, for both men and women",
-        "New animations for standing, walking, running, fighting and working",
-        "All armour, robes, leather, capes, hats and helmets are remade to fit the new body",
-        "Shields have a handle and an arm strap, and you really hold them",
-        "Swords are held away from the body, and your bow hangs low in your hand until you aim",
-        "Townspeople and human enemies get the new look later"
-      ]
-    },
-    {
-      "title": "Stonehaven is decorated",
-      "date": "January 2, 2027",
-      "items": [
-        "Flag lines, banners, ivy, flowers and coloured walls in Stonehaven.",
-        "Right-click anywhere on a tree to chop it down, the leaves too.",
-        "The tree that grew through the watermill is gone.",
-        "Zoomed out, the ground below you is clear again. Only things far away are hazy."
-      ]
-    },
-    {
-      "title": "A new look for the world",
-      "date": "January 2, 2027",
-      "items": [
-        "A real sky with moving clouds, a sun and hills far away.",
-        "Warmer sunlight, and soft blue haze in the distance.",
-        "New pines, willows, oaks, maples, yews and magic trees, full from every side.",
-        "Leaves between you and the camera turn see-through.",
-        "Thicker grass, also in Stonehaven, and patches of wild flowers.",
-        "Does the game feel slow? Set Quality to Medium in the options, under Graphics."
-      ]
-    },
-    {
-      "title": "Stoves at every bank and stacks of 5",
-      "date": "January 2, 2027",
-      "items": [
-        "There is now a small cookhouse with a stove near every bank. You burn less on a stove than on a fire.",
-        "Materials stack to 5 in your bag. Gear, tools, food and potions still take one slot each.",
-        "Bag full? Near a bank, what you cook, brew and fletch goes to your bank. At the blacksmith it always does.",
-        "Quests now count the items in your bank too.",
-        "Houses that stand sideways have proper roof tiles and walls."
-      ]
-    },
-    {
-      "title": "Cleaner letters",
-      "date": "January 2, 2027",
-      "items": [
-        "No more dark spikes above letters like y, v and w in names, chat and on the maps"
-      ]
-    },
-    {
-      "title": "A better letter y",
-      "date": "January 2, 2027",
-      "items": [
-        "The small letter y has a new shape, so it no longer looks like a 4"
-      ]
-    },
-    {
-      "title": "Bury all your bones",
-      "date": "January 2, 2027",
-      "items": [
-        "One click on bones buries all of them, one after another. Walk away to stop",
-        "Right-click to bury only a few"
-      ]
-    },
-    {
-      "title": "Skin Bristlebacks",
-      "date": "January 2, 2027",
-      "items": [
-        "You can skin Bristlebacks for Boar hide, from Skinning level 10"
-      ]
-    },
-    {
-      "title": "Cleaner prayer book",
-      "date": "January 2, 2027",
-      "items": [
-        "The prayer book only shows your prayer points and your prayers",
-        "Close it with the X or Esc, and click a prayer again to turn it off"
-      ]
-    },
-    {
-      "title": "No more Boar gloves and cape",
-      "date": "January 2, 2027",
-      "items": [
-        "The Boar gloves and Boar cape are removed. If you had them, the Boar hide is back in your bank",
-        "Use your Boar hide for the Warhog set"
-      ]
-    },
-    {
-      "title": "Bow damage of ranged armour",
-      "date": "January 2, 2027",
-      "items": [
-        "Every piece of a set now gives the same bow damage: Warhog 0.1, green 0.2, blue 0.3, red 0.4 and black 0.5"
-      ]
-    }
-  ]
+    "version":  "1.55",
+    "sha256":  "c8b3597236c70419d5f68085882a5eb8785c9322b7a98eb096f91a96b2ce4cc3",
+    "size":  4621962,
+    "news":  [
+                 {
+                     "title":  "New human enemies",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "31 kinds of human enemies have new realistic bodies, clothes and weapons, 11 bosses too",
+                                   "Enemies lift their weapon before they hit, so you can see a blow coming",
+                                   "They flinch when you hit them and fall over when they die",
+                                   "Ghosts are see-through and float"
+                               ]
+                 },
+                 {
+                     "title":  "New townspeople",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "All 17 quest givers, slayer masters, villagers and merchants have new realistic bodies, faces and clothes",
+                                   "Every merchant looks different now",
+                                   "People breathe, look around and stand in their own way",
+                                   "Merchants wave when you walk up, and people move their hands when you talk to them",
+                                   "Human enemies get the new look later"
+                               ]
+                 },
+                 {
+                     "title":  "New characters",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "Your character has a completely new, realistic body, face, hair and beard, for both men and women",
+                                   "New animations for standing, walking, running, fighting and working",
+                                   "All armour, robes, leather, capes, hats and helmets are remade to fit the new body",
+                                   "Shields have a handle and an arm strap, and you really hold them",
+                                   "Swords are held away from the body, and your bow hangs low in your hand until you aim",
+                                   "Townspeople and human enemies get the new look later"
+                               ]
+                 },
+                 {
+                     "title":  "Stonehaven is decorated",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "Flag lines, banners, ivy, flowers and coloured walls in Stonehaven.",
+                                   "Right-click anywhere on a tree to chop it down, the leaves too.",
+                                   "The tree that grew through the watermill is gone.",
+                                   "Zoomed out, the ground below you is clear again. Only things far away are hazy."
+                               ]
+                 },
+                 {
+                     "title":  "A new look for the world",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "A real sky with moving clouds, a sun and hills far away.",
+                                   "Warmer sunlight, and soft blue haze in the distance.",
+                                   "New pines, willows, oaks, maples, yews and magic trees, full from every side.",
+                                   "Leaves between you and the camera turn see-through.",
+                                   "Thicker grass, also in Stonehaven, and patches of wild flowers.",
+                                   "Does the game feel slow? Set Quality to Medium in the options, under Graphics."
+                               ]
+                 },
+                 {
+                     "title":  "Stoves at every bank and stacks of 5",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "There is now a small cookhouse with a stove near every bank. You burn less on a stove than on a fire.",
+                                   "Materials stack to 5 in your bag. Gear, tools, food and potions still take one slot each.",
+                                   "Bag full? Near a bank, what you cook, brew and fletch goes to your bank. At the blacksmith it always does.",
+                                   "Quests now count the items in your bank too.",
+                                   "Houses that stand sideways have proper roof tiles and walls."
+                               ]
+                 },
+                 {
+                     "title":  "Cleaner letters",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "No more dark spikes above letters like y, v and w in names, chat and on the maps"
+                               ]
+                 },
+                 {
+                     "title":  "A better letter y",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "The small letter y has a new shape, so it no longer looks like a 4"
+                               ]
+                 },
+                 {
+                     "title":  "Bury all your bones",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "One click on bones buries all of them, one after another. Walk away to stop",
+                                   "Right-click to bury only a few"
+                               ]
+                 },
+                 {
+                     "title":  "Skin Bristlebacks",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "You can skin Bristlebacks for Boar hide, from Skinning level 10"
+                               ]
+                 },
+                 {
+                     "title":  "Cleaner prayer book",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "The prayer book only shows your prayer points and your prayers",
+                                   "Close it with the X or Esc, and click a prayer again to turn it off"
+                               ]
+                 },
+                 {
+                     "title":  "No more Boar gloves and cape",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "The Boar gloves and Boar cape are removed. If you had them, the Boar hide is back in your bank",
+                                   "Use your Boar hide for the Warhog set"
+                               ]
+                 }
+             ]
 }
