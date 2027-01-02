@@ -1,8 +1,16 @@
 {
-  "version": "1.46",
-  "sha256": "c2ebba4d4527a5b43cdeaf09bd92970638bd50f6e608a1fbbdb9a59fdfe53724",
-  "size": 2973591,
+  "version": "1.47",
+  "sha256": "381c0b053cf9595c149c4ec11a616973ff3bc657bfd6410427845036ddeb4d5e",
+  "size": 2973759,
   "news": [
+    {
+      "title": "Bury all your bones",
+      "date": "January 2, 2027",
+      "items": [
+        "One click on bones buries all of them, one after another. Walk away to stop",
+        "Right-click to bury only a few"
+      ]
+    },
     {
       "title": "Skin Bristlebacks",
       "date": "January 2, 2027",
@@ -91,14 +99,6 @@
         "Switching to a gear set takes 5 seconds, and you cannot switch in a fight",
         "Gloomcaps attack with both claws",
         "The arrows in the character window count down while you shoot"
-      ]
-    },
-    {
-      "title": "More Cooking XP",
-      "date": "January 2, 2027",
-      "items": [
-        "Cooking a fish now gives the same XP as catching it, so a shark gives 150 XP",
-        "Meat and bread give the same XP as before"
       ]
     }
   ]
