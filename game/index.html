@@ -1444,6 +1444,8 @@
         for (let i = 0; i < all; i++) { const team = { k, n: Math.max(2, most - (i % 3)), home: null, turn: R() * 6.28 }; for (let j = 0; j < team.n; j++) wolves.push(Object.assign(spawn(k, 0), { team, seat: j })); }
       });
       const chat = []; // every line in the chat box: t = text, who = you, if you typed it
+      // the dark edge around letters gets round corners; sharp ones shoot out as spikes above letters like y, v and w
+      { const edge9 = CanvasRenderingContext2D.prototype.strokeText; CanvasRenderingContext2D.prototype.strokeText = function (...a) { const was = this.lineJoin; this.lineJoin = 'round'; edge9.apply(this, a); this.lineJoin = was; }; }
       let making = null, overhead = null; // the character maker, and what you said last
       const say = (m) => {
         msgs = [...msgs, m].slice(-3);
