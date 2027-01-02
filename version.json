@@ -1,8 +1,16 @@
 {
-  "version": "1.34",
-  "sha256": "5f8f3c0f152dd9f14d5c77d2661e4e281896518267d3e2649f0e80c3a52f9d1b",
-  "size": 2919173,
+  "version": "1.35",
+  "sha256": "0778076fcdd0a5449333a50d83ec87103092e56616f60a941b20a24639f4bce0",
+  "size": 2919259,
   "news": [
+    {
+      "title": "More Cooking XP",
+      "date": "January 2, 2027",
+      "items": [
+        "Cooking a fish now gives the same XP as catching it, so a shark gives 150 XP",
+        "Meat and bread give the same XP as before"
+      ]
+    },
     {
       "title": "New Gloomcaps",
       "date": "January 2, 2027",
@@ -93,15 +101,6 @@
         "Melee hits much harder and is now a little stronger than the bow. The staff is stronger at low and middle levels",
         "Attack, Strength and Defence get 3 times as much XP, and Magic gets 30% more",
         "Weak spots matter more: 30% extra damage with the bow or staff, and 20% with melee"
-      ]
-    },
-    {
-      "title": "A nicer square in Stonehaven",
-      "date": "January 1, 2027",
-      "items": [
-        "A new path goes from the square up to the castle road",
-        "The market stall has a better place, and no bushes stand on the paths",
-        "The anvil, furnace and crafting table close when you walk away"
       ]
     }
   ]
