@@ -10961,22 +10961,26 @@ const T3 = (() => {
     const bend9 = (geo) => { if (!L.face) return geo; const q = new THREE.BufferGeometry(); for (const n in geo.attributes) q.setAttribute(n, geo.attributes[n]); q.setIndex(geo.index); q.setAttribute('position', FACE9(geo.attributes.position, B.Y.head - 48.72, L.face)); q.own9 = 1; return q; }, own = (q) => ((q.own9 = 1), q);
     const X = B.tex; put(own(bend9(T.skin())), skinM(X.skin, L.skin)); put(own(T.geo()), hsurf);
     if (!L.helm) {
-    put(bend9(B.eyeG ||= HUM.geoOf(B.eyes)), B.eyeM ||= new THREE.MeshPhongMaterial({ map: X.eyes, skinning: true, shininess: 90, specular: '#777' }), false);
+    put(bend9(B.eyeG ||= HUM.geoOf(B.eyes)), L.eyeC ? new THREE.MeshBasicMaterial({ color: L.eyeC, skinning: true }) : B.eyeM ||= new THREE.MeshPhongMaterial({ map: X.eyes, skinning: true, shininess: 90, specular: '#777' }), false);
     put(bend9(B.browG ||= HUM.geoOf(B.brows)), new THREE.MeshLambertMaterial({ map: X.brows, color: shade(L.hairC || '#3a2a1c', 0.9), skinning: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }), false);
     if (B.lash) put(bend9(B.lashG ||= HUM.geoOf(B.lash)), B.lashM ||= new THREE.MeshBasicMaterial({ map: X.lash, skinning: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }), false);
     if (L.beard && !L.fem) { const m = put(bend9(beardG()), beardM(shade(L.hairC, 0.85)), false); }
     if (L.hair) { const h = B.hair[L.hair]; put(bend9(h.g), hairM(B.s + L.hair, h.t, L.hairC, [L.hatCut ? B.Y.head - 48.72 + L.hatCut : 99, L.tuck ? B.Y.neck + 0.1 : -99])).isHair = true; }
     }
-    const ix = AN.use.map((n) => bones[B.names.indexOf(n)]), fx = AN.fing.map((n) => bones[B.names.indexOf(n)]), scaleH = bones[0].position.y / AN.C.idle.h[1];
-    const H = { g, root, bones, skb: B.inv, bone: (n) => bones[B.names.indexOf(n)], set: (p) => { ix.forEach((b, i) => b.quaternion.fromArray(p.q, i * 4)); bones[0].position.set(p.h[0] * scaleH, p.h[1] * scaleH, p.h[2] * scaleH); }, fingers: (side, k) => { const F = AN.F[k]; AN.fing.forEach((n, i) => { if (n.startsWith(side)) fx[i].quaternion.fromArray(F, i * 4); }); } };
-    H.fingers('Left', 'rest'); H.fingers('Right', L.grip ? 'grip' : 'rest');
+    const H = BONES9(B, g, root, bones); H.fingers('Left', 'rest'); H.fingers('Right', L.grip ? 'grip' : 'rest');
     return H;
   }
-  const model = (k) => (templates[k] ||= (MODEL[k] || MODEL.bandit)()).clone();
+  function BONES9(B, g, root, bones) {
+    const ix = AN.use.map((n) => bones[B.names.indexOf(n)]), fx = AN.fing.map((n) => bones[B.names.indexOf(n)]), scaleH = bones[0].position.y / AN.C.idle.h[1];
+    const H = { g, root, bones, body9: B, skb: B.inv, bone: (n) => bones[B.names.indexOf(n)], set: (p) => { ix.forEach((b, i) => b.quaternion.fromArray(p.q, i * 4)); bones[0].position.set(p.h[0] * scaleH, p.h[1] * scaleH, p.h[2] * scaleH); }, fingers: (side, k) => { const F = AN.F[k]; AN.fing.forEach((n, i) => { if (n.startsWith(side)) fx[i].quaternion.fromArray(F, i * 4); }); } };
+    return H;
+  }
+  let foeReg = null; const model = (k, n) => foeReg && foeReg[k] ? foeModel(k, n) : (templates[k] ||= (MODEL[k] || MODEL.bandit)()).clone();
   const ACT = new Map();
   let beat = null, hammer9 = null;
   const HITS = 0.86; // the point in the swing where the arm is down
   function pose(g, t, walk, atk, seed = 0) {
+    if (g.human && g.human.foe) return foePose(g.human, g, t, walk);
     if (g.human) return g.human.folk ? g.human.far ? 0 : folkPose(g.human, t, walk) : heroPose(g.human, t, walk);
     const s = Math.sin(t * 10 + seed) * 0.75 * walk, idle = Math.sin(t * 2.2 + seed) * 0.05;
     const set = (n, v) => { const m = g.parts[n]; if (m) m.rotation.x = v; };
@@ -12641,7 +12645,7 @@ const T3 = (() => {
   };
   const heroModel = (on, L, tool, work, bow, bare, arm9 = weapon) => {
     const hat = /hat$/.test(on.Head || ''), hood = /coif$|hood$/.test(on.Head || ''), helm = !!on.Head && !hat && !hood, hide = helm || hood, K = 1.06, d0 = new THREE.Group(), J = (n) => { const o = new THREE.Group(); o.name = n; d0.add(o); return o; };
-    const H = human({ fem: L.sex, skin: '#' + new THREE.Color(L.skin).lerp(new THREE.Color('#ffffff'), 0.34).multiplyScalar(1.0).getHexString(), hair: on.k9 !== undefined ? (hide ? 0 : on.k9) : hide || !L.style ? 0 : L.sex ? ['', '3', '1'][L.style] || '3' : ['', '1', '3'][L.style] || '1', hairC: L.hair, beard: L.beard && !L.sex && (!hide || hood), grip: !bare || tool, helm, hatCut: hat ? HATCUT : on.cap9 || 0, tuck: !!on.Cape || on.tuck9, face: on.face9, wear: on.wear9 || outfit(on, L) }), g = H.g;
+    const H = human({ fem: L.sex, skin: '#' + new THREE.Color(L.skin).lerp(new THREE.Color('#ffffff'), 0.34).multiplyScalar(1.0).getHexString(), hair: on.k9 !== undefined ? (hide ? 0 : on.k9) : hide || !L.style ? 0 : L.sex ? ['', '3', '1'][L.style] || '3' : ['', '1', '3'][L.style] || '1', hairC: L.hair, beard: L.beard && !L.sex && (!hide || hood), grip: !bare || tool, helm, hatCut: hat ? HATCUT : on.cap9 || 0, tuck: !!on.Cape || on.tuck9, face: on.face9, eyeC: on.eye9, wear: on.wear9 || outfit(on, L) }), g = H.g;
     H.root.scale.set(K * (0.9 + 0.1 * L.build), K, K * (0.86 + 0.14 * L.build)); H.rest = H.bones.map((b) => b.quaternion.clone());
     // things you hold are made by the old tailor and then put on the new bones
     J('body'); J('head'); for (const s of ['armL', 'armR']) { const f = new THREE.Group(); f.name = 'fore'; J(s).add(f); }
@@ -12731,7 +12735,7 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
     else if (k === 'book') { reachIK(H, 1, 3.4, 33 + b, 8.2); hand(-1, -1.6, 31.4 + b, 8.8); if (H.book) { H.book.position.set(1.6, 34.2 + b, 9.4); H.book.rotation.set(-0.5, 0.15, 0.08); } }
   };
   const FOLKS = (d) => {
-    const g = heroModel({ ...d.on, Cape: undefined, tuck9: !!d.on.Cape, wear9: d.wear, face9: d.f, k9: d.L.k, cap9: d.cap ? 51.6 : 0 }, { style: 1, ...d.L }, d.tool ? d.tool() : null, '', false, !d.arm, d.arm), H = g.human;
+    const g = heroModel({ ...d.on, Cape: undefined, tuck9: !!d.on.Cape, wear9: d.wear, face9: d.f, eye9: d.eyeC, k9: d.L.k, cap9: d.cap ? 51.6 : 0 }, { style: 1, ...d.L }, d.tool ? d.tool() : null, '', false, !d.arm, d.arm), H = g.human;
     H.folk = 1; H.stand = d.stand; Object.assign(H, d.fit || {}); if (d.tool) H.held && H.held.scale.setScalar(1.25);
     if (d.cap) { const c = d.cap(), q = new THREE.Group(), B = HUM.BODY[d.L.sex ? 'w' : 'm'], y = B.Y.head + (d.capY ?? 2.45); q.matrix.copy(H.skb[H.bones.indexOf(H.bone('Head'))]).multiply(new THREE.Matrix4().makeRotationX(-0.1).setPosition(0, y, 0.75)); q.matrix.decompose(q.position, q.quaternion, q.scale); q.add(c); H.bone('Head').add(q); }
     if (d.book) { H.book = BOOK8(); H.book.scale.setScalar(0.72); H.g.add(H.book); }
@@ -12752,6 +12756,126 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
       if (d < 150 && !a.met) { a.met = 1; if (a.who.stand !== 'plant' && !H.act) H.act = { c: H.held || a.o.n === 'Father Anselm' ? 'talk' : 'wave', at: now, n: 1 }; } else if (d > 700) a.met = 0;
     });
   };
+  // ===================== human enemies and the restless dead: the same bodies, and they fight like you do =====================
+  const RAG9 = (T, c, o = {}) => T.skirt({ y0: T.Y.waist - 1.6, y1: o.y1 ?? T.Y.ankle + 1, off: o.off ?? 1.1, flare: o.flare ?? 3.2, folds: o.folds ?? 13, deep: o.deep ?? 0.6, seed: o.seed || 0, c, mat: 16, hem: (a, y) => y + (o.torn ?? 2.6) * (0.5 + 0.5 * Math.sin(a * 11 + (o.seed || 0)) * Math.sin(a * 5 + 1)), ...(o.from !== undefined ? { from: o.from, to: o.to } : {}) });
+  const NOLEGS = (T) => T.cover.push(T.B.T.A.map((a) => (a.leg > 0.35 && a.arm < 0.3 ? 1 : -1)));
+  const SHROUD = (T, c, { trim = shade(c, 0.6), hood = shade(c, 0.75), cape } = {}) => { const Y = T.Y; NOLEGS(T); T.shell({ r: (a) => (a.head > 0.6 ? -1 : Math.min(am(a, (1.7 - a.a) * 8, a.y - (Y.waist - 3)), Y.neck + 0.5 - a.y)), t: (a) => 1.0 + (a.arm > 0.4 ? 2.5 * T.ss(0.8, 1.7, a.a) : 0) + 0.3 * nz9(a.x, a.y, a.z), shape: (p, a) => { if (a.arm > 0.4) p.y -= 3.4 * T.ss(0.9, 1.7, a.a) * (a.n && a.n.y < 0 ? 1 : 0.2); }, c, mat: 16, soft: 1, pipe: { r: 0.22, c: trim } }); RAG9(T, c, { torn: 5, y1: Y.ankle - 1 }); RAG9(T, shade(c, 0.72), { torn: 7, off: 1.8, flare: 4.2, y1: Y.ankle + 5, seed: 3, from: 0.5, to: 5.78 }); T.band(Y.waist - 1.8, 1.5, 1.7, { c: trim, mat: 16, tilt: 0.3 }); MORE.shawl(T, hood, trim); MORE.coif(T, hood, trim); if (cape) DRESS.cape(T, { c: cape, clasp: trim }); };
+  const PLATED = (T, c, trim, { em, cape, fur, legs = 1, clasp } = {}) => { if (legs) DRESS.legs(T, { c: shade(c, 0.94), trim }, ''); DRESS.plate(T, { c, trim, em }); DRESS.feet(T, { c: shade(c, 0.85), trim }); DRESS.hands(T, { c: shade(c, 0.88), metal: 1, trim }); if (cape) DRESS.cape(T, { c: cape, fur, clasp }); };
+  const WRAPS = (T, c = '#ae9868') => {
+    const Y = T.Y, h = Y.head - 48.72, open = (a) => a.head > 0.6 && a.y > h + 49.45 && a.y < h + 50.25 && a.z > 2.4 && Math.abs(a.x) < 2.1, s1 = (a) => (a.arm > 0.5 ? a.a * 7.5 : a.leg > 0.6 && a.y < Y.hip - 2 ? a.y * 0.42 + Math.abs(a.x) * 0.1 : a.y * 0.4 + a.x * 0.085 + a.z * 0.05), s2 = (a) => (a.arm > 0.5 ? a.a * 5.1 + 0.4 : a.y * 0.27 - a.x * 0.13 + 0.3), d = (v) => Math.abs(v - Math.floor(v) - 0.5);
+    T.shell({ r: (a) => (open(a) ? -1 : 9), t: (a) => (a.hand > 0.7 ? 0.2 : a.head > 0.5 ? 0.35 : 0.6), c: shade(c, 0.5), mat: 16, soft: 4 }); SKIRT9(T, shade(c, 0.55), { y1: Y.hip - 5.5, off: 0.5, flare: 0.4, folds: 9, deep: 0.1 });
+    T.shell({ r: (a) => (open(a) ? -1 : (0.37 - d(s1(a))) * 3), t: (a) => (a.hand > 0.7 ? 0.35 : a.head > 0.5 ? 0.62 : 0.95), c: (v) => shade(c, 0.86 + 0.16 * Math.sin(Math.floor(v.a ? s1(v.a) : 0) * 7.3)), mat: 16, hide: false, thick: 0.35, soft: 1 }); T.shell({ r: (a) => (a.hand > 0.5 || a.head > 0.4 ? -1 : (0.16 - d(s2(a))) * 4), t: 1.35, c: shade(c, 1.08), mat: 16, hide: false, thick: 0.35, soft: 1 });
+    for (let k = 0; k < 4; k++) T.skirt({ y0: Y.waist - 0.5 - k * 2.3, y1: Y.waist - 3.2 - k * 2.3, off: 1.3 + k * 0.1, flare: 0.2, folds: 3, deep: 0.15, seed: k, c: shade(c, k % 2 ? 0.8 : 0.98), mat: 16 }); for (const [q, w, l] of [[-0.24, 0.5, 15], [2.6, 0.3, 13], [4.4, 0.2, 9]]) T.skirt({ y0: Y.waist - 1, y1: Y.hip - l, off: 1.9, flare: 2.2, from: q, to: q + w, folds: 7, deep: 0.3, c: shade(c, 0.9), mat: 16 });
+  };
+  // things on and around a head
+  const CROWN8 = (c, tall = 1, gem = '#d83a2a') => { const B = Build(1).as(12).raw(new THREE.CylinderGeometry(3.95, 3.75, 1.5, 28, 1, true).toNonIndexed(), c).raw(new THREE.CylinderGeometry(3.7, 3.5, 1.5, 28, 1, true).scale(-1, 1, 1).toNonIndexed(), shade(c, 0.6)); for (const y of [-0.75, 0.75]) B.raw(new THREE.TorusGeometry(3.85, 0.2, 7, 30).rotateX(Math.PI / 2).translate(0, y, 0).toNonIndexed(), shade(c, 1.1)); for (let i = 0; i < 8; i++) { const a = i * 0.785, h = (i % 2 ? 2 : 3.3) * tall; B.raw(new THREE.ConeGeometry(0.72, h, 7).translate(0, h / 2 + 0.7, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.1)).rotateY(-a).translate(Math.cos(a) * 3.9, 0, Math.sin(a) * 3.9).toNonIndexed(), c).ball(Math.cos(a) * 4.0, 0, Math.sin(a) * 4.0, 0.42, i % 2 ? shade(c, 1.2) : gem); } return B.mesh(); };
+  const HORNS8 = (c, big = 1, up = 1) => { const B = Build(1).as(9); for (const q of [-1, 1]) B.raw(loft([[q * 2.6, 0.4, 0, 1.15, 1.15], [q * 5.2 * big, 1.1 * up, -0.4, 1.0, 1.0], [q * 7.2 * big, 3.6 * up, -0.2, 0.75, 0.75], [q * 7.4 * big, 7.6 * up, 1, 0.12, 0.12]], 10, 7), c); return B.mesh(); };
+  const ANTLER8 = (c = '#cbb98f') => { const B = Build(1).as(9); for (const q of [-1, 1]) { B.raw(loft([[q * 1.8, 0, -0.6, 0.75, 0.75], [q * 4.6, 4, -1.6, 0.62, 0.62], [q * 6, 9, -0.4, 0.5, 0.5], [q * 4.8, 13.6, 1.6, 0.1, 0.1]], 9, 7), c); for (const [x, y, z, a, b] of [[4.2, 3.4, -1.4, 7.6, 5.2], [5.6, 7, -0.9, 9.6, 10.4], [5.9, 9.4, -0.2, 8.4, 14]]) B.raw(loft([[q * x, y, z, 0.5, 0.5], [q * (x + a) / 2, (y + b) / 2 - 0.3, z + 1.1, 0.4, 0.4], [q * a, b, z + 1.8, 0.07, 0.07]], 7, 5), shade(c, 1.1)); } return B.mesh(); };
+  const MINER8 = (c = '#8a7a4a') => { const B = Build(1).as(17), L = (p, n = 26) => new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)).reverse(), n).toNonIndexed(), g = new THREE.Group(); B.raw(L([[0.01, 3.7], [1.8, 3.4], [3.3, 2.2], [3.95, 0.4], [4.1, -0.6], [5.1, -1]]), c).raw(new THREE.TorusGeometry(5.05, 0.16, 6, 28).rotateX(Math.PI / 2).translate(0, -1, 0).toNonIndexed(), shade(c, 0.7)).raw(new THREE.CylinderGeometry(1.1, 1.1, 1.1, 14).rotateX(Math.PI / 2).translate(0, 1.2, 4.2).toNonIndexed(), '#4a4438'); g.add(B.mesh(), Build(1).ball(0, 1.2, 4.8, 0.85, '#c8f8ff', 1, 0.5).mesh(glow), halo3('#8ae8ff', 2.8)); g.children[2].position.set(0, 1.2, 5.4); return g; };
+  const LANTERN8 = () => ({ mesh: () => { const g = new THREE.Group(), L = Build(1).as(4), F = Build(1); L.raw(new THREE.TorusGeometry(2.2, 0.3, 7, 16).rotateY(Math.PI / 2).translate(0, 0, 2).toNonIndexed(), '#4a4034').raw(new THREE.ConeGeometry(3.6, 2.6, 8).rotateX(-Math.PI / 2).translate(0, 0, 5).toNonIndexed(), '#4a4034').raw(new THREE.CylinderGeometry(3.3, 3.5, 1, 8).rotateX(Math.PI / 2).translate(0, 0, 14.6).toNonIndexed(), '#4a4034'); for (let i = 0; i < 4; i++) L.box(Math.cos(i * 1.571 + 0.785) * 2.7, Math.sin(i * 1.571 + 0.785) * 2.7, 10.2, 0.5, 0.5, 8.6, '#4a4034'); F.ball(0, 0, 10.4, 2, '#ffd25a', 1, 1.3).ball(0, 0, 10.4, 1.2, '#fff6c8', 1, 1.4); g.add(L.mesh(), F.mesh(glow), halo3('#ffc25a', 17)); g.children[2].position.set(0, 0, 10.4); return g; } });
+  // a staff from the bag, held in one hand
+  const STAFF8 = (n) => () => ({ mesh: () => { const g = new THREE.Group(), w = ITEM3.whole(n); w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))); w.scale.setScalar(1.12); w.position.z = 7; relook(w); g.add(w); return g; } });
+  const TOOL8 = (b) => () => ({ mesh: () => { const m = b().mesh(); m.scale.setScalar(1.05); return relook(m); } });
+  const WINGS8 = (c) => { const g = new THREE.Group(); for (const q of [-1, 1]) { const B = Build(1).as(5); B.raw(loft([[0, 0, 0, 1.3, 1.3], [q * 9, 9, -4, 1.1, 1.1], [q * 20, 11, -7, 0.8, 0.8], [q * 31, 4, -8, 0.2, 0.2]], 9, 8), shade(c, 0.7)); for (let i = 0; i < 11; i++) { const t = i / 10, x = 4 + t * 26, y = 4 + 8.5 * Math.sin(Math.min(1, t * 1.25) * 2.2), l = 17 + 12 * Math.sin(t * 2.6 + 0.2); B.raw(loft([[q * x, y, -4 - t * 4, 1.9, 0.35], [q * (x + 1.5 + t * 3), y - l * 0.55, -5.5 - t * 4, 2.1, 0.3], [q * (x + 2 + t * 6), y - l, -6 - t * 4, 0.3, 0.1]], 7, 5), shade(c, 0.85 + (i % 3) * 0.14)); } const m = B.mesh(); m.name = 'wing' + (q > 0 ? 'L' : 'R'); g.add(m); } return g; };
+  const D9 = (sex, skin, hair, k, more = {}) => ({ sex, skin, hair, k, build: 1, ...more });
+  const DEAD = '#8b9a80', PALE = '#a9b4bc';
+  const rogue = (c, hood, trim, extra) => (T) => { DRESS.legs(T, { c: shade(c, 0.8), soft: 1 }, ''); DRESS.leather(T, { c, trim }); MORE.shawl(T, hood, trim); if (!extra) MORE.coif(T, hood, trim); WEAR.bracers(T); WEAR.gloves(T, '#33241a'); WEAR.boots(T, '#33241a'); };
+  // f face, on worn things, arm a weapon from the game, tool something else, eye glowing eyes, ghost how solid, float no feet on the ground, fat, hunch
+  const FOES = {
+    bandit: [
+      { L: D9(0, '#b98a6a', '#2e2016', '', { beard: 1, build: 1.1 }), f: { nose: 0.3, jaw: 0.08 }, on: {}, arm: 'Iron Sword', wear: rogue('#5e3a2a', '#3a2622', '#8a6a3a') },
+      { L: D9(0, '#8a5c40', '#15100c', '1', { beard: 1, build: 1.2 }), f: { nw: 0.3, jaw: 0.14, brow: 0.12 }, on: {}, arm: 'Steel Sword', wear: rogue('#4a4434', '#6a2420', '#8a6a3a', 1) },
+      { L: D9(1, '#cfa083', '#7a2f1a', '1', { build: 1 }), f: { chin: 0.1, jaw: -0.05 }, on: {}, arm: 'Iron Sword', wear: rogue('#6a4a30', '#3f4a3a', '#a88a4a', 1) },
+    ],
+    cultist: [
+      { L: D9(0, '#c09070', '#1a100c', '', { beard: 1 }), f: { nose: 0.35, cheek: -0.15, brow: 0.12 }, on: { Cape: 1 }, eye: '#ffb02a', tool: STAFF8('Ember staff'), wear: (T) => { DRESS.robe(T, { c: '#7a2018', trim: '#d88a2a', em: '#ff7a2a' }); MORE.coif(T, '#4f120d', '#d88a2a'); DRESS.cape(T, { c: '#4a100c', clasp: '#d88a2a' }); WEAR.boots(T, '#2a1410'); } },
+      { L: D9(1, '#d8a88a', '#2a0f0a', ''), f: { jaw: -0.06, cheek: 0.1 }, on: { Cape: 1 }, eye: '#ffb02a', tool: STAFF8('Ember staff'), wear: (T) => { DRESS.robe(T, { c: '#6a1a24', trim: '#c9a24a', em: '#ff7a2a' }); MORE.coif(T, '#3f1018', '#c9a24a'); DRESS.cape(T, { c: '#3a0e14' }); WEAR.boots(T, '#2a1410'); } },
+    ],
+    lguard: { L: D9(0, '#8a4a3a', '#1a100c', '', { build: 1.2 }), on: { Head: 'Dragon Helm', Shield: 'Dragon Shield' }, eye: '#ffb02a', arm: 'Dragon Sword', wear: (T) => PLATED(T, '#6a5450', '#a8402a', { em: '#ff6a2a' }) },
+    knight: { L: D9(0, DEAD, '#1a1a1a', '', { build: 1.1 }), on: { Head: 'Iron Helm', Shield: 'Iron Shield' }, eye: '#ff4a3a', arm: 'Rusty sword', wear: (T) => { PLATED(T, '#5f6878', '#33383f'); RAG9(T, '#2f2a30', { off: 2.6, y1: T.Y.knee + 1, torn: 6, from: 0.6, to: 5.68 }); } },
+    boneg: { L: D9(0, DEAD, '#1a1a1a', '', { build: 1.1 }), on: { Head: 'Bonecaller Helm', Shield: 'Adamant Shield', Cape: 1 }, eye: '#6affc0', arm: 'Bone cleaver', wear: (T) => PLATED(T, '#8a8272', '#3f3a4a', { cape: '#33264a' }) },
+    warden: { L: D9(0, DEAD, '#1a1a1a', '', { build: 1.3 }), on: { Head: 'Hollow warhelm', Cape: 1 }, eye: '#4affc0', arm: 'Ogre maul', wear: (T) => { PLATED(T, '#9a9078', '#4a3a5a', { cape: '#3f3358', fur: '#8a8272', em: '#4affc0' }); } },
+    king: { L: D9(0, PALE, '#d8dce0', '3', { beard: 1, build: 1.15 }), f: { cheek: -0.25, brow: 0.14, nose: 0.3, chin: 0.2 }, on: { Cape: 1 }, eye: '#6affea', arm: 'Warden blade', cap: () => CROWN8('#d8ae3a', 1.2, '#6affea'), capY: 2.9, capS: 1.02, wear: (T) => PLATED(T, '#4a5060', '#c9a24a', { em: '#6affea', cape: '#7a1a2a', fur: '#3a3a44' }) },
+    wraith: { L: D9(0, '#b8a8f0', '#e8e0ff', ''), f: { cheek: -0.3, brow: 0.12 }, on: {}, eye: '#ffffff', ghost: 0.74, glow: '#4a30a0', float: 1, wear: (T) => SHROUD(T, '#8a70d0', { hood: '#6a50b0' }) },
+    shade: { L: D9(0, '#4a3a60', '#2c1c48', ''), f: { cheek: -0.3, brow: 0.14 }, on: {}, eye: '#d06aff', ghost: 0.84, glow: '#200838', float: 1, arm: 'Widow fang', wear: (T) => SHROUD(T, '#4a3278', { hood: '#34225a', trim: '#8a5ad0' }) },
+    banshee: { L: D9(1, '#c8f0e4', '#e4f8f2', '1'), f: { cheek: -0.15 }, on: {}, eye: '#e8fffa', ghost: 0.76, glow: '#206050', float: 1, wear: (T) => { NOLEGS(T); MORE.gown(T, '#8fc0b8', { blouse: '#b8e0d8', trim: '#5f8a84' }); RAG9(T, '#7fb0a8', { off: 2, torn: 8, flare: 5, y1: T.Y.ankle - 2, seed: 2 }); } },
+    choir: { L: D9(1, '#e0f0f4', '#f0f8fa', ''), on: {}, eye: '#e8ffff', ghost: 0.76, glow: '#405a68', float: 1, pray: 1, wear: (T) => SHROUD(T, '#c4d2da', { hood: '#a4b4be', trim: '#7f909a' }) },
+    saltw: { L: D9(0, '#e8f8fc', '#ffffff', '', { beard: 1 }), f: { cheek: -0.25 }, on: {}, eye: '#5af0ff', ghost: 0.78, glow: '#2a5a66', float: 1, wear: (T) => SHROUD(T, '#d4e8ec', { hood: '#b0cace', trim: '#8ab0b8' }) },
+    rime: { L: D9(0, '#d0eeff', '#ffffff', '', { beard: 1 }), f: { cheek: -0.2, nose: 0.2 }, on: { Cape: 1 }, eye: '#4ae0ff', ghost: 0.88, glow: '#1a4a68', float: 1, arm: 'Rimeblade', wear: (T) => SHROUD(T, '#8fc4dc', { hood: '#6aa0bc', trim: '#d8f4ff', cape: '#a8d8ec' }) },
+    lantern: { L: D9(0, '#a8ccc4', '#3f6a64', '', { beard: 1 }), f: { cheek: -0.25, nose: 0.3 }, on: {}, eye: '#ffe28a', ghost: 0.82, glow: '#143a34', float: 1, hold: 'lantern', tool: LANTERN8, wear: (T) => SHROUD(T, '#4a7a74', { hood: '#355852', trim: '#8ab0a4' }) },
+    brineh: { L: D9(1, '#a8ccc8', '#e8f4f4', '1'), f: { cheek: -0.15, chin: 0.1 }, on: { Cape: 1 }, eye: '#6af0ff', float: 1, tool: STAFF8('Hexer staff'), wear: (T) => { NOLEGS(T); DRESS.robe(T, { c: '#4a707c', trim: '#a8dce0', em: '#6af0d8' }); RAG9(T, '#3a5a64', { off: 3, torn: 7, flare: 4.6, y1: T.Y.ankle - 1 }); DRESS.cape(T, { c: '#5a7c86' }); } },
+    hag: { L: D9(1, '#86b27a', '#b8c0a4', '1'), f: { nose: 1.1, chin: 0.45, cheek: -0.2, nw: 0.3, brow: 0.14 }, on: {}, eye: '#ffe24a', hunch: 0.5, tool: STAFF8('Hag staff'), wear: (T) => { WEAR.shirt(T, '#4a4a38'); RAG9(T, '#3f4a34', { torn: 6 }); RAG9(T, '#5a4a34', { torn: 8, off: 1.9, y1: T.Y.knee - 4, seed: 4, flare: 3.6 }); MORE.vest(T, '#4a3a2c'); MORE.shawl(T, '#54603c', '#2f3822'); WEAR.belt(T, '#3a2a1c'); WEAR.boots(T, '#2e2418'); } },
+    antler: { L: D9(0, '#8f8a74', '#3a2e22', '', { beard: 1, build: 1.12 }), f: { brow: 0.14, cheek: -0.2, nose: 0.3 }, on: { Cape: 1 }, eye: '#ffb02a', tool: STAFF8('Antler staff'), cap: ANTLER8, capY: 2.6, tall: 10, wear: (T) => { DRESS.legs(T, { c: '#4a3c2e', soft: 1 }, ''); DRESS.leather(T, { c: '#5a4632', trim: '#cbb98f' }); RAG9(T, '#3f3226', { off: 2.4, y1: T.Y.knee - 6, torn: 6 }); DRESS.cape(T, { c: '#3f2f20', fur: '#7a6248' }); MORE.coif(T, '#33281c', '#cbb98f'); WEAR.bracers(T); WEAR.boots(T, '#2a2018'); } },
+    ghoul: { L: D9(0, '#3c6a54', '#2a2a24', '', { build: 0.9 }), f: { cheek: -0.4, jaw: 0.12, brow: 0.16, nose: -0.25, chin: 0.15 }, on: {}, eye: '#ffef4a', hunch: 0.42, wear: (T) => { WEAR.trousers(T, '#3f3a30'); RAG9(T, '#4a4438', { y1: T.Y.knee + 1, torn: 7, off: 1.0, flare: 1.8 }); T.band(T.Y.waist - 2, 1.4, 1.3, { c: '#3a2a1c', mat: 15 }); WEAR.bracers(T, '#4a4438', undefined, 16); } },
+    mummy: { L: D9(0, '#6a5a44', '#2a2a24', '', { build: 1.05 }), on: {}, eye: '#4affc0', slow: 1, wear: (T) => WRAPS(T) },
+    cminer: { L: D9(0, '#98b0ac', '#3a3a34', '', { beard: 1, build: 1.12 }), f: { nose: 0.3, nw: 0.3, cheek: -0.2, brow: 0.12 }, on: {}, eye: '#8af4ff', tool: TOOL8(() => pick3('#9aa4a8')), cap: MINER8, wear: (T) => { WEAR.trousers(T, '#3f382e'); WEAR.shirt(T, '#8a8674'); MORE.vest(T, '#5a4a38'); RAG9(T, '#4f4638', { y1: T.Y.hip - 6, torn: 4 }); WEAR.belt(T, '#33261a'); WEAR.gloves(T, '#4a3a28'); WEAR.boots(T, '#2a241d'); } },
+    foreman: { L: D9(0, '#98aca8', '#d8e4e4', '', { beard: 1, build: 1.5 }), f: { nose: 0.4, nw: 0.4, jaw: 0.16, brow: 0.14 }, fat: 1.18, on: {}, eye: '#8af4ff', arm: 'Forgehammer', cap: () => MINER8('#b8942f'), wear: (T) => { DRESS.legs(T, { c: '#4a3e30', soft: 1 }, ''); DRESS.leather(T, { c: '#6a4a30', trim: '#b8942f' }); MORE.apron(T, '#4a3a2c', 0, 2.5); MORE.pads(T, '#8a8a80', '#b8942f'); DRESS.hands(T, { c: '#5a4632', soft: 1, trim: '#b8942f' }); WEAR.boots(T, '#2a2018'); } },
+    pmonk: { L: D9(0, '#98a878', '#4a4a30', '', { beard: 1 }), f: { cheek: -0.3, nose: 0.4, brow: 0.12 }, on: { Cape: 1 }, eye: '#c8ff5a', hunch: 0.18, tool: STAFF8('Blightroot staff'), wear: (T) => { DRESS.robe(T, { c: '#5a5638', trim: '#8a8a4a', em: '#a8e84a' }); MORE.coif(T, '#403c24', '#8a8a4a'); DRESS.cape(T, { c: '#38351f' }); WEAR.boots(T, '#2a2418'); } },
+    templar: { L: D9(0, DEAD, '#1a1a1a', '', { build: 1.15 }), on: { Head: 'Templar greathelm', Shield: 'Saintguard shield', Cape: 1 }, eye: '#b8ff4a', arm: 'Steel Sword', wear: (T) => { PLATED(T, '#8f9088', '#5a5f38', { cape: '#62683c' }); RAG9(T, '#cfc8b0', { off: 2.8, y1: T.Y.knee - 3, torn: 4, from: -0.55, to: 0.55 }); } },
+    hask: { L: D9(0, DEAD, '#1a1a1a', '', { build: 1.4 }), fat: 1.1, on: { Head: 'Templar greathelm', Shield: 'Saintguard shield', Cape: 1 }, eye: '#b8ff4a', arm: 'Gargoyle maul', cap: () => HORNS8('#b8ae90'), capY: 3.2, wear: (T) => PLATED(T, '#727558', '#3a3f22', { em: '#b8ff4a', cape: '#3f4526', fur: '#5a5644' }) },
+    gate: { L: D9(0, '#8a6a54', '#1a1a1a', '', { build: 1.45 }), fat: 1.14, on: { Head: 'Dragon Helm', Shield: 'Vorn’s bulwark', Cape: 1 }, eye: '#ff8a2a', arm: 'Vorn maul', wear: (T) => PLATED(T, '#8f7c66', '#5a3424', { em: '#ff8a2a', cape: '#5a2a1c', fur: '#4a3a2c' }) },
+    forgem: { L: D9(0, '#a8644a', '#2a1a12', '', { beard: 1, build: 1.5 }), f: { jaw: 0.18, nw: 0.4, nose: 0.3, brow: 0.16 }, fat: 1.2, on: {}, eye: '#ffb02a', arm: 'Forgehammer', wear: (T) => { DRESS.legs(T, { c: '#4a3830', soft: 1 }, ''); MORE.apron(T, '#5a3a28', 1, 2.2); MORE.pads(T, '#6a5a50', '#c8622a'); WEAR.belt(T, '#33221a'); DRESS.hands(T, { c: '#4a3a30', soft: 1, trim: '#c8622a' }); WEAR.boots(T, '#231814'); } },
+    bulgor: { L: D9(0, '#a8b080', '#8a8a6a', '', { beard: 1, build: 1.5 }), f: { wide: 0.12, jaw: 0.2, cheek: 0.5, nw: 0.4, chin: -0.1 }, fat: 1.42, on: { Cape: 1 }, eye: '#e8ff6a', tool: STAFF8('Blightroot staff'), cap: () => CROWN8('#c9a23a', 1.5, '#a8e84a'), capY: 2.8, tall: 4, wear: (T) => { DRESS.robe(T, { c: '#6a4a70', trim: '#c9a23a', em: '#c8ff4a' }); MORE.shawl(T, '#7a3240', '#c9a23a'); DRESS.cape(T, { c: '#7a3240', clasp: '#c9a23a' }); WEAR.boots(T, '#241a28'); } },
+    morwen: { L: D9(1, '#dce8f4', '#f4f8ff', '1'), f: { cheek: -0.1, chin: 0.08 }, on: { Cape: 1 }, eye: '#aef0ff', ghost: 0.9, glow: '#2a4054', float: 1, tool: STAFF8('Crystal staff'), wear: (T) => { NOLEGS(T); DRESS.robe(T, { c: '#9fb4c8', trim: '#e8f4ff', em: '#8ae8ff' }); RAG9(T, '#7f94a8', { off: 3, torn: 8, flare: 5, y1: T.Y.ankle - 2 }); DRESS.cape(T, { c: '#64788c', clasp: '#e8f4ff' }); } },
+    vhalor: { L: D9(0, '#cfc8a8', '#e8e0c0', '3', { beard: 0, build: 1.2 }), f: { cheek: -0.25, brow: 0.14, jaw: 0.08, nose: 0.25 }, on: {}, eye: '#c8ff4a', float: 1, arm: 'Saintbreaker', back: () => WINGS8('#3a3a30'), cap: () => CROWN8('#e0b83a', 1.5, '#c8ff4a'), capY: 2.9, tall: 5, wear: (T) => { PLATED(T, '#a08a48', '#5a4a24', { em: '#c8ff4a' }); RAG9(T, '#4a1f26', { off: 2.9, torn: 8, y1: T.Y.ankle + 1, from: 0.5, to: 5.78 }); } },
+    twin: { L: D9(1, '#ffb884', '#ff8a1a', '1'), f: { jaw: -0.05, cheek: 0.1 }, on: { Cape: 1 }, eye: '#fff6c0', glowHair: '#a03000', tool: STAFF8('Pyra staff'), cap: () => CROWN8('#ffb02a', 1.3, '#ff4a1a'), capY: 2.8, tall: 3, wear: (T) => { DRESS.robe(T, { c: '#c23a12', trim: '#ffc04a', em: '#ffe04a' }); DRESS.cape(T, { c: '#e0601a', clasp: '#ffd24a', inner: '#ffc04a' }); WEAR.boots(T, '#5a1a0a'); } },
+    bonep: { L: D9(0, '#b8b098', '#d8d4c0', '', { build: 1.15 }), on: { Head: 'Bonecaller Helm', Cape: 1 }, eye: '#6affc0', float: 1, tool: STAFF8('Bonecaller staff'), wear: (T) => { NOLEGS(T); DRESS.robe(T, { c: '#3a2a4c', trim: '#b8ae90', em: '#6affc0' }); MORE.pads(T, '#b8ae90', '#4a4034', 9); RAG9(T, '#2a1e38', { off: 3, torn: 7, flare: 4.6, y1: T.Y.ankle - 1 }); DRESS.cape(T, { c: '#3f2858', clasp: '#b8ae90' }); } },
+  };
+  // the same model again, with bones of its own
+  const folkClone = (src) => {
+    const g = src.clone(true), A = [], B = [], at = new Map(); src.traverse((o) => A.push(o)); g.traverse((o) => B.push(o)); A.forEach((o, i) => at.set(o, B[i]));
+    const H0 = src.human, bones = H0.bones.map((b) => at.get(b)), H = BONES9(H0.body9, g, at.get(H0.root), bones), sk = new THREE.Skeleton(bones, H0.skb); g.traverse((o) => { if (o.isSkinnedMesh) o.skeleton = sk; });
+    for (const k of ['rest', 'back', 'foe', 'skb']) H[k] = H0[k]; for (const k of ['held', 'shield', 'wings']) if (H0[k]) H[k] = at.get(H0[k]);
+    A.forEach((o, i) => { if (o.H) { B[i].H = H; B[i].side = o.side; } }); g.human = H; return g;
+  };
+  const ghost9 = new Map(), ghostFoe = (m, o, c) => { const k = m.uuid + o + c; if (!ghost9.has(k)) { const q = m.clone(); q.onBeforeCompile = m.onBeforeCompile; q.customProgramCacheKey = m.customProgramCacheKey; q.extensions = m.extensions; q.transparent = o < 1; q.opacity = o; if (q.emissive) q.emissive.set(c); ghost9.set(k, q); } return ghost9.get(k); };
+  const foeKept = new Map(); let foeDay = 0, foeMade = 0;
+  const foeMake = (k, v) => {
+    const d = Array.isArray(FOES[k]) ? FOES[k][v] : FOES[k], g = FOLKS({ ...d, stand: '', eyeC: d.eye }), H = g.human, head = H.bone('Head'), iv = H.skb[H.bones.indexOf(head)]; H.foe = d; H.folk = 0;
+    if (d.eye) { const B = H.body9, q = new THREE.Group(), e = B.eyes.p; let y = 0, z = -99; for (let i = 0; i < e.length; i += 3) { y += e[i + 1]; z = Math.max(z, e[i + 2]); } y /= e.length / 3; q.matrix.copy(iv); q.matrix.decompose(q.position, q.quaternion, q.scale); const closed = d.on.Head, b = Build(1); for (const s of [-1, 1]) { if (closed) b.ball(s * 1.02, y, z + 0.5, 0.36, d.eye); const h = halo3(d.eye, closed ? 1.15 : 0.5); h.position.set(s * 1.0, y, z + (closed ? 1.2 : 0.35)); q.add(h); } if (closed) q.add(b.mesh(glow)); head.add(q); }
+    if (d.fat) { H.root.scale.x *= d.fat; H.root.scale.z *= d.fat; const s = 1 / (1 + (d.fat - 1) * 0.72); head.scale.set(s, 1, s); }
+    if (d.ghost) g.traverse((m) => { if (m.isSkinnedMesh && m.material.type !== 'MeshBasicMaterial') { m.material = ghostFoe(m.material, d.ghost, d.glow); m.castShadow = false; } });
+    if (d.back) { const w = d.back(), q = new THREE.Group(); q.matrix.copy(H.skb[H.bones.indexOf(H.bone('Spine2'))]).multiply(new THREE.Matrix4().setPosition(0, H.body9.Y.chest + 3, -5.4)); q.matrix.decompose(q.position, q.quaternion, q.scale); q.add(w); H.bone('Spine2').add(q); H.wings = w; }
+    return g;
+  };
+  const foeModel = (k, n = 0) => {
+    const v = Array.isArray(FOES[k]) ? n % FOES[k].length : 0, key = k + v; let e = foeKept.get(key);
+    if (!e) { foeMade++; e = { g: foeMake(k, v) }; foeKept.set(key, e); if (foeKept.size > 16) { let old = null; foeKept.forEach((q, i) => { if (q !== e && !(q.live > 0) && (!old || q.at < old[1].at)) old = [i, q]; }); if (old) { old[1].g.traverse((m) => { if (m.geometry && m.geometry.own9) m.geometry.dispose(); }); foeKept.delete(old[0]); } } }
+    e.at = ++foeDay; const g = folkClone(e.g); g.kept9 = e; const H = g.human; g.updateMatrixWorld(true); foePose(H, g, 1, 0); H.S = null; return g;
+  };
+  const foePose = (H, g, now, walk0) => {
+    const d = H.foe, W = g.foe9, sc = g.scale.x / 0.75, S = (H.S ||= { t: now, off: Math.random() * 30, ph: Math.random(), guard: 0, run: 0, sp: 0, x: g.position.x, y: g.position.z, n: (Math.random() * 3) | 0, cape: [0, 0, 0], hp: W ? W.hp : 0 }), dt = Math.max(0.001, Math.min(0.1, now - S.t)); S.t = now;
+    const sp = hyp(g.position.x - S.x, g.position.z - S.y) / dt; S.x = g.position.x; S.y = g.position.z; if (sp < 900) S.sp = ez(S.sp, sp, 9, dt);
+    const fl = d.float, walk = fl ? 0 : walk0, staff = d.tool && d.hold !== 'lantern' && !!d.tool && !/pick/.test(d.hold || '') && d !== FOES.cminer, bare = !H.held, boss = sc > 1.9, pace = d.slow || boss ? 0.8 : 1;
+    if (g.dying9 >= 0) { sample9(pBase, 'idle', 0); mixP(pBase, sample9(pTmp, 'death', Math.min(1.79, g.dying9 * 2.1), false), HUM.ss(0, 0.12, g.dying9)); H.set(pBase); if (fl) H.root.position.y = 0.6; H.g.updateMatrixWorld(true); if (H.held) aimHeld(H, 0.15, 0.5); if (H.shield) { const q = H.g.worldToLocal(H.bone('LeftHandMiddle1').getWorldPosition(vT)), k = HUM.ss(0.1, 0.7, g.dying9); H.shield.position.set(q.x + 2 * k, Math.max(2.6, q.y), q.z); H.shield.rotation.set(-1.45 * k, 0.4, 0, 'YXZ'); } return; }
+    const near9 = g.ready ? 1 : 0, bite = W ? W.bite || 0 : 0; S.guard = ez(S.guard, near9, 6, dt); S.run = ez(S.run, S.sp > 62 * sc ? 1 : 0, 7, dt);
+    const rate = S.run > 0.5 ? Math.max(0.7, Math.min(1.6, S.sp / (118 * sc))) : Math.max(0.5, Math.min(1.6, S.sp / (44 * sc))); S.ph += dt * rate / (S.run > 0.5 ? AN.C.run.d : AN.C.walk.d);
+    const t = now * (boss ? 0.7 : 0.9) + S.off; sample9(pBase, 'idle', t); if (S.guard > 0.01) mixP(pBase, sample9(pTmp, bare ? 'fight' : 'guard', t * 0.9), S.guard * (staff ? 0.6 : 1));
+    if (walk > 0.01) { sample9(pMove, 'walk', S.ph * AN.C.walk.d); if (S.run > 0.01) mixP(pMove, sample9(pTmp, 'run', S.ph * AN.C.run.d), S.run); mixP(pBase, pMove, walk); if (S.guard > 0.1) mixP(pBase, sample9(pTmp, bare ? 'fight' : 'guard', t), S.guard * walk * 0.45, UP9); }
+    // the arm is already up before the blow lands
+    const LEN = (boss ? 0.95 : 0.66) * (d.slow ? 1.2 : 1), IMP = 0.45, up = S.pb !== undefined && bite > S.pb + 0.3; if (near9 && !S.hit && ((bite > 0.02 && bite < LEN * IMP) || up)) { S.n++; S.hit = { at: now - (up ? LEN * IMP * 0.6 : 0), c: staff ? ['push', 'thrust'][S.n % 2] : bare ? ['punch', 'push'][S.n % 2] : ['slash', 'combo', 'thrust'][S.n % 3] }; } S.pb = bite;
+    if (S.hit) { const e = (now - S.hit.at) / LEN; if (e >= 1) S.hit = null; else { const k = HUM.ss(0, 0.2, e) * (1 - HUM.ss(0.74, 1, e)); sample9(pTmp, S.hit.c, 0.1 + e * 0.95, false); mixP(pBase, pTmp, k, walk > 0.25 || fl ? UP9 : null); } }
+    if (W) { if (W.hp < S.hp - 0.5 && !(now - S.ow < 0.7)) S.ow = now; S.hp = W.hp; if (S.ow && now - S.ow < 0.45) mixP(pBase, sample9(pTmp, 'hit', (now - S.ow) * 1.3, false), (boss ? 0.2 : 0.55) * Math.sin(((now - S.ow) / 0.45) * Math.PI), UP9); }
+    H.set(pBase); const w9 = Math.min(1, S.sp / (130 * sc));
+    if (fl) { H.root.position.y = 4.6 + Math.sin(now * 1.7 + S.off) * 1.3; S.lean = ez(S.lean || 0, w9 * 0.34 + S.guard * 0.08, 4, dt); H.bone('Hips').rotateX(S.lean); H.bone('Head').rotateX(-S.lean * 0.8); for (const n of ['LeftUpLeg', 'RightUpLeg']) H.bone(n).rotateX(S.lean * 0.9 + Math.sin(now * 1.9 + S.off) * 0.05); }
+    if (d.hunch) { H.bone('Spine').rotateX(d.hunch * 0.5); H.bone('Spine2').rotateX(d.hunch * 0.5); H.bone('Neck').rotateX(-d.hunch * 0.35); H.bone('Head').rotateX(-d.hunch * 0.5); }
+    if (!near9) { H.bone('Neck').rotateY(Math.sin(t * 0.33) * 0.14); H.bone('Head').rotateY(Math.sin(t * 0.33) * 0.22); }
+    [0.10 + w9 * 0.34, 0.05 + w9 * 0.24, 0.04 + w9 * 0.2].forEach((v, i) => { S.cape[i] = ez(S.cape[i], v + Math.sin(now * (w9 > 0.3 ? 8 : 1.6) + i * -0.9 + S.off) * (0.025 + 0.06 * w9), 7, dt); const q = H.bones.length - 3 + i, b = H.bones[q]; b.quaternion.copy(H.rest[q]); b.rotateX(S.cape[i]); });
+    if (H.wings) H.wings.children.forEach((m, i) => { m.rotation.y = (i ? -1 : 1) * (0.25 + Math.sin(now * 2.2 + S.off) * 0.16); m.rotation.z = (i ? -1 : 1) * (0.1 + Math.sin(now * 2.2 + S.off - 0.5) * 0.1); });
+    H.g.updateMatrixWorld(true);
+    const hit = S.hit ? 1 : 0, e9 = hit ? (now - S.hit.at) / LEN : 0, free = hit ? HUM.ss(0, 0.2, e9) * (1 - HUM.ss(0.74, 1, e9)) : 0, C = W && W.angry && W.cast != null && RAIDCAST[W.k] ? 1 - W.cast / RAIDCAST[W.k].every : 0; S.cast = ez(S.cast || 0, C > 0.72 && !hit ? 1 : 0, 6, dt);
+    const at = (side) => H.g.worldToLocal(H.bone((side > 0 ? 'Left' : 'Right') + 'Hand').getWorldPosition(new THREE.Vector3())), hand = (side, x, y, z, k = 1, pole) => { if (k < 0.02) return; const p = at(side); reachIK(H, side, p.x + (x - p.x) * k, p.y + (y - p.y) * k, p.z + (z - p.z) * k, pole); };
+    if (H.shield) { const go = w9 * walk, w = S.guard * (1 - 0.35 * hit), sw = Math.sin(S.ph * 6.283) * 1.5 * go, r = hit ? 16 : 9; S.sx = ez(S.sx ?? 9.4, 9.6 - 3.6 * w + 4.6 * hit, r, dt); S.sy = ez(S.sy ?? 27, 27.5 + 6.5 * w + go * 2, 9, dt); S.sz = ez(S.sz ?? 7, 7.5 + 5.5 * w + go * 1.5 - 6 * hit, r, dt); S.yaw = ez(S.yaw ?? 1.05, 1.05 - 0.78 * w + 0.5 * hit, r, dt);
+      reachIK(H, 1, S.sx, S.sy + Math.abs(sw) * 0.3, S.sz + sw); if (!S.grip) { S.grip = 1; H.fingers('Left', 'grip'); } const p = H.g.worldToLocal(H.bone('LeftHandMiddle1').getWorldPosition(vT)), o = H.shield, k = o.scale.x; o.rotation.set(-0.06 - 0.05 * w, S.yaw, 0.05 + sw * 0.03, 'YXZ'); o.position.copy(p).add(vE.set(0, 0, (H.back + 2.1) * k).applyQuaternion(o.quaternion)); }
+    let to = null;
+    if (d.hold === 'lantern') { hand(-1, -7, 35 + Math.sin(now * 1.3) * 0.6, 13, 1 - free); aimHeld(H, Math.PI / 2 + Math.sin(now * 2.1) * 0.12, 0); if (near9) hand(1, 5.5, 36 + Math.sin(now * 2.3) * 1.2, 12.5, (1 - free) * S.guard); }
+    else if (staff) { const x = -9.4, y = 33 + S.guard * 2.5 + S.cast * 15 + Math.abs(Math.sin(S.ph * 6.283)) * w9 * 1.2, z = 7 + S.guard * 3 + Math.sin(S.ph * 6.283) * 1.6 * walk; hand(-1, x, y, z, 1 - free * 0.55); to = vA.set(0.05, 1, 0.1 + S.guard * 0.22 + w9 * 0.2 + free * 1.5); if (S.cast > 0.02) hand(1, 9, 46, 9, S.cast); else if (near9) hand(1, 5.6, 33 + Math.sin(now * 2) * 0.7, 10.5, S.guard * (1 - free)); }
+    else if (H.held) { if (hit) { const a = H.bone('RightForeArm').getWorldPosition(vA), b = H.bone('RightHand').getWorldPosition(vB); to = b.sub(a).applyQuaternion(H.g.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize(); to.y += 0.3; to.z += 0.35; } else to = vA.set(0.06, -0.52 + 0.3 * w9 + Math.sin(S.ph * 6.283) * 0.1 * walk, 1).lerp(vB.set(0.34, 1.15, 0.72), S.guard); if (S.cast > 0.02) { hand(-1, -5, 52, 7, S.cast); to.lerp(vB.set(0.1, 1.3, 0.1), S.cast); } }
+    else if (d.pray) { hand(-1, -0.8, 34, 8.6, 1 - S.guard); hand(1, 0.8, 34.3, 8.8, 1 - S.guard); if (near9) for (const q of [-1, 1]) hand(q, q * 5.4, 38 + Math.sin(now * 2.2 + q) * 1.2, 13.5, S.guard * (1 - free)); }
+    else if (fl || d.slow || d.hunch) for (const q of [-1, 1]) hand(q, q * (5.6 + Math.sin(now * 1.3 + q) * 0.5), (d.hunch ? 27 : 32) + S.guard * 5 + Math.sin(now * 2.1 + q * 1.3) * 1.1, 9.5 + S.guard * 4.5, (fl ? 0.35 : d.slow ? 0.6 : 0.25) * (1 - S.guard) * (1 - free) + S.guard * (1 - free));
+    if (to) { to.normalize(); S.dir ||= to.clone(); S.dir.lerp(to, 1 - Math.exp(-dt * (hit ? 26 : 10))).normalize(); aimHeld(H, -Math.asin(Math.max(-1, Math.min(1, S.dir.y))), Math.atan2(S.dir.x, S.dir.z)); }
+  };
+  foeReg = FOES;
   function hero() {
     const on = making ? {} : worn, L = making ? making.look : heroLook(), work = job && !making ? job.n.type : '', key = [weapon, pick, ex.axe, work, ...['Head', 'Chest', 'Legs', 'Shield', 'Feet', 'Cape', 'Gloves', 'Neck', 'Ring', 'Quiver'].map((s) => on[s]), !!making, ...Object.values(L)].join();
     if (key === meKey) return;
@@ -13435,26 +13559,26 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
     // monsters: models exist only while they are near you
     const cx9 = camera.position;
     const seen = new Set();
+    foeMade = 0;
     wolves.forEach((w, i) => {
       const q = K[w.k], full = w.full || (q.boss ? 120 : 30), dying = w.dead ? full - w.dead : -1;
-      if (!near(w, q.boss ? 1700 : 1400) || dying > (SKIN[w.k] ? 0.42 : 0.9)) return;
+      if (!near(w, q.boss ? 1700 : 1400) || dying > (SKIN[w.k] ? 0.42 : FOES[w.k] ? 1.75 : 0.9)) return;
       seen.add(w);
       let a = mobs.get(w);
-      if (!a) { a = actor(model(w.k), w.x, w.y); a.ry = K[w.k].dummy ? 0 : i; a.g.rotation.y = a.ry; mobs.set(w, a); }
+      if (!a) { if (FOES[w.k] && foeMade > 0) return; a = actor(model(w.k, i), w.x, w.y); a.g.foe9 = w; if (a.g.kept9) a.g.kept9.live = (a.g.kept9.live || 0) + 1; a.ry = K[w.k].dummy ? 0 : i; a.g.rotation.y = a.ry; mobs.set(w, a); }
       const close = w.angry && near(w, q.far ? q.far + 30 : q.r + 60), bit = !close ? 0 : q.far ? (w.bite > 1.35 ? (2 - w.bite) / 0.65 : 0) : w.bite > 1.25 ? (1.6 - w.bite) / 0.35 : 0;
       a.g.ready = close && !w.dead;
-      a.g.bite9 = w.bite || 0;
+      a.g.bite9 = w.bite || 0; a.g.dying9 = dying;
       drive(a, w.x, w.y, now, dt, close ? Math.atan2(P.x - w.x, P.y - w.y) : null, bit, i, (q.r / 15) * (w.k === 'wolf' || w.k === 'frost' || w.k === 'boar' ? 1.1 : 1));
       if (w.k === 'grumble' && grum.ch && !w.cmd) { a.ry = grum.ch.a; a.g.rotation.y = a.ry; const h = a.g.parts.head; if (h) h.rotation.x = grum.ch.t > 0 ? 0.35 + Math.sin(now * 16) * 0.08 : 0.5; if (grum.ch.t > 0 && a.g.parts.legB) a.g.parts.legB.rotation.x = Math.sin(now * 13) * 0.6 - 0.3; }
       if (w.k in FUR9) detail9(a, hyp(w.x - cx9.x, w.y - cx9.z) > 430);
-      if (w.k === 'wraith' || w.k === 'shade') a.g.position.y += 8 + Math.sin(now * 2 + i) * 4;
       if (w.k === 'fire') a.g.scale.y *= 1 + Math.sin(now * 9 + i) * 0.08;
       if (q.dummy) { const t = w.sum ? (Date.now() - w.sum.last) / 1000 : 9; a.g.rotation.x = -Math.sin(t * 15) * 0.2 * Math.exp(-t * 4) * (w.took ? 1 : 0); }
-      a.g.rotation.z = dying >= 0 ? Math.min(1.5, dying * 4) : 0;
+      a.g.rotation.z = dying >= 0 && !a.g.human ? Math.min(1.5, dying * 4) : 0;
       if (dying >= 0) { w.ry3 = a.ry; if (SKIN[w.k]) a.g.position.y += Math.min(1, dying * 3) * q.r * 0.42 * BODY; }
-      if (dying > 0.5) a.g.position.y -= (dying - 0.5) * 60;
+      if (a.g.human) { if (dying > 1.2) a.g.position.y -= (dying - 1.2) * 50; } else if (dying > 0.5) a.g.position.y -= (dying - 0.5) * 60;
     });
-    mobs.forEach((a, w) => { if (!seen.has(w)) { scene.remove(a.g); mobs.delete(w); } });
+    mobs.forEach((a, w) => { if (!seen.has(w)) { scene.remove(a.g); if (a.g.kept9) a.g.kept9.live--; mobs.delete(w); } });
     folkDay(now); NPCS.forEach((a) => drive(a, a.o.x, a.o.y, now, dt, near(a.o, 220) ? Math.atan2(P.x - a.o.x, P.y - a.o.y) : 0, 0, a.o.x, a.o.size || 1));
     if (ex.pet && K[ex.pet]) {
       if (petK !== ex.pet) { if (petA) scene.remove(petA.g); petK = ex.pet; petA = actor(model(petK), pet.x, pet.y); }
@@ -13692,7 +13816,7 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
     const mp = project(P.x, py + (/helm$|(Dragon|Bonecaller) Helm$/.test(worn.Head || "") ? 56 : /Helm$/.test(worn.Head || "") ? 51 : 47), P.y), bars9 = [];
     wolves.forEach((w) => {
       if (w.dead || !near(w, w === target ? 1300 : K[w.k].calm && w.hp === w.max ? 120 : 620)) return;
-      const q = K[w.k], a = mobs.get(w), big = FUR9[w.k] || MODEL[w.k] === MODEL.wolf || ['boar', 'crab', 'bear', 'frost', 'crystal', 'graveling', 'basilisk', 'spider', 'widow', 'scorpion', 'rat', 'grat', 'prat', 'ratking', 'rhound', 'rotfang', 'brinec', 'brinemaw', 'bristle', 'silkm', 'cinder', 'carap', 'prism'].includes(w.k) ? 25.5 : 49.5, p = a && project(w.x, a.g.position.y + (big * q.r) / 15, w.y);
+      const q = K[w.k], a = mobs.get(w), big = FUR9[w.k] || MODEL[w.k] === MODEL.wolf || ['boar', 'crab', 'bear', 'frost', 'crystal', 'graveling', 'basilisk', 'spider', 'widow', 'scorpion', 'rat', 'grat', 'prat', 'ratking', 'rhound', 'rotfang', 'brinec', 'brinemaw', 'bristle', 'silkm', 'cinder', 'carap', 'prism'].includes(w.k) ? 25.5 : FOES[w.k] ? 52 + (FOES[w.k].float ? 5 : 0) + (FOES[w.k].tall || 0) + (FOES[w.k].on && FOES[w.k].on.Head || FOES[w.k].cap ? 4 : 0) : 49.5, p = a && project(w.x, a.g.position.y + (big * q.r) / 15, w.y);
       if (!p) return;
       bars9.push([w, q, p]);
     });
@@ -13835,9 +13959,9 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
       shoot: (n) => {
         if (PETOF[n]) {
           const g = model(PETOF[n]), sc = new THREE.Scene(), made = [], sunny = new THREE.DirectionalLight('#fff1dc', 1.35); sunny.position.set(-60, 120, 140);
-          g.traverse((m) => { if (!m.isMesh) return; const o = m.material, q = o.isMeshBasicMaterial ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: !!o.transparent, opacity: o.opacity }); made.push(q); m.material = q; });
+          g.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh) return; const o = m.material, q = o.isMeshBasicMaterial ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: !!o.transparent, opacity: o.opacity }); made.push(q); m.material = q; });
           // a baby has a big head
-          const hd = g.getObjectByName('head'); if (hd) hd.scale.multiplyScalar(1.3);
+          const hd = g.human ? g.human.bone('Head') : g.getObjectByName('head'); if (hd) hd.scale.multiplyScalar(1.3);
           g.rotation.set(0.16, -0.55, 0); sc.add(g, new THREE.HemisphereLight('#e8eef8', '#5a4a3c', 1.05), sunny); g.updateMatrixWorld(true);
           const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), v = b.getSize(new THREE.Vector3()), h = Math.max(v.x * 0.36, v.y * 0.52), c2 = new THREE.OrthographicCamera(-h, h, h, -h, 0.1, 900); c2.position.set(c.x, c.y, 400); c2.updateProjectionMatrix();
           rr.render(sc, c2); made.forEach((q) => q.dispose()); return rr.domElement.toDataURL();
@@ -13875,7 +13999,7 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
       const PX = 112;
       if (!this.rr) { this.rr = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); this.rr.setPixelRatio(1); this.rr.setSize(PX, PX); this.rr.setClearColor(0, 0); }
       const g = model(k), sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 900), made = [];
-      g.traverse((m) => { if (!m.isMesh) return; const o = m.material, q = o.isMeshBasicMaterial ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: !!o.transparent, opacity: o.opacity }); made.push(q); m.material = q; });
+      g.traverse((m) => { if (!m.isMesh || m.isSkinnedMesh) return; const o = m.material, q = o.isMeshBasicMaterial ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: !!o.transparent, opacity: o.opacity }); made.push(q); m.material = q; });
       g.position.set(0, 0, 0); g.rotation.set(0.16, -0.55, 0);
       const sunny = new THREE.DirectionalLight('#fff1dc', 1.25); sunny.position.set(-60, 120, 140);
       sc.add(g, new THREE.HemisphereLight('#dfe8f4', '#4a3c30', 0.95), sunny);
@@ -13902,7 +14026,7 @@ const hd = d0.getObjectByName('head').children[0]; if (hd) { const s0 = hd.scale
     }
     return top;
   };
-  return { folkTell, NPCS, FOLKS, WHO, M9, human, PREVIEW, WEAR, AN, pose9, sample9, mixP, UP9, sword3, ITEM3, me9: () => me, heroAgain: () => (meKey = null), HEADFIT, G, heightOf, faces, iconStudio, pick3d, pickAll, barBox: (w) => { const b = barsNow.find((q) => q[0] === w); return b && [b[2].x, b[2].y]; }, floor3d, scene, camera, renderer, solids, inSolid, ground, project };
+  return { FOES, foeKept, mobs, foeModel, folkTell, NPCS, FOLKS, WHO, M9, human, PREVIEW, WEAR, AN, pose9, sample9, mixP, UP9, sword3, ITEM3, me9: () => me, heroAgain: () => (meKey = null), HEADFIT, G, heightOf, faces, iconStudio, pick3d, pickAll, barBox: (w) => { const b = barsNow.find((q) => q[0] === w); return b && [b[2].x, b[2].y]; }, floor3d, scene, camera, renderer, solids, inSolid, ground, project };
 })();
 const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos(a) + dy * Math.sin(a), dy * Math.cos(a) - dx * Math.sin(a)]; };
 
