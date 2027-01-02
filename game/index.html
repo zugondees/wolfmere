@@ -5277,6 +5277,7 @@ deco = (W, H) => {
         icons[h] = '📜';
         tint[h] = col;
         SELL[h] = price;
+        if (m === 'Boar') return; // only the hide
         makeable(m + ' gloves', 'Gloves', '🧤', col, l, [[h, 2]], xp * 2, g);
         makeable(m + ' cape', 'Cape', '🧥', col, l + 4, [[h, 4]], xp * 4, c);
       });
@@ -14897,6 +14898,18 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
       // items that got a new name keep their place in your bag, bank, gear and log
       const RENAMED = { 'Ada’s blade': 'Iron Sword', 'Hollow crown': 'Hollow warhelm', 'Crown of Vyrmax': 'Vyrmax dragonhelm', 'Crown of filth': 'Ratskull helm', 'Copper ore': 'Bronze ore', 'Tin ore': 'Bronze ore', 'Dragon hide': 'Red dragonleather', 'Dragon hide (note)': 'Red dragonleather (note)' };
       let renamed = 0;
+      for (const [n, hides] of [['Boar gloves', 2], ['Boar cape', 4]]) {
+        let had = 0;
+        for (const a of [n, n + NOTE]) {
+          [inv, ex.bank, ex.locker].forEach((o) => { if (o && o[a]) had += +o[a] || 0; if (o) delete o[a]; });
+          [ex.log.items, ex.bankTab, ex.bankPos].forEach((o) => { if (o) delete o[a]; });
+          if (ex.bagSlots) ex.bagSlots = ex.bagSlots.map((q) => (q === a ? null : q));
+          Object.values(ex.bars || {}).forEach((l) => l.forEach((id, i) => { if (id === 'i:' + a) l[i] = null; }));
+        }
+        for (const sl in worn) if (worn[sl] === n) { delete worn[sl]; had++; }
+        (ex.sets || []).forEach((q, i) => { if (!q) return; for (const sl in q) if (q[sl] === n) { delete q[sl]; renamed = 1; } if (!Object.keys(q).length) ex.sets[i] = null; });
+        if (had) { toBank('Boar hide', had * hides); renamed = 1; }
+      }
       for (const a of ['Rat tail', 'Rat tail' + NOTE]) {
         [inv, ex.bank, ex.locker].forEach((o) => { if (o && o[a]) { P.gold += (+o[a] || 0) * 4; renamed = 1; } if (o) delete o[a]; });
         [ex.log.items, ex.bankTab, ex.bankPos].forEach((o) => { if (o) delete o[a]; });

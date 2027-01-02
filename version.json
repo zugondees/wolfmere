@@ -1,8 +1,16 @@
 {
-  "version": "1.43",
-  "sha256": "50deb6d6d438308d4f19c1d858c2e7c419d8485ec956e9dcfc2467e0651c28d1",
-  "size": 2973008,
+  "version": "1.44",
+  "sha256": "5c3eb5cc0ea5d5a370ced67b3df9f792ee700b1227584fecca2c988362bf627c",
+  "size": 2973942,
   "news": [
+    {
+      "title": "No more Boar gloves and cape",
+      "date": "January 2, 2027",
+      "items": [
+        "The Boar gloves and Boar cape are removed. If you had them, the Boar hide is back in your bank",
+        "Use your Boar hide for the Warhog set"
+      ]
+    },
     {
       "title": "Bow damage of ranged armour",
       "date": "January 2, 2027",
@@ -91,15 +99,6 @@
       "items": [
         "Wolves and Frost wolves look completely new: a shaggy mane, long legs, big paws and bared teeth",
         "Cinder hounds, Rot hounds and the boss Rotfang got the new look too, in their own colours"
-      ]
-    },
-    {
-      "title": "Choose how many you make",
-      "date": "January 2, 2027",
-      "items": [
-        "Herbalism, Fletching, the anvil, the furnace and the crafting table have 1 / 5 / 10 / X / All buttons on top, like the bank",
-        "One click on an item makes the number you picked",
-        "Light a fire uses the same buttons"
       ]
     }
   ]
