@@ -7612,11 +7612,11 @@ const roadBy = (x, y, r) => { let d = 1e9; for (let i = 1; i < r.length; i++) { 
     const p = { x, y };
     return y > 60 && zoneAt(p) === z && land(p) && [[45, 0], [-45, 0], [0, 45], [0, -45]].every(([a, b]) => land({ x: x + a, y: y + b })) && sandAt(p) < 0.25 && canReach(p) && !onRoad5(p) && !townAt(p) && !inFarm(p) && offWater(p) && riverDist(x, y) > 115
       && hyp(x - 250, y - 250) > 330 && hyp(x - 1180, y - 1420) > 100 && !TOWNS.some((o) => x > o.x - 130 && x < o.x + o.w + 130 && y > o.y - 130 && y < o.y + o.h + 130) && !(rocky.get(key(x, y)) || []).some((n) => hyp(n.x - x, n.y - y) < 95)
-      && !DECKS.some((B) => hyp(B.x - x, B.y - y) < 230) && !Object.values(WESTSPOT).some(([a, b]) => hyp(a - x, b - y) < 230) && !nearPen({ x, y }, 90) && !nearCook({ x, y }, 70) && !RUINS.some((r) => hyp(r.x - x, r.y - y) < 150) && ![CRYPT, LAIR, ABBEY, MINE].some((r) => hyp(r.x - x, r.y - y) < 200) && !ROADS.some((r) => by(x, y, r) < 62);
+      && !DECKS.some((B) => hyp(B.x - x, B.y - y) < 230) && !Object.values(WESTSPOT).some(([a, b]) => hyp(a - x, b - y) < 230) && !nearPen({ x, y }, 90) && !nearCook({ x, y }, 70) && hyp(x - 1768, y - 1152) > 130 && !RUINS.some((r) => hyp(r.x - x, r.y - y) < 150) && ![CRYPT, LAIR, ABBEY, MINE].some((r) => hyp(r.x - x, r.y - y) < 200) && !ROADS.some((r) => by(x, y, r) < 62);
   };
   const late = [], own = new Set(['395 -705', '215 -782', '1090 -760', '948 -288']), all = trees.splice(0).sort((a, b) => (a.y < 0 && !own.has(a.x + ' ' + a.y)) - (b.y < 0 && !own.has(b.x + ' ' + b.y)));
   // trees in towns, on the headland and in dungeons were placed by hand
-  all.forEach((t) => { if (t.y < 0 && !own.has(t.x + ' ' + t.y)) { if (roomy(t.x, t.y, 112)) { trees.push(t); put(t); } } else if (t.y <= 0 || t.x >= 40000 || townAt(t) || onIsle(t)) { trees.push(t); put(t); } else if (!nearPen(t, 62) && !nearCook(t, 46) && roomy(t.x, t.y, gapOf(t))) { trees.push(t); put(t); } else late.push(t); });
+  all.forEach((t) => { if (t.y < 0 && !own.has(t.x + ' ' + t.y)) { if (roomy(t.x, t.y, 112)) { trees.push(t); put(t); } } else if (t.y <= 0 || t.x >= 40000 || townAt(t) || onIsle(t)) { trees.push(t); put(t); } else if (!nearPen(t, 62) && !nearCook(t, 46) && hyp(t.x - 1768, t.y - 1152) > 118 && roomy(t.x, t.y, gapOf(t))) { trees.push(t); put(t); } else late.push(t); });
   late.forEach((t, n) => {
     const z = zoneAt(t), g = gapOf(t);
     for (let r = 40; r < 900; r += 34) for (let i = 0; i < 14; i++) { const a = i * 0.4488 + n * 1.7 + r, x = Math.round(t.x + Math.cos(a) * r), y = Math.round(t.y + Math.sin(a) * r); if (roomy(x, y, g) && open(x, y, z)) { t.x = x; t.y = y; trees.push(t); put(t); return; } }
@@ -8487,7 +8487,8 @@ const T3 = (() => {
   // ---------- buildings ----------
   const solids = [];
   // ----- half-timbered houses: stone below, plaster and oak above, steep shingle or straw roofs -----
-  const OAK = '#4b3222', PLAS = '#eee5d0', STN = '#837c72', SHIN = ['#5f4f45', '#544a44', '#665346', '#594c45'], STRAW = '#8f7648';
+  let PLAS = '#eee5d0';
+  const OAK = '#4b3222', STN = '#837c72', SHIN = ['#5f4f45', '#544a44', '#665346', '#594c45'], STRAW = '#8f7648';
   // a sloped slab; ax 'x': the ridge runs left to right, 'z': the gable looks at you
   const slab = (B, ax, s, cx, y, cz, len, half, rise, k0, k1, t, c, out = 0) => {
     const a = Math.atan2(rise, half), n = hyp(rise, half), m = (k0 + k1) / 2, l = n * (k1 - k0), off = half * (1 - m), yy = y + rise * m + Math.cos(a) * out - t / 2, o2 = off + Math.sin(a) * out;
@@ -8625,7 +8626,7 @@ const T3 = (() => {
     });
   };
   function house3(x, z, w, d, opt = {}) {
-    const n = houseN++, kind = opt.kind || KINDS[n % KINDS.length], ci = (n * 3 + (n / 9 | 0)) % SHIN.length, q = (housePlan[kind + (opt.roof || ci)] ||= (() => { const B = Build(), L = Build(); HOUSE[kind](B, L, opt.roof || SHIN[ci]); return [B.geo(), L.geo()]; })());
+    const n = houseN++, kind = opt.kind || KINDS[n % KINDS.length], ci = (n * 3 + (n / 9 | 0)) % SHIN.length, q = (housePlan[kind + (opt.roof || ci) + (opt.plas || '')] ||= (() => { const B = Build(), L = Build(), was = PLAS; PLAS = opt.plas || was; HOUSE[kind](B, L, opt.roof || SHIN[ci]); PLAS = was; return [B.geo(), L.geo()]; })());
     const g = new THREE.Group(), a = new THREE.Mesh(q[0], smat), l = new THREE.Mesh(q[1], sglow);
     a.castShadow = a.receiveShadow = true;
     g.add(a, l);
@@ -8672,6 +8673,56 @@ const T3 = (() => {
     return out;
   };
   // rooms you can enter: low walls stay, everything above lifts away when you are inside
+  // ----- ivy, flower boxes and banners -----
+  const ivyT = art(128, 128, (g) => {
+    for (let i = 0; i < 46; i++) { const u = i / 46, x = 64 + (rnd() - 0.5) * 96 * (1 - u * 0.2), y = 64 + (rnd() - 0.5) * 100, s = 8 + rnd() * 6, v = 80 + u * 110 + rnd() * 50 | 0; g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 1.5); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.moveTo(0, s); g.quadraticCurveTo(-s * 0.5, s * 0.5, -s * 1.05, s * 0.25); g.quadraticCurveTo(-s * 0.6, -s * 0.2, -s * 0.8, -s * 0.75); g.quadraticCurveTo(-s * 0.2, -s * 0.5, 0, -s); g.quadraticCurveTo(s * 0.2, -s * 0.5, s * 0.8, -s * 0.75); g.quadraticCurveTo(s * 0.6, -s * 0.2, s * 1.05, s * 0.25); g.quadraticCurveTo(s * 0.5, s * 0.5, 0, s); g.fill(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -s); g.lineTo(0, s * 0.8); g.stroke(); g.restore(); }
+  });
+  const wistT = art(64, 128, (g) => { for (let k = 0; k < 90; k++) { const t = k / 90, y = 6 + t * 112, r = (1 - t) * 23 + 3, x = 32 + (rnd() - 0.5) * 2 * r, v = rnd(); g.fillStyle = v < 0.3 ? '#7a58b8' : v < 0.6 ? '#9a7ad4' : v < 0.85 ? '#b79ae6' : '#dccbf6'; g.beginPath(); g.ellipse(x, y, 4.2, 3.2, rnd() * 3, 0, 7); g.fill(); } });
+  const plate9 = new THREE.PlaneGeometry(1, 1), ivyM = leafMat(ivyT, 'ivy'), wistM = leafMat(wistT, 'ivy');
+  // climbs up a wall from its foot. wall: x from a to b, up to top, in front of z; free = [x0, x1, y0, y1] places that stay open
+  const ivy9 = (to, { a, b, top, z = 0, ry = 0, ox = 0, oz = 0, free = [], seed = 1, vines = 3, bloom = 0, base = 0 }) => {
+    let q = seed * 7919 + 13; const r9 = () => ((q = (q * 16807) % 2147483647) / 2147483647), list = [], fl = [], ok = (x, y) => x > a && x < b && !free.some((f) => x > f[0] && x < f[1] && y > f[2] && y < f[3]);
+    const grow = (x, y, dir, left, s) => { for (let i = 0; i < left; i++) { dir += (r9() - 0.5) * 0.7; dir = Math.max(-1.15, Math.min(1.15, dir)); x += Math.sin(dir) * 4.6; y += Math.cos(dir) * 4.6; if (y > top(x) - 3) { dir = dir > 0 ? 1.5 : -1.5; y = top(x) - 4 - r9() * 4; } if (x < a + 2 || x > b - 2) dir = -dir; if (!ok(x, y)) continue; const k = s * (1 - (i / left) * 0.45); for (let j = 0; j < 2; j++) list.push([x + (r9() - 0.5) * 9 * k, y + (r9() - 0.5) * 7, k * (10 + r9() * 5), r9()]); if (r9() < 0.1 && left > 8) grow(x, y, dir + (r9() < 0.5 ? 0.9 : -0.9), left * 0.5 | 0, s * 0.82); if (bloom && y > 30 && r9() < bloom) fl.push([x, y - 5, 6 + r9() * 3, r9()]); } };
+    for (let v = 0; v < vines; v++) grow(a + 3 + r9() * (b - a - 6), base, (r9() - 0.5) * 0.5, 13 + r9() * 12 | 0, 1);
+    const c = Math.cos(ry), s = Math.sin(ry), put = (l, mat, colour, tall) => { if (!l.length) return; const m = new THREE.InstancedMesh(plate9, mat, l.length), col = new THREE.Color(); l.forEach(([x, y, k, r], i) => { const d = z + 0.9 + r * 2.6 + (tall ? 2.4 : 0); M4.compose(V.set(ox + x * c + d * s, y, oz - x * s + d * c), Q4.setFromEuler(E3.set((r - 0.5) * 0.5, ry + (r * 7 % 1 - 0.5) * 0.6, tall ? 0 : (r * 13 % 1 - 0.5) * 1.6, 'YXZ')), gs9.set(k, k * (tall || 1), 1)); E3.order = 'XYZ'; m.setMatrixAt(i, M4); m.setColorAt(i, col.set(colour(r, y))); }); m.castShadow = false; m.receiveShadow = true; m.frustumCulled = false; to.add(m); };
+    put(list, ivyM, (r, y) => shade(['#4f7a30', '#5f8a38', '#3f6a2c', '#6f9440'][r * 4 | 0], 0.72 + y / 200 + r * 0.2)); put(fl, wistM, () => '#b8b0c0', 1.9);
+  };
+  const gs9 = new THREE.Vector3();
+  // cloth that moves: flags and banners
+  const cloth9 = (map) => { const m = new THREE.MeshLambertMaterial({ map, vertexColors: !map, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'cloth9' + !!map; m.onBeforeCompile = (s) => { s.uniforms.t = wtime; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float t; attribute vec2 sw;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n { vec3 w9 = (modelMatrix * vec4(position, 1.0)).xyz; float p9 = t * 2.1 + w9.x * 0.045 + w9.z * 0.06; transformed += normal * sw.x * (sin(p9) + 0.45 * sin(p9 * 2.3 + w9.y * 0.12)); transformed.y += sw.y * 0.5 * sin(p9 * 0.5); }'); s.fragmentShader = s.fragmentShader.replace(/gl_FrontFacing/g, 'true'); }; return m; };
+  const bannerT = (c0, c1) => { const t = art(160, 400, (g) => {
+    const e = g.createLinearGradient(0, 0, 160, 0); e.addColorStop(0, shade(c0, 0.78)); e.addColorStop(0.3, c0); e.addColorStop(0.62, shade(c0, 0.86)); e.addColorStop(1, shade(c0, 1.1)); g.fillStyle = e; g.fillRect(0, 0, 160, 400);
+    g.strokeStyle = c1; g.lineWidth = 7; g.strokeRect(11, 11, 138, 500); g.lineWidth = 2; g.strokeRect(21, 21, 118, 500);
+    // a wolf's head
+    g.fillStyle = c1; g.beginPath(); [[-44, -62], [-20, -34], [0, -42], [20, -34], [44, -62], [46, -14], [34, 10], [18, 22], [10, 54], [0, 64], [-10, 54], [-18, 22], [-34, 10], [-46, -14]].forEach(([x, y], i) => (i ? g.lineTo(80 + x, 130 + y) : g.moveTo(80 + x, 130 + y))); g.fill();
+    g.fillStyle = shade(c0, 0.7); for (const q of [-1, 1]) { g.beginPath(); g.moveTo(80 + q * 30, 116); g.lineTo(80 + q * 9, 128); g.lineTo(80 + q * 24, 132); g.fill(); } g.beginPath(); g.moveTo(71, 176); g.lineTo(89, 176); g.lineTo(80, 187); g.fill();
+    g.fillStyle = c1; for (const y of [232, 262]) { g.beginPath(); g.moveTo(80, y); g.lineTo(92, y + 12); g.lineTo(80, y + 24); g.lineTo(68, y + 12); g.fill(); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.045)'; g.fillRect(rnd() * 160, rnd() * 400, 5, 1); }
+  }); return t; };
+  const BANM = [cloth9(bannerT('#2f4f86', '#e2b64c')), cloth9(bannerT('#7a2432', '#e2b64c'))];
+  // a banner w wide and h long that hangs down from y, with a point at the bottom, and its pole
+  const banner9 = (to, x, y, z, w, h, k, ry = 0) => {
+    const p = [], n = [], u = [], s = [], N = 8, P9 = (i, j) => { const a = (i / 4) * 2 - 1, f = j / N, l = h * (f === 1 ? 1 - 0.16 * Math.abs(a) : f * 0.9); return [a * w / 2, -l, 0, i / 4, 1 - l / h, f]; };
+    for (let j = 0; j < N; j++) for (let i = 0; i < 4; i++) for (const [a, b] of [[0, 1], [1, 1], [1, 0], [0, 1], [1, 0], [0, 0]]) { const q = P9(i + a, j + b); p.push(q[0], q[1], q[2]); n.push(0, 0, 1); u.push(q[3], q[4]); s.push(q[5] * 1.5, 0); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('sw', new THREE.Float32BufferAttribute(s, 2));
+    const m = new THREE.Mesh(g, BANM[k]); m.castShadow = m.receiveShadow = true; m.position.set(x, y, z); m.rotation.y = ry;
+    const rod = Build().as(2).cyl(0, 0, 0, 1, 1, '#5a3c26', 1, 6).box(0, -0.4, 0, w + 6, 2, 2, '#5a3c26').as(4).ball(-w / 2 - 3.6, 0.6, 0, 1.8, '#d8a83c').ball(w / 2 + 3.6, 0.6, 0, 1.8, '#d8a83c').mesh(smat); rod.position.set(x, y, z); rod.rotation.y = ry; to.add(m, rod); return m;
+  };
+  // a wooden box full of flowers
+  const bloom9 = (B, x, y, z, w, d, cols, seed, tub) => { const r9 = (i) => { const v = Math.sin(i * 41.7 + seed * 9.1) * 43758.5; return v - Math.floor(v); }; if (tub) { B.as(2).cyl(x, y, z, w / 2, 9, '#6e4a2a', 1.08, 12).as(4).cyl(x, y + 2, z, w / 2 + 0.5, 1.2, '#3a3632', 1, 12).cyl(x, y + 6.4, z, w / 2 + 0.7, 1.2, '#3a3632', 1, 12); y += 8; } else { B.as(2).box(x, y, z, w, 5, d, '#6a4528').box(x, y + 4.4, z, w + 1.6, 1.2, d + 1.6, '#7d5534'); y += 5; }
+    const n = tub ? 15 : Math.round(w * 1.05); for (let i = 0; i < n; i++) { const a = r9(i) * 6.283, q = Math.sqrt(r9(i + 50)), u = tub ? x + Math.cos(a) * q * w * 0.46 : x - w / 2 + ((i + 0.5) / n) * w, v = tub ? z + Math.sin(a) * q * w * 0.46 : z + (r9(i + 9) - 0.5) * d, h = y + 1 + r9(i + 20) * 2.6 + (tub ? (1 - q) * 4 : 0); B.as(9).ball(u, h, v, 2.4, i % 2 ? '#4c7432' : '#5d8a3c', 0.8); if (i % 3) B.as(13).ball(u + r9(i + 70) - 0.5, h + 2, v + 0.9 + r9(i + 33), 1.35 + r9(i + 80) * 0.5, cols[i % cols.length], 0.75); } };
+  const REDS = ['#d8485a', '#f08aa0', '#f4e4e0'], GOLDS = ['#f2c234', '#f08a3a', '#fff0c8'], PURP = ['#9a6ad0', '#c8a4ee', '#f0e6fa'];
+  // the three big buildings on the main street
+  const deckWall9 = (up, x, w, doorX, zf, wx, deep) => {
+    const F = Build(1), n = x / 100 | 0, free = [[doorX - 36, doorX + 36, 0, 60], [doorX - 62, doorX + 62, 46, 90], ...wx.map((a) => [a - 10, a + 10, 27, 52])], z = zf + 6, eave = () => 57, half = doorX - x;
+    wx.forEach((a, i) => bloom9(F, a, 24.2, zf + 9.4, 17, 5, [REDS, GOLDS, PURP][(i + n) % 3], i + n));
+    up.add(F.mesh(smat));
+    ivy9(up, { a: x - 5, b: x + 30, top: eave, z, free, seed: 3 + n, vines: 4, bloom: n === 0 ? 0.16 : 0.03, base: 18 }); ivy9(up, { a: x + w - (deep ? 26 : 34), b: x + w + 5, top: eave, z, free, seed: 8 + n, vines: n === 3 ? 4 : 3, bloom: n === 3 ? 0.16 : 0.02, base: 18 });
+    // on the side walls, up into the gable
+    if (!deep) for (const s of [-1, 1]) ivy9(up, { a: -86, b: 86, top: (u) => 56 + 66 * (1 - Math.abs(u) / 92), z: 5.6, ry: s * 1.5708, ox: s < 0 ? x : x + w, oz: zf - 90, free: [[-55, -35, 30, 50], [-10, 10, 30, 50], [35, 55, 30, 50]], seed: 20 + n + s, vines: 5, bloom: 0.05, base: 18 });
+  };
+  // ivy on the houses: two corners of the front and the sides
+  const green9 = (g, i) => { ivy9(g, { a: -70, b: -38, top: () => 62, z: 37, seed: 31 + i * 3, vines: 4, bloom: i % 2 ? 0.14 : 0.03 }); ivy9(g, { a: 46, b: 70, top: () => 50, z: 37, seed: 32 + i * 3, vines: 2, bloom: 0.04 }); for (const s of [-1, 1]) ivy9(g, { a: -34, b: 34, top: () => 66, z: 1, ry: s * 1.5708, ox: s * 70, seed: 50 + i * 2 + s, vines: 4, bloom: i % 2 ? 0.03 : 0.12 }); return g; };
   function room3(x, w, doorX, name, test, z = -550) {
     const d = 180, F = Build(), U = Build(), L = Build(), h = 58, cx = x + w / 2, cz = z + d / 2, deep = w < 140, zf = z + d, rc = SHIN[(w / 40 | 0) % 4];
     F.box(cx, 0, cz, w, 1.2, d, '#8a6238');
@@ -8709,6 +8760,7 @@ const T3 = (() => {
     const sign9 = board3(name, doorX, 67, zf + 21, sw, 27); sign9.scale.y = 1 / 1.35; up.add(U.mesh(smat), L.mesh(sglow), sign9); up.scale.y = 1.4; up.position.y = -6.4; veil(up, cx, cz, w / 2 + 16, d / 2 + 16, 200);
     scene.add(F.mesh(), up);
     lifts.push([up, test]);
+    if (x > 0 && z === -550 && x < 800) deckWall9(up, x, w, doorX, zf, wx, deep);
   }
   const lifts = [];
   room3(340, 280, 480, 'Blacksmith', inHouse);
@@ -8878,7 +8930,7 @@ const T3 = (() => {
     const pc = document.createElement('canvas'); pc.width = pc.height = 208; const pg = pc.getContext('2d'); pg.fillStyle = '#6b6558'; pg.fillRect(0, 0, 208, 208);
     for (let j = 0; j < 13; j++) for (let i = -1; i < 9; i++) { const v = 138 + ((((i + 8) % 8) * 7 + j * 13) & 31); pg.fillStyle = `rgb(${v + 14},${v + 4},${v - 18})`; pg.fillRect(i * 26 + (j & 1) * 13 + 1, j * 16 + 1, 23.5, 14); }
     // [middle, which way the door looks, width, depth]
-    const doors = [[152, -205, 1.571, 128, 100], [134, -648, 1.571, 130, 80], [655, -166, 3.1], [868, -182, 3.1416], [1070, -282, -2.58], [1206, -432, -1.571], [1206, -652, -1.571]].map(([x, z, ry, w = 186, d = 112]) => (z === -648 ? (houseN++, [174, -635]) : house3(x - w / 2, z - d / 2, w, d, { ry, y: ground(x, z) - 1 }).door)); // the cookhouse stands there now
+    const doors = [[152, -205, 1.571, 128, 100], [134, -648, 1.571, 130, 80], [655, -166, 3.1], [868, -182, 3.1416], [1070, -282, -2.58], [1206, -432, -1.571], [1206, -652, -1.571]].map(([x, z, ry, w = 186, d = 112], i9) => (z === -648 ? (houseN++, [174, -635]) : green9(house3(x - w / 2, z - d / 2, w, d, { ry, y: ground(x, z) - 1, plas: ['#86b4c4', 0, '#b9c486', '#e0b084', '#86b4c4', '#d8a08c', '#b9c486'][i9] }), i9).door)); // the cookhouse stands there now
     house3(1480 - 93, -516, 186, 112, { ry: -0.3, kind: 'straw', y: ground(1480, -460) - 1 });
     const pathTo = ([x, z]) => { let b = null, bd = 1e9; const t = (a, c) => { const d = hyp(a - x, c - z); if (d < bd) { bd = d; b = [a, c]; } }; for (const l of [T.street, T.cross, T.lane]) l.forEach(([a, c]) => t(a, c)); for (let i = 0; i < 40; i++) { t(945 + Math.cos(i * 0.157) * 112, -465 + Math.sin(i * 0.157) * 104); t(270 + Math.cos(i * 0.157) * 108, -640 + Math.sin(i * 0.157) * 102); } return b; };
     T.ways.push([T.street, 56], [T.cross, 27], [T.climb, 29], [T.ramp, 19], [T.lane, 17], [[[270, -600], [330, -648]], 35], [[[480, -365], [480, -318]], 25], [[[120, -365], [120, -322]], 25], [[[700, -365], [700, -312]], 23], ...doors.map((d) => { const t = pathTo(d); return [[[d[0] + (d[0] - t[0]) * 0.12, d[1] + (d[1] - t[1]) * 0.12], t], 14]; }));
@@ -12055,6 +12107,29 @@ const T3 = (() => {
   };
   pen3();
   DECKS.filter((B) => !B.pier).forEach(bridge3);
+  const party3 = () => {
+    const W = Build(), S = Build(1), pos = [], nor = [], col = [], sw = [], C = ['#3f6fa4', '#e6d6ac', '#b03a34', '#d8a036', '#4f8a5a'].map((c) => new THREE.Color(c)), g = new THREE.Group();
+    const line = (a, b, sag) => {
+      const L = hyp(b[0] - a[0], b[2] - a[2]), n = Math.max(5, Math.round(L / 12.5)), at5 = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L;
+      W.as(5).raw(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => new THREE.Vector3(...at5(i / 12)))), 24, 0.55, 5, false).toNonIndexed(), '#a8926a');
+      for (let i = 0; i < n; i++) { const p = at5((i + 0.5) / n), c = C[i % 5], tri = [[-4.3, 0], [0, -11.5], [4.3, 0]]; tri.forEach(([u, y]) => { pos.push(p[0] + ux * u, p[1] + y, p[2] + uz * u); nor.push(-uz, 0, ux); col.push(c.r, c.g, c.b); sw.push(y ? 2.3 : 0, 0); }); }
+    };
+    // tall posts on the grass, each with a banner
+    const post = (x, z, h, k, ry) => { const y = ground(x, z); W.as(1).box(x, y - 5, z, 12, 10, 12, STN).as(2).cyl(x, y, z, 2.6, h, '#6a4a30', 0.75, 10).as(4).ball(x, y + h + 2, z, 3, '#d8a83c').cyl(x, y + h * 0.3, z, 3, 2, '#3a3632', 1, 10); const a = Math.cos(ry), b = -Math.sin(ry); W.as(2).box(x + Math.sin(ry) * 4, y + h - 13, z + Math.cos(ry) * 4, 3, 3, 8, '#5a3c26', ry); banner9(g, x + Math.sin(ry) * 6.5, y + h - 13, z + Math.cos(ry) * 6.5, 21, 52, k, ry); solids.push([x - 6, z - 6, x + 6, z + 6]); return [x, y + h - 2, z]; };
+    const gy = (x, h, z) => [x, ground(x, z) + h, z], p1 = post(340, -281, 104, 0, 0), p2 = post(531, -273, 104, 1, 0), p3 = post(800, -532, 104, 0, 0.5), p4 = post(1106, -528, 104, 1, -0.4);
+    // over the main street
+    line([206, 104, -462], [334, 104, -462], 15); line([206, 78, -386], [334, 78, -386], 14); line([206, 78, -540], [334, 78, -540], 14);
+    line([176, 74, -364], [212, 92, -262], 12); line(p1, [212, 108, -236], 11); line(p1, [424, 74, -362], 11);
+    // along the shops
+    line(p2, [540, 74, -362], 9); line(p2, [648, 74, -364], 15); line(p1, p2, 14); line(p2, [650, 104, -214], 14); line([768, 74, -364], [868, 104, -232], 17);
+    // over the round square in the east
+    line([768, 92, -470], p3, 8); line(p3, p4, 26); line(p4, gy(1152, 96, -470), 6); line([768, 92, -440], [1150, 108, -430], 30);
+    // tubs with flowers beside the doors
+    [[78, -358, REDS], [162, -358, GOLDS], [444, -358, PURP], [516, -358, REDS], [660, -358, GOLDS], [744, -358, PURP]].forEach(([x, z, c], i) => { bloom9(S, x, ground(x, z), z, 13, 0, c, i + 3, 1); solids.push([x - 7, z - 7, x + 7, z + 7]); });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute('sw', new THREE.Float32BufferAttribute(sw, 2));
+    const flags = new THREE.Mesh(geo, cloth9(null)); flags.castShadow = true; g.add(W.mesh(smat), S.mesh(smat), flags); scene.add(g);
+  };
+  party3();
   // ----- a cookhouse near every bank: a small house with a big stone stove in front of its gable -----
   const cookTops = [];
   const cook3 = (X, Z, e, i) => {
@@ -12425,7 +12500,13 @@ const T3 = (() => {
     // of the trees and the things you use only the nearest one counts
     const one = (kind, l, go) => { const had = out.length; l.forEach(go); const mine = out.splice(had).sort((a, b) => a.q - b.q)[0]; if (mine) out.push(mine); };
     one('node', nodes, (n) => !n.gone && !(n.range && P.up) && test('node', n, n.type === 'Mill' ? 30 : 10, n.type === 'Fishing' ? 60 : n.type === 'Mill' ? 48 : 28));
-    one('tree', trees, (t) => { if (t.gone) return; test('tree', t, 34, 26); test('tree', t, 8, 18); });
+    one('tree', trees, (t) => {
+      if (t.gone || !near(t, 1300)) return;
+      const n = out.length, s = t.s3 || 1, d = camera.position.distanceTo(S3.set(t.x, stand(t.x, t.y) + 60, t.y)) / 1e4;
+      test('tree', t, 34, 26); test('tree', t, 8, 18); const trunk = out.length > n && Math.min(...out.slice(n).map((o) => o.q)) < 0.5;
+      [[50, 42], [78, 42], [104, 30], [124, 17]].forEach(([h, r]) => test('tree', t, h * s, r * s));
+      if (out.length > n) { out.length = n; if (trunk || !out.some((o) => o.kind === 'node')) out.push({ kind: 'tree', o: t, q: trunk ? d : 1 + d }); }
+    });
     const last9 = (o) => o.kind === 'node' || o.kind === 'tree';
     return out.sort((a, b) => last9(a) - last9(b) || a.q - b.q);
   }
@@ -12784,7 +12865,7 @@ const T3 = (() => {
       void main() { vec3 c = vec3(0.0); for (int i = 0; i < 4; i++) { vec3 q = min(texture2D(t, u + px * (vec2(mod(float(i), 2.0), floor(float(i) / 2.0)) * 2.0 - 1.0)).rgb, vec3(3.0)); float l = max(q.r, max(q.g, q.b)); c += q * smoothstep(0.78, 1.5, l); } gl_FragColor = vec4(c / 4.0, 1.0); }`);
     const blurP = pass(['t', 'd'], `uniform sampler2D t; uniform vec2 d;
       void main() { vec3 c = texture2D(t, u).rgb * 0.227; c += (texture2D(t, u + d * 1.385).rgb + texture2D(t, u - d * 1.385).rgb) * 0.316 + (texture2D(t, u + d * 3.231).rgb + texture2D(t, u - d * 3.231).rgb) * 0.0703; gl_FragColor = vec4(c, 1.0); }`);
-    const last = pass(['tS', 'tD', 'tA', 't1', 't2', 'ip', 'iv', 'px', 'time', 'open', 'low', 'fog', 'py', 'ao', 'mistOn', 'clear', 'sd'], `uniform float clear; uniform vec3 sd; uniform sampler2D tS, tD, tA, t1, t2; uniform mat4 ip, iv; uniform vec2 px; uniform float time, open, low, py, ao, mistOn; uniform vec3 fog; ${NOISE + CUBIC + AT}
+    const last = pass(['tS', 'tD', 'tA', 't1', 't2', 'ip', 'iv', 'px', 'time', 'open', 'low', 'fog', 'py', 'ao', 'mistOn', 'clear', 'sd', 'zoom'], `uniform float clear, zoom; uniform vec3 sd; uniform sampler2D tS, tD, tA, t1, t2; uniform mat4 ip, iv; uniform vec2 px; uniform float time, open, low, py, ao, mistOn; uniform vec3 fog; ${NOISE + CUBIC + AT}
       void main() {
         vec3 c = texture2D(tS, u).rgb;
         if (ao > 0.5) { // a touch of sharpness
@@ -12799,9 +12880,9 @@ const T3 = (() => {
             // clouds drift over the land, and thin mist lies low in the distance
             float cl = smoothstep(0.46, 0.66, fb(w.xz / 760.0 + vec2(time * 0.022, time * 0.012)));
             c *= mix(vec3(1.0), vec3(0.64, 0.70, 0.83), cl * 0.8);
-            float m = fb(w.xz / 210.0 + vec2(time * 0.03, -time * 0.018)); m = smoothstep(0.42, 0.8, m) * smoothstep(48.0, -6.0, w.y - py) * smoothstep(330.0, 1100.0, far) * 0.42 * mistOn;
+            float m = fb(w.xz / 210.0 + vec2(time * 0.03, -time * 0.018)); m = smoothstep(0.42, 0.8, m) * smoothstep(48.0, -6.0, w.y - py) * smoothstep(zoom - 190.0, zoom + 580.0, far) * 0.42 * mistOn;
             c = mix(c, fog * 1.18, m);
-            float hz = (1.0 - exp(-max(0.0, far - 520.0) / 1500.0)) * 0.55 * clear, gl = pow(max(dot(normalize(w - iv[3].xyz), sd), 0.0), 3.0);
+            float hz = (1.0 - exp(-max(0.0, far - zoom) / 1500.0)) * 0.55 * clear, gl = pow(max(dot(normalize(w - iv[3].xyz), sd), 0.0), 3.0);
             c = mix(c, mix(fog, vec3(1.0, 0.86, 0.62), gl * 0.6), hz);
           }
         }
@@ -12840,7 +12921,7 @@ const T3 = (() => {
           draw1(blurP, T.m2, { t: T.l1.texture, d: new THREE.Vector2(12 / w, 0) });
           draw1(blurP, T.l2, { t: T.m2.texture, d: new THREE.Vector2(0, 12 / h) });
         }
-        draw1(last, null, { tS: T.s.texture, tD: depth, tA: T.a.texture, t1: T.l1.texture, t2: T.l2.texture, ip, iv: camera.matrixWorld, px: new THREE.Vector2(1 / w, 1 / h), time: now % 5000, open: open ? 1 : 0, fog: scene.fog.color, py, ao: best ? 1 : 0, mistOn: ex.noMist ? 0 : 1, clear: clear9, sd: skyU.sd.value });
+        draw1(last, null, { tS: T.s.texture, tD: depth, tA: T.a.texture, t1: T.l1.texture, t2: T.l2.texture, ip, iv: camera.matrixWorld, px: new THREE.Vector2(1 / w, 1 / h), time: now % 5000, open: open ? 1 : 0, fog: scene.fog.color, py, ao: best ? 1 : 0, mistOn: ex.noMist ? 0 : 1, clear: clear9, sd: skyU.sd.value, zoom: Math.max(520, G.dist * 1.45) });
       },
     };
   })();
@@ -13165,7 +13246,7 @@ const T3 = (() => {
     { // under the leaves of Murkfen it is dark, and the mist is close
       const deep = P.x < 40000 && P.y > 0 && zoneAt(P).n === 'Murkfen' ? (townAt(P) ? 0.45 : 1) : 0;
       G.murk = (G.murk ?? deep) + (deep - (G.murk ?? deep)) * Math.min(1, dt * 1.3); if (Math.abs(G.murk - deep) < 0.004) G.murk = deep;
-      scene.fog.near = 420 - 300 * G.murk; scene.fog.far = 2100 - 1050 * G.murk;
+      scene.fog.near = Math.max(420, G.dist * 1.25) - 300 * G.murk; scene.fog.far = 2100 - 1050 * G.murk;
       eye9.p.value.set(P.x, py + 24, P.y); eye9.c.value.copy(camera.position);
     }
     const lit9 = 1 - 0.5 * G.murk, sun9 = 1 - 0.62 * G.murk;

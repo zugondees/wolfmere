@@ -1,8 +1,18 @@
 {
-  "version": "1.51",
-  "sha256": "5ea0b8b0a45194c585fefc189fe1cbe2150af6024c4e692bce37828d07eea740",
-  "size": 2998887,
+  "version": "1.52",
+  "sha256": "9dcfc2d8dace8624c86bc5e151f5f61dba98a996382c899e3c1c3ed43dc2c5f3",
+  "size": 3012523,
   "news": [
+    {
+      "title": "Stonehaven is decorated",
+      "date": "January 2, 2027",
+      "items": [
+        "Flag lines, banners, ivy, flowers and coloured walls in Stonehaven.",
+        "Right-click anywhere on a tree to chop it down, the leaves too.",
+        "The tree that grew through the watermill is gone.",
+        "Zoomed out, the ground below you is clear again. Only things far away are hazy."
+      ]
+    },
     {
       "title": "A new look for the world",
       "date": "January 2, 2027",
@@ -92,15 +102,6 @@
       "items": [
         "Ranged armour, also simple leather, gives you less accuracy when you use a staff",
         "Robes keep your full accuracy with magic"
-      ]
-    },
-    {
-      "title": "Instant gear sets",
-      "date": "January 2, 2027",
-      "items": [
-        "Switching gear sets is instant again",
-        "You cannot switch in a fight, and you can switch again 5 seconds after it",
-        "The skill guides show everything from low to high level"
       ]
     }
   ]
