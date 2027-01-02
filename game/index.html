@@ -1030,6 +1030,9 @@
       // the pen: the middle, how wide, and where the gate is (an angle)
       const PEN = { x: 3000, y: 950, rx: 250, ry: 135, t: 0.79, n: 'Grumbletusk’s Pen' };
       const penE = (o, m = 0) => ((o.x - PEN.x) / (PEN.rx + m)) ** 2 + ((o.y - PEN.y) / (PEN.ry + m)) ** 2;
+      // the cookhouses: one near every bank, in the same order as BANKS. The middle of each; a 1 when the stove looks east
+      const COOKH = [[110, -645, 1], [2670, 15015], [8729, 23920], [758, 8659], [9426, 1450], [-2930, 5550], [5734, 10642], [4386, 14480], [8766, 27522], [20276, 27300], [4146, 1890]];
+      const nearCook = (o, m) => COOKH.some(([a, b]) => Math.abs(o.x - a) < 64 + m && Math.abs(o.y - b) < 60 + m);
       const inPen = (o) => penE(o) < 1, nearPen = (o, m) => penE(o, m) < 1;
       const penAt = (t, m = 0) => ({ x: PEN.x + Math.cos(t) * (PEN.rx + m), y: PEN.y + Math.sin(t) * (PEN.ry + m) });
       Object.assign(PEN, { gate: penAt(PEN.t), out: penAt(PEN.t, 62), into: penAt(PEN.t, -66) });
@@ -1819,9 +1822,14 @@
       // A note is saved as the name of the item with " (note)" behind it
       const NOTE = ' (note)', isNote = (n) => n.endsWith(NOTE), bare = (n) => (isNote(n) ? n.slice(0, -NOTE.length) : n);
       const STACKS = / arrows$| arrowheads$|^Arrow shafts$|^Feathers$| \(note\)$/, stacks = (n) => STACKS.test(n);
-      const room = () => BAG - Object.keys(inv).reduce((a, n) => a + (stacks(n) ? 1 : inv[n]), 0);
-      const fits = (n) => (stacks(n) && !!inv[n]) || room() > 0;
-      const howMany = (n, q) => (stacks(n) ? (fits(n) ? q : 0) : Math.max(0, Math.min(q, room()))); // how many of these still go in
+      // how many go in one slot: no limit for what is on STACKS, 1 for gear, tools, food, potions and pets, 5 for everything else
+      let alone = () => false; // filled in below, when all items are known
+      const PILE = 5, pile5 = (n) => (stacks(n) ? Infinity : alone(n) ? 1 : PILE), slotsFor = (n, q) => (q > 0 ? (stacks(n) ? 1 : Math.ceil(q / pile5(n))) : 0);
+      const room = () => BAG - Object.keys(inv).reduce((a, n) => a + slotsFor(n, inv[n]), 0);
+      const howMany = (n, q) => { const free = room(); if (stacks(n)) return inv[n] || free > 0 ? q : 0; const k = pile5(n), has = inv[n] || 0; return Math.max(0, Math.min(q, (slotsFor(n, has) * k - has) + Math.max(0, free) * k)); }; // how many of these still go in
+      const fits = (n) => howMany(n, 1) > 0;
+      // how many are in one slot: the slots are filled from first to last
+      const inSlot = (i) => { const row = ex.bagSlots || [], n = row[i]; if (!n) return 0; if (stacks(n)) return inv[n] || 0; const k = pile5(n); let before = 0; for (let j = 0; j < i; j++) if (row[j] === n) before++; return Math.max(0, Math.min(k, (inv[n] || 0) - before * k)); };
       let bagRow = null; // the slots of your bag from first to last, an item name or null
       const bagList = () => (bagRow ? bagRow.filter(Boolean) : Object.keys(inv));
       function add(n) {
@@ -1860,15 +1868,18 @@
           list = bagList();
         gearPanel();
         el.innerHTML = 'Inventory<div id="grid"></div><div id="money"></div>';
+        const left9 = {};
         for (let i = 0; i < Math.max(BAG, Math.ceil(list.length / 5) * 5); i++) {
           const n = list[i],
             b = document.createElement(n ? 'button' : 'i');
           if (n) {
             b.textContent = icons[n];
             b.title = `${n} (${inv[n]})`;
-            if (inv[n] > 1 && stacks(n)) {
+            const has9 = (left9[n] ??= inv[n]), here9 = Math.min(has9, pile5(n));
+            left9[n] = has9 - here9;
+            if (here9 > 1) {
               const q = document.createElement('small');
-              q.textContent = inv[n];
+              q.textContent = here9;
               b.append(q);
             }
             b.onclick = () => {
@@ -2227,14 +2238,16 @@
             job = null;
             return say(inv.Flour ? `You need Cooking level ${FISH.Bread[0]} to bake bread.` : 'Nothing you can cook.');
           }
+          if (!bankNear() && !fits9([[rawOf(f), 1]], f, 1)) { job = null; return say(FULL9); }
           take(rawOf(f));
           if (R() < Math.max(0, 0.3 - (lv('Cooking') - FISH[f][0]) * 0.015) * (n.range ? 0.5 : 1) * (worn.Head === 'Chef hat' ? 0.5 : 1)) {
-            add(f === 'Bread' ? 'Burnt bread' : MEAT.has(f) ? 'Burnt meat' : 'Burnt fish');
-            say('You burnt it.');
+            const burnt = f === 'Bread' ? 'Burnt bread' : MEAT.has(f) ? 'Burnt meat' : 'Burnt fish', keep = fits(burnt);
+            if (keep) add(burnt);
+            say(keep ? 'You burnt it.' : 'You burnt it. Your bag is full, so you throw it away.');
           } else {
-            add(f);
+            const away = made9(f, 1);
             gain('Cooking', FISH[f][1] || FISH[f][2] / 2); // the same as catching it; meat and bread have their own
-            say(f === 'Bread' ? 'You baked a loaf of bread.' : `You cooked ${f}.`);
+            say((f === 'Bread' ? 'You baked a loaf of bread.' : `You cooked ${f}.`) + (away ? ' Your bag is full, so it went to your bank.' : ''));
           }
         } else {
           if (!fits(n.name)) {
@@ -3015,7 +3028,7 @@
       };
       // as many as you can pay for and carry
       const buyMany = (n, want) => {
-        const c = BUY[n], size = BUY_QTY[n] || 1, pay = Math.floor(P.gold / c), q = Math.min(want, pay, stacks(n) ? (fits(n) ? want : 0) : Math.floor(room() / size));
+        const c = BUY[n], size = BUY_QTY[n] || 1, pay = Math.floor(P.gold / c), q = Math.min(want, pay, Math.floor(howMany(n, want * size) / size));
         if (!pay) return say('Not enough gold.');
         if (q < 1) return say('Your bag is full.');
         P.gold -= c * q;
@@ -4753,7 +4766,7 @@ const nearBank = (x, y, m = 60) => BANKS.some((k) => k.pier && x > k.x - m && x 
 ROADS.push([[PORT.x + 150, PORT.y + 515], [PORT.x + 300, PORT.y + 515], [PORT.x + 480, PORT.y + 515], [PORT.x + 690, PORT.y + 515]], [[PORT.x + 300, PORT.y + 150], [PORT.x + 480, PORT.y + 150], [PORT.x + 690, PORT.y + 150]]);
 ROADS.slice(-8).forEach((r) => r.forEach((o, i) => { const p = r[i + 1] || o, n = Math.ceil(hyp(p[0] - o[0], p[1] - o[1]) / 28) || 1; for (let t = 0; t < n; t++) for (const dx of [-45, 0, 45]) for (const dy of [-45, 0, 45]) roadCells.add(((o[0] + ((p[0] - o[0]) * t) / n + dx) >> 5) * 1024 + ((o[1] + ((p[1] - o[1]) * t) / n + dy) >> 5)); }));
 // Willowford, on the river bank in Boar Fields
-const FORD = { x: 3985, y: 2130, ring: 72, cots: [[3812, 2050, 1], [4152, 1938, 0.94], [4232, 2100, 1.04], [4206, 2248, 0.92], [3938, 2276, 0.96]], willows: [[3612, 2092], [3786, 2276], [3856, 2346]], stall: [4096, 2198], gate: [4052, 2350] };
+const FORD = { x: 3985, y: 2130, ring: 72, cots: [[3812, 2050, 1], [4278, 1928, 0.94], [4232, 2100, 1.04], [4206, 2248, 0.92], [3938, 2276, 0.96]], willows: [[3612, 2092], [3786, 2276], [3856, 2346]], stall: [4096, 2198], gate: [4052, 2350] };
 TOWNS.push({ n: 'Willowford', x: 3725, y: 1840, ox: 3725, oy: 1840, w: 520, h: 530, ford: 1 });
 { const k = { x: 3905, y: 1785, pier: 1 }; k.has = (a, b) => a > k.x && a < k.x + 160 && b > k.y && b < k.y + 180; BANKS.push(k); node('Bank', 'Bank', [[k.x + 80, k.y + 45]], 1, 0, '#8a6a32'); }
 {
@@ -4812,7 +4825,7 @@ for (let t = -JETTY.l; t < JETTY.l; t += 6) for (let v = -18; v <= 18; v += 6) {
 const offWater = (p) => waterDist(p.x, p.y) > 45 && !onBridge(p.x, p.y) && !nearBank(p.x, p.y, 80) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 270);
 // no monsters next to a harbour
 const atSpot9 = (p, m) => Object.values(WESTSPOT).some(([x, y]) => hyp(x - p.x, y - p.y) < m);
-const noMobs9 = (p) => !nearPen(p, 170) && hyp(p.x - FORD.x, p.y - FORD.y) > 560 && !atSpot9(p, 230) && !nearBank(p.x, p.y, 380) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 620);
+const noMobs9 = (p) => !nearPen(p, 170) && !nearCook(p, 200) && hyp(p.x - FORD.x, p.y - FORD.y) > 560 && !atSpot9(p, 230) && !nearBank(p.x, p.y, 380) && !PIERS.some((B) => hyp(B.x - p.x, B.y - p.y) < 620);
 // the nearest dry place, for an old save that would now start in a lake
 const ashore = (o) => { for (let r = 16; r < 1600; r += 16) for (let i = 0; i < 24; i++) { const p = { x: o.x + Math.cos(i * 0.2618) * r, y: o.y + Math.sin(i * 0.2618) * r }; if (p.y > 0 && land(p) && offWater(p)) return p; } return { x: 250, y: 250 }; };
 const FARM = { x: 2050, y: 1370, w: 830, h: 650 }, inFarm = (o) => o.x > FARM.x && o.x < FARM.x + FARM.w && o.y > FARM.y && o.y < FARM.y + FARM.h;
@@ -4887,7 +4900,7 @@ settle();
   let q = 4242, q2 = 9191, west9 = false;
   const rnd = () => (west9 ? (q2 = (q2 * 16807) % 2147483647) / 2147483647 : (q = (q * 16807) % 2147483647) / 2147483647);
   const spot = (i) => { const z = ZONES[i], w = 6600 * PART[partOf(i)][2]; for (let k = 0; k < 400; k++) { const p = { x: z.x + 800 + (rnd() - 0.5) * w, y: z.y + 800 + (rnd() - 0.5) * w }; if (p.x > (i > 15 ? 60 - OX : 60) && p.y > 60 && p.x < SIZE - 60 && p.y < SY - 60 && zoneAt(p) === z && land(p) && !(i > 15 && sandAt(p) > 0.2) && canReach(p) && !inFarm(p) && riverDist(p.x, p.y) > 115 && offWater(p)) return p; } return null; };
-  const far = (c, r) => !nearPen(c, r) && !atSpot9(c, r + 130) && !(r === 260 && c.x < 0 && ROADS.some((l) => l.some((o) => hyp(o[0] - c.x, o[1] - c.y) < 150))) && !RUINS.some((n) => dist(n, c) < r) && !givers.some((n) => dist(n, c) < r) && dist(c, CRYPT) > r && dist(c, LAIR) > r + 100 && dist(c, ABBEY) > r + 160;
+  const far = (c, r) => !nearPen(c, r) && !nearCook(c, r) && !atSpot9(c, r + 130) && !(r === 260 && c.x < 0 && ROADS.some((l) => l.some((o) => hyp(o[0] - c.x, o[1] - c.y) < 150))) && !RUINS.some((n) => dist(n, c) < r) && !givers.some((n) => dist(n, c) < r) && dist(c, CRYPT) > r && dist(c, LAIR) > r + 100 && dist(c, ABBEY) > r + 160;
   const clear = (p) => land(p) && canReach(p) && offWater(p) && !pathCells.has((p.x >> 5) * 1024 + (p.y >> 5)) && !townAt(p) && !(p.x < 1100 && p.y < 420);
   const share = (r, mid, up, down) => Math.max(0, 1 - (r > mid ? (r - mid) / up : (mid - r) / down));
   ZONES.forEach((z, i) => METALS.forEach((m, t) => {
@@ -5065,8 +5078,9 @@ deco = (W, H) => {
       let onFloor = [], drops3 = 0;
       const FLOOR_TIME = 120000;
       function dropItem(n) {
-        const q = stacks(n) ? inv[n] : 1;
         if (!inv[n]) return;
+        // everything in the slot you clicked
+        const at9 = (ex.bagSlots || [])[bagTap] === n ? bagTap : (ex.bagSlots || []).lastIndexOf(n), q = (at9 >= 0 && inSlot(at9)) || Math.min(inv[n], pile5(n));
         take(n, q);
         let b = lootBags.filter((o) => o.mine && sameFloor(o) && dist(o, P) < 80).sort((o, v) => dist(o, P) - dist(v, P))[0];
         if (!b) {
@@ -5436,19 +5450,19 @@ deco = (W, H) => {
               if (lv(skill) < lvl) return say(`You need ${skill} level ${lvl}.`), false;
               const short = mats.find(([m, q]) => (inv[m] || 0) < q);
               if (short) return say(`Not enough ${short[0]}.`), false;
-              if (!fits(n) && !mats.some(([m, q]) => !stacks(m) || inv[m] <= q)) return say('Your bag is full.'), false;
               return true;
             };
             const at9 = { Anvil: 'Forge', Furnace: 'Furnace', 'Crafting table': 'Craft' }[title], spot9 = at9 && nodes.filter((q) => q.type === at9).sort((a, b) => dist(a, P) - dist(b, P))[0];
             const go9 = (count) => ready9() && makeMany(skill, n, Math.max(0, Math.min(count, maxMake(mats) - (job && job.n.make && job.n.name === n ? job.n.left : 0))), () => {
               if (!ready9()) return false;
+              if (!SHOPAT[title] && !bankNear() && !fits9(mats, n, qty)) return say(FULL9), false; // at the anvil, furnace and crafting table it always goes to your bank
               mats.forEach(([m, q]) => take(m, q));
               const madeBefore = mq.s === 1 && mqDone();
-              addMany(n, qty);
+              const away = made9(n, qty);
               mqMade(n, qty);
               if (mq.s === 1 && !madeBefore && mqDone()) setTimeout(() => say('Quest ready. Go back to Tilda in the Blacksmith building.'));
               gain(skill, xp);
-              say(`You made ${qty > 1 ? qty + ' ' : ''}${n}.`);
+              say(`You made ${qty > 1 ? qty + ' ' : ''}${n}.${away ? ' Your bag is full, so it went to your bank.' : ''}`);
               if (skill !== 'Smithing') sfx('Craft');
               bag();
               if (!el.hidden && el.dataset.at === title && el.querySelector('.w-top')) again();
@@ -5573,6 +5587,18 @@ deco = (W, H) => {
         if (k < q) { toBank(n, q - k); say(`Your inventory is full. ${q - k} ${n} went to your bank.`); }
         bag();
       };
+      // something you made: in your bag, or in the bank when there is no room. Says true if (a part of) it went to the bank
+      const bankNear = () => nodes.some((q) => q.type === 'Bank' && dist(q, P) < 480);
+      // is there room for what you make, when you count the things you use for it?
+      const fits9 = (mats, n, q) => {
+        const was = mats.map(([m]) => [m, inv[m]]);
+        mats.forEach(([m, k]) => { if ((inv[m] = (inv[m] || 0) - k) <= 0) delete inv[m]; });
+        const ok = howMany(n, q) >= q;
+        was.forEach(([m, k]) => { if (k === undefined) delete inv[m]; else inv[m] = k; });
+        return ok;
+      };
+      const FULL9 = 'Your bag is full. Near a bank, what you make goes to your bank.';
+      const made9 = (n, q) => { const k = howMany(n, q); if (k) inv[n] = (inv[n] || 0) + k; if (k < q) toBank(n, q - k); bag(); return k < q; };
       const ARROWS = {};
       const meleeLv = () => Math.floor((lv('Attack') + lv('Strength') + lv('Defence')) / 3);
       const abLevel = (a) => (a.sk === 'Melee' ? meleeLv() : a.sk ? lv(a.sk) : P.lvl);
@@ -7016,9 +7042,10 @@ deco = (W, H) => {
         c.now = () => list[c.st().i];
         c.who = (q) => people[q.by || 0];
         c.need = (q) => (q.items ? q.items.reduce((a, [, n]) => a + n, 0) : q.spots.length);
-        c.have = (q) => (q.items ? q.items.reduce((a, [n, k]) => a + Math.min(k, inv[n] || 0), 0) : c.st().got.length);
+        const own9 = (n) => (inv[n] || 0) + (ex.bank[n] || 0); // in your bag and in your bank
+        c.have = (q) => (q.items ? q.items.reduce((a, [n, k]) => a + Math.min(k, own9(n)), 0) : c.st().got.length);
         c.ready = () => !!c.now() && !!c.st().s && c.have(c.now()) >= c.need(c.now());
-        c.prog = (q) => (q.items ? q.items.map(([n, k]) => `${n}: ${Math.min(k, inv[n] || 0)}/${k}`).join(', ') : `${q.what}: ${c.st().got.length}/${q.spots.length}`);
+        c.prog = (q) => (q.items ? q.items.map(([n, k]) => `${n}: ${Math.min(k, own9(n))}/${k}`).join(', ') : `${q.what}: ${c.st().got.length}/${q.spots.length}`);
         c.mark = (name) => { const q = c.now(); return !q || c.who(q).n !== name ? '' : !c.st().s ? '!' : c.ready() ? '?' : ''; };
         c.pay = (q) => [['gold', q.gold], [(q.sk || 'combat') + ' XP', q.xp], ...q.give];
         c.talk = (name) => {
@@ -7029,7 +7056,13 @@ deco = (W, H) => {
           if (!c.ready()) return talkBox(name, q.busy, { title: q.n, task: c.prog(q), buttons: [['Goodbye']] });
           talkBox(name, q.done, { title: q.n + ': done!', rewards: c.pay(q), buttons: [['Take reward', () => {
             if (c.now() !== q || !c.ready()) return;
-            (q.items || []).forEach(([n, k]) => take(n, k));
+            // first from your bag, the rest from your bank
+            (q.items || []).forEach(([n, k]) => {
+              const a = Math.min(k, inv[n] || 0);
+              if (a) take(n, a);
+              if (k > a && (ex.bank[n] = Math.max(0, (ex.bank[n] || 0) - (k - a))) === 0 && !ex.bankLock) emptyPlace(n);
+            });
+            if (banking()) openBank();
             ex[key] = { i: s.i + 1, s: 0, got: [] };
             P.gold += q.gold;
             q.sk ? gain(q.sk, q.xp) : questSkills().forEach((n) => gain(n, q.xp));
@@ -7154,7 +7187,7 @@ deco = (W, H) => {
       const COOK = { n: 'Cook Bettina', x: 800, y: -1132, range: 100, inside: (a, b) => inKeep(a, b) && !P.up, go: () => FEAST.talk('Cook Bettina'), mark: () => FEAST.mark('Cook Bettina'), look: { fem: 1, skin: '#d0a080', cloth: '#d8d0bc', leg: '#4a3a30', boot: '#3a2a20', hair: '#8a3f22', wide: 1.06 } };
       const BONENOTE = 'Bones' + NOTE, graveFriend = () => !GRAVES.now();
       const unnoteBones = () => {
-        const have = inv[BONENOTE] || 0, q = have <= room() + 1 ? have : room(); // the last note leaves its own slot free
+        const have = inv[BONENOTE] || 0, fit = howMany('Bones', have), q = have <= fit + PILE ? have : fit; // the last note leaves its own slot free
         if (!have) return say('You have no notes of bones with you.');
         if (q < 1) return say('Your bag is full.');
         take(BONENOTE, q);
@@ -7173,6 +7206,7 @@ deco = (W, H) => {
       MASTERS.slice(1).forEach((m) => Object.assign(m, { range: 110, go: () => slayerMaster(m), mark: () => (ex.hunt || lv('Slayer') < m.need ? '' : '!') }));
       [{ x: CHURCH.x, y: CHURCH.y - 76 }, ...TOWNS.filter((t) => t.big).map((t) => { const q = { Highmere: [-252, -76], Duskhold: [-243, -243], Fenholm: 0 }[t.n]; return q ? { x: t.x + t.w / 2 + q[0], y: t.y + t.h / 2 + q[1] } : { x: CHAPEL.x, y: CHAPEL.y - 46 }; }), { x: PORT.x + 530, y: PORT.y + 440 }].forEach((o) => nodes.push({ type: 'Altar', name: 'Altar', ...o, req: 1, xp: 0, c: '#ffe28a' }));
       nodes.push({ type: 'Cooking', name: 'Cooking range', x: 836, y: -1190, req: 1, xp: 0, c: '#ff8a2a', range: 1 });
+      COOKH.forEach(([x, y, e]) => nodes.push({ type: 'Cooking', name: 'Stove', x: e ? x + 16 : x - 10, y: e ? y + 10 : y + 16, req: 1, xp: 0, c: '#ff8a2a', range: 1 }));
       const graveQ = () => { const q = GRAVES.now(); return q && q.fire && GRAVES.st().s ? q : null; };
       const graveAt = (o, r) => { const q = graveQ(); return q ? q.spots.findIndex(([a, b], i) => !GRAVES.st().got.includes(i) && hyp(o.x - a, o.y - b) < r) : -1; };
       const graveE = interact;
@@ -7293,7 +7327,7 @@ deco = (W, H) => {
         const r = cv.getBoundingClientRect(), p = { x: e.clientX - r.left + cam.x, y: e.clientY - r.top + cam.y };
         const c = !bagAt(e) && carcassAt(e), st = !c && nodes.find((n) => STATION[n.type] && !n.gone && dist(n, p) < 28);
         if (!c && !st) return;
-        stip.textContent = c ? `Skin: ${K[c.k].n}. Requires Skinning level ${SKIN[c.k][1]}.` : st.name === 'Cooking range' ? 'Cooking range' : STATION[st.type];
+        stip.textContent = c ? `Skin: ${K[c.k].n}. Requires Skinning level ${SKIN[c.k][1]}.` : st.range ? st.name : STATION[st.type];
         stip.hidden = false;
         stip.style.left = Math.min(e.clientX + 12, innerWidth - 190) + 'px';
         stip.style.top = e.clientY + 16 + 'px';
@@ -7358,7 +7392,7 @@ deco = (W, H) => {
         Magic: () => ['Magic lets you cast spells from far away with a staff, and use better staffs. It does not use anything up. A higher level gives more damage and better accuracy. Melee and ranged armour make you less accurate, so wear mage armour. The spellbook works with any weapon.', { Accuracy: aimRows, Spellbook: SPELLS.map((q) => [q.lv, null, q.n, q.text]), Spells: skillsOf((a) => a.kind === 'magic', 1), Staffs: byDamage('magic'), Armour: Object.keys(CLOTH).flatMap((m) => ['robe', 'skirt', 'hat', 'gloves', 'slippers'].map((k) => `${m} ${k}`)).map((n) => [reqOf(n), n, `+${real(magicDmg[n])} magic damage, ${armour[n][1]} armour. Needs the same Defence level`]).concat(setRows('Mage', magicDmg, 'magic')) }],
         Woodcutting: () => ['Stand next to a tree and click it to chop logs. Logs are used for fires, bows, arrows and staffs. With a better axe a tree lasts longer and you chop faster. Make one at the anvil, then click it in your inventory to put it in the axe slot of your character window.', { Axes: METALS.map((m, i) => [1, m + ' axe', `Smithing level ${MLV[i]}. Trees last ${lasts(i)} times as long`]), Trees: WOOD.map(([n, l, xp], i) => [l, n, `${xp} XP. ${zonesOf(trees.filter((t) => t.w === i), 4)}`]) }],
         Fishing: () => ['Look for splashing water with fish jumping out, and click it to throw in your line. Shrimps and anchovies share the pools in the lakes, trout and salmon share the pools in the rivers. Tuna, lobster and swordfish share the pools at sea, and sharks have their own: walk onto a pier to reach them. The higher the level of a fish, the smaller the chance, and you only catch what you have the level for. Every pier has a bank next to it. Cook what you catch on a fire.', { Fish: Object.keys(FISH).map((f) => [f, nodes.filter((n) => n.type === 'Fishing' && !n.isle && (n.mix ? n.mix.some((q) => q[0] === f) : n.name === 'Raw ' + f))]).filter(([, l]) => l.length).sort((a, b) => FISH[a[0]][0] - FISH[b[0]][0]).map(([f, l]) => [FISH[f][0], 'Raw ' + f, `${FISH[f][1]} XP. ${{ Anchovies: 'Every lake', Trout: 'Every river', Salmon: 'Every river, 33% chance', Tuna: 'At sea, from every pier', Lobster: 'At sea, from every pier, 30% chance. Always in the pond in Spider Hollow', Swordfish: 'At sea, from every pier, 20% chance' }[f] || [...new Set(l.map((n) => (n.where ? n.where.replace('the pier', 'the pier') : zoneAt(n).n)))].join(', ').replace(/^t/, 'T')}`]) }],
-        Cooking: () => ['Light a fire with logs and click it to cook the raw fish and meat in your bag. For bread, cut wheat on the farm, grind it into flour at the watermill by the bridge, and bake it on a fire. The range in the castle kitchen burns less. You burn less as your level goes up.', { Food: Object.keys(FISH).sort((a, b) => FISH[a][0] - FISH[b][0]).map((n) => [FISH[n][0], n, `${FISH[n][1] || FISH[n][2] / 2} XP. Heals ${FISH[n][3] / 2} HP`]), 'Never burn': Object.keys(FISH).sort((a, b) => FISH[a][0] - FISH[b][0]).map((n) => [FISH[n][0] + 20, n, `You no longer burn ${n.toLowerCase()}`]) }],
+        Cooking: () => ['Light a fire with logs and click it to cook the raw fish and meat in your bag. For bread, cut wheat on the farm, grind it into flour at the watermill by the bridge, and bake it on a fire. There is a stove near every bank. You burn less on a stove than on a fire in the grass. You burn less as your level goes up.', { Food: Object.keys(FISH).sort((a, b) => FISH[a][0] - FISH[b][0]).map((n) => [FISH[n][0], n, `${FISH[n][1] || FISH[n][2] / 2} XP. Heals ${FISH[n][3] / 2} HP`]), 'Never burn': Object.keys(FISH).sort((a, b) => FISH[a][0] - FISH[b][0]).map((n) => [FISH[n][0] + 20, n, `You no longer burn ${n.toLowerCase()}`]) }],
         Fletching: () => ['Click logs in your bag to turn them into arrow shafts or a bow. Better logs give more shafts. Put shafts, feathers and arrowheads together to make arrows. Smith the arrowheads at the anvil: 1 bar gives 15. Buy feathers in a general store, or get them from the chickens on the farm in Wolfwood.', { 'Arrow shafts': Object.entries(SHAFTS).map(([n, [l, q, xp]]) => [l, n, `${q} arrow shafts. ${xp} XP`]), Arrows: crafts('Quiver'), Bows: crafts('Bow') }],
         Herbalism: () => ['Monsters and bosses drop leaves and ingredients. Click a leaf in your bag to mix potions. A potion gets stronger with the level of the skill it helps, and holds 4 doses that work for 5 minutes each. Super potions need a rarer leaf and 3 ingredients.', { Potions: crafts('Potion').sort((a, b) => a[0] - b[0]), Leaves: LEAVES.map(([n, l]) => [l, n, droppedBy(n)]), Ingredients: INGS.map((n) => [1, n, droppedBy(n)]) }],
         Firemaking: () => ['Click logs in your bag and choose Light a fire to make one where you stand. You can cook on it until it burns out. Better logs burn longer and give more XP.', { Logs: Object.keys(FIRE).map((n) => [FIRE[n][0], n, `${FIRE[n][1]} XP. Burns ${FIRE[n][2]} seconds`]) }],
@@ -7578,11 +7612,11 @@ const roadBy = (x, y, r) => { let d = 1e9; for (let i = 1; i < r.length; i++) { 
     const p = { x, y };
     return y > 60 && zoneAt(p) === z && land(p) && [[45, 0], [-45, 0], [0, 45], [0, -45]].every(([a, b]) => land({ x: x + a, y: y + b })) && sandAt(p) < 0.25 && canReach(p) && !onRoad5(p) && !townAt(p) && !inFarm(p) && offWater(p) && riverDist(x, y) > 115
       && hyp(x - 250, y - 250) > 330 && hyp(x - 1180, y - 1420) > 100 && !TOWNS.some((o) => x > o.x - 130 && x < o.x + o.w + 130 && y > o.y - 130 && y < o.y + o.h + 130) && !(rocky.get(key(x, y)) || []).some((n) => hyp(n.x - x, n.y - y) < 95)
-      && !DECKS.some((B) => hyp(B.x - x, B.y - y) < 230) && !Object.values(WESTSPOT).some(([a, b]) => hyp(a - x, b - y) < 230) && !nearPen({ x, y }, 90) && !RUINS.some((r) => hyp(r.x - x, r.y - y) < 150) && ![CRYPT, LAIR, ABBEY, MINE].some((r) => hyp(r.x - x, r.y - y) < 200) && !ROADS.some((r) => by(x, y, r) < 62);
+      && !DECKS.some((B) => hyp(B.x - x, B.y - y) < 230) && !Object.values(WESTSPOT).some(([a, b]) => hyp(a - x, b - y) < 230) && !nearPen({ x, y }, 90) && !nearCook({ x, y }, 70) && !RUINS.some((r) => hyp(r.x - x, r.y - y) < 150) && ![CRYPT, LAIR, ABBEY, MINE].some((r) => hyp(r.x - x, r.y - y) < 200) && !ROADS.some((r) => by(x, y, r) < 62);
   };
   const late = [], own = new Set(['395 -705', '215 -782', '1090 -760', '948 -288']), all = trees.splice(0).sort((a, b) => (a.y < 0 && !own.has(a.x + ' ' + a.y)) - (b.y < 0 && !own.has(b.x + ' ' + b.y)));
   // trees in towns, on the headland and in dungeons were placed by hand
-  all.forEach((t) => { if (t.y < 0 && !own.has(t.x + ' ' + t.y)) { if (roomy(t.x, t.y, 112)) { trees.push(t); put(t); } } else if (t.y <= 0 || t.x >= 40000 || townAt(t) || onIsle(t)) { trees.push(t); put(t); } else if (!nearPen(t, 62) && roomy(t.x, t.y, gapOf(t))) { trees.push(t); put(t); } else late.push(t); });
+  all.forEach((t) => { if (t.y < 0 && !own.has(t.x + ' ' + t.y)) { if (roomy(t.x, t.y, 112)) { trees.push(t); put(t); } } else if (t.y <= 0 || t.x >= 40000 || townAt(t) || onIsle(t)) { trees.push(t); put(t); } else if (!nearPen(t, 62) && !nearCook(t, 46) && roomy(t.x, t.y, gapOf(t))) { trees.push(t); put(t); } else late.push(t); });
   late.forEach((t, n) => {
     const z = zoneAt(t), g = gapOf(t);
     for (let r = 40; r < 900; r += 34) for (let i = 0; i < 14; i++) { const a = i * 0.4488 + n * 1.7 + r, x = Math.round(t.x + Math.cos(a) * r), y = Math.round(t.y + Math.sin(a) * r); if (roomy(x, y, g) && open(x, y, z)) { t.x = x; t.y = y; trees.push(t); put(t); return; } }
@@ -7686,7 +7720,7 @@ const T3 = (() => {
         #ifdef USE_INSTANCING
           q4 = instanceMatrix * q4; o3 = mat3(instanceMatrix) * o3;
         #endif
-        ${world ? 'q4 = modelMatrix * q4;' : ''} vP = q4.xyz; vO = o3;`);
+        ${world ? 'q4 = modelMatrix * q4; o3 = mat3(modelMatrix) * o3;' : ''} vP = q4.xyz; vO = o3;`);
       s.fragmentShader = s.fragmentShader.replace('void main() {', NOISE + CUBIC + `
         varying float vMt; varying vec3 vP; varying vec3 vO; ${hole ? 'uniform vec3 hc; uniform float hd;' : ''}
         void main() { ${hole ? HOLE : ''} float bumpH = 0.0, gloss = 0.03;`).replace('#include <color_fragment>', `#include <color_fragment>
@@ -8279,7 +8313,7 @@ const T3 = (() => {
     inst(leaf.geo(), lm, l, (o) => shade(o.c3, (lm === clusterM || lm === clusterT9 ? 1.32 : 1.35) + ((o.x * 3 + o.y) % 30) / 70), (o) => o.s3, true);
   });
   deco(0, 0);
-  const cover = bits.filter((o) => land(o) && !nearPen(o, 26) && sandAt(o) < 0.35 && !onBridge(o.x, o.y) && !nearBank(o.x, o.y, 22) && !(onIsle(o) && (hyp(o.x - ISLE.x, o.y - ISLE.y + 620) < 440 || hyp(o.x - ISLE.x, o.y - ISLE.y - 130) < 110 || (Math.abs(o.y - ISLE.y + 60) < 130 && o.x > ISLE.x - 640 && o.x < ISLE.x + 1000))) && !townAt(o) && hyp(o.x - 270, o.y - 250) > 180);
+  const cover = bits.filter((o) => land(o) && !nearPen(o, 26) && !nearCook(o, 8) && sandAt(o) < 0.35 && !onBridge(o.x, o.y) && !nearBank(o.x, o.y, 22) && !(onIsle(o) && (hyp(o.x - ISLE.x, o.y - ISLE.y + 620) < 440 || hyp(o.x - ISLE.x, o.y - ISLE.y - 130) < 110 || (Math.abs(o.y - ISLE.y + 60) < 130 && o.x > ISLE.x - 640 && o.x < ISLE.x + 1000))) && !townAt(o) && hyp(o.x - 270, o.y - 250) > 180);
   deco = () => {};
   const bare = new Set(['Ashen Crater', 'Saltflats', 'Scorched Waste', "Dragon's Reach", 'Frostpeak']);
   const jit = (o) => 0.7 + ((o.x * 17 + o.y * 3) % 60) / 100;
@@ -8734,7 +8768,7 @@ const T3 = (() => {
     const pc = document.createElement('canvas'); pc.width = pc.height = 208; const pg = pc.getContext('2d'); pg.fillStyle = '#6b6558'; pg.fillRect(0, 0, 208, 208);
     for (let j = 0; j < 13; j++) for (let i = -1; i < 9; i++) { const v = 138 + ((((i + 8) % 8) * 7 + j * 13) & 31); pg.fillStyle = `rgb(${v + 14},${v + 4},${v - 18})`; pg.fillRect(i * 26 + (j & 1) * 13 + 1, j * 16 + 1, 23.5, 14); }
     // [middle, which way the door looks, width, depth]
-    const doors = [[152, -205, 1.571, 128, 100], [134, -648, 1.571, 130, 80], [655, -166, 3.1], [868, -182, 3.1416], [1070, -282, -2.58], [1206, -432, -1.571], [1206, -652, -1.571]].map(([x, z, ry, w = 186, d = 112]) => house3(x - w / 2, z - d / 2, w, d, { ry, y: ground(x, z) - 1 }).door);
+    const doors = [[152, -205, 1.571, 128, 100], [134, -648, 1.571, 130, 80], [655, -166, 3.1], [868, -182, 3.1416], [1070, -282, -2.58], [1206, -432, -1.571], [1206, -652, -1.571]].map(([x, z, ry, w = 186, d = 112]) => (z === -648 ? (houseN++, [174, -635]) : house3(x - w / 2, z - d / 2, w, d, { ry, y: ground(x, z) - 1 }).door)); // the cookhouse stands there now
     house3(1480 - 93, -516, 186, 112, { ry: -0.3, kind: 'straw', y: ground(1480, -460) - 1 });
     const pathTo = ([x, z]) => { let b = null, bd = 1e9; const t = (a, c) => { const d = hyp(a - x, c - z); if (d < bd) { bd = d; b = [a, c]; } }; for (const l of [T.street, T.cross, T.lane]) l.forEach(([a, c]) => t(a, c)); for (let i = 0; i < 40; i++) { t(945 + Math.cos(i * 0.157) * 112, -465 + Math.sin(i * 0.157) * 104); t(270 + Math.cos(i * 0.157) * 108, -640 + Math.sin(i * 0.157) * 102); } return b; };
     T.ways.push([T.street, 56], [T.cross, 27], [T.climb, 29], [T.ramp, 19], [T.lane, 17], [[[270, -600], [330, -648]], 35], [[[480, -365], [480, -318]], 25], [[[120, -365], [120, -322]], 25], [[[700, -365], [700, -312]], 23], ...doors.map((d) => { const t = pathTo(d); return [[[d[0] + (d[0] - t[0]) * 0.12, d[1] + (d[1] - t[1]) * 0.12], t], 14]; }));
@@ -8794,7 +8828,7 @@ const T3 = (() => {
     // a market stall on the grass beside the square
     const STALL9 = [806, -428], M0 = M; stall3(...STALL9, 0.62, 1.72);
     // bushes and flower beds
-    for (let i = 0; i < 260; i++) { const x = 40 + rn() * 1160, z = -780 + rn() * 720; if (!(T.kind(x, z) & 1) || !T.walk(x, z) || [T.street, T.cross, T.climb, T.lane].some((l) => T.dist9(l, x, z)[0] < 52) || hyp(x - 270, z + 640) < 135 || hyp(x - 945, z + 465) < 135 || solids.some(([a, b, c, d]) => x > a - 8 && x < c + 8 && z > b - 8 && z < d + 8) || (x > 25 && x < 780 && z > -565 && z < -350) || hyp(x - SEWER.x, z - SEWER.y) < 74 || hyp(x - 470, z + 148) < 34) continue; const y = ground(x, z), r = 5 + rn() * 6, M = T.onPath(x, z, r * 1.9) || (Math.abs(x - STALL9[0]) < 44 + r && Math.abs(z - STALL9[1]) < 56 + r) ? Build() : M0; for (let q = 0; q < 4; q++) M.as(8).ball(x + Math.cos(q * 1.7) * r * 0.8, y + r * 0.5, z + Math.sin(q * 1.7) * r * 0.8, r, ['#4a6a2e', '#3c5a28', '#5a7a34'][(i + q) % 3], 0.8); if (i % 3 === 0) for (let q = 0; q < 6; q++) M.as(13).ball(x + (rn() - 0.5) * r * 3, y + r * 1.2, z + (rn() - 0.5) * r * 3, 1.5, ['#d8c03a', '#c8433a', '#e8e2d4', '#8a5aa8'][q % 4]); }
+    for (let i = 0; i < 260; i++) { const x = 40 + rn() * 1160, z = -780 + rn() * 720; if (!(T.kind(x, z) & 1) || !T.walk(x, z) || [T.street, T.cross, T.climb, T.lane].some((l) => T.dist9(l, x, z)[0] < 52) || hyp(x - 270, z + 640) < 135 || hyp(x - 945, z + 465) < 135 || solids.some(([a, b, c, d]) => x > a - 8 && x < c + 8 && z > b - 8 && z < d + 8) || (x > 25 && x < 780 && z > -565 && z < -350) || hyp(x - SEWER.x, z - SEWER.y) < 74 || hyp(x - 470, z + 148) < 34 || hyp(x - 390, z + 232) < 50 || nearCook({ x, y: z }, 8)) continue; const y = ground(x, z), r = 5 + rn() * 6, M = T.onPath(x, z, r * 1.9) || (Math.abs(x - STALL9[0]) < 44 + r && Math.abs(z - STALL9[1]) < 56 + r) ? Build() : M0; for (let q = 0; q < 4; q++) M.as(8).ball(x + Math.cos(q * 1.7) * r * 0.8, y + r * 0.5, z + Math.sin(q * 1.7) * r * 0.8, r, ['#4a6a2e', '#3c5a28', '#5a7a34'][(i + q) % 3], 0.8); if (i % 3 === 0) for (let q = 0; q < 6; q++) M.as(13).ball(x + (rn() - 0.5) * r * 3, y + r * 1.2, z + (rn() - 0.5) * r * 3, 1.5, ['#d8c03a', '#c8433a', '#e8e2d4', '#8a5aa8'][q % 4]); }
     scene.add(K9.mesh(), B.mesh(smat), M.mesh(smat), L.mesh(sglow));
     // ================= the other cities =================
     // something drawn around 0,0, then turned a quarter if needed and put in its place
@@ -8815,6 +8849,7 @@ const T3 = (() => {
       for (let i = 1; i < line.length; i++) for (const k of [0, 0.5]) { const x = line[i - 1][0] + (line[i][0] - line[i - 1][0]) * k, z = line[i - 1][1] + (line[i][1] - line[i - 1][1]) * k; if (!inGate(x, z, F ? 54 : 74)) solids.push([x - 13, z - 13, x + 13, z + 13]); }
       const polar = (l, r) => l.map((d) => [Math.cos((d * Math.PI) / 180) * r, Math.sin((d * Math.PI) / 180) * r]);
       const homes = (l, kinds, roofs) => l.map(([a, b, ry], i) => { if (F && i === 1) { houseN++; return [0, 0]; } // the chapel stands here, with its own path
+        if (K && i === 2) { houseN++; return [325, -88]; } // the cookhouse
         const [u, v] = house3(X + a - 75, Z + b - 45, 150, 90, { sy: 1.4 / CITYBIG, ry: ry ?? (Math.atan2(-a, -b) || 0.001), kind: kinds[i % kinds.length], roof: roofs[i % roofs.length] }).door; return [u - X, v - Z]; });
       // the houses first, so every door gets its path
       const doors = H ? homes(polar([26, 60, 114, 143, 172, -24, -63], 370), ['long', 'twin', 'crossup', 'balcony', 'cottage'], ['#3a5670', '#2f4a66', '#46606c']) : K ? homes([[-140, -325, 0.001], [-325, -146, 1.571], [325, -146, -1.571], [-325, 146, 1.571], [325, 146, -1.571], [-96, 340, 3.1416], [96, 340, 3.1416]], ['porch', 'crossup', 'barn', 'twin'], ['#4a3358', '#3b2c4a', '#5a3a5c']) : homes(polar([-115, -147, -179, -62, -28, 28, 67, 113], 357).map((q, i) => (i === 2 ? [-374, 50] : q)), ['straw', 'cottage', 'straw', 'barn'], ['#4a5236', '#56603c', '#3f4a30']);
@@ -8899,7 +8934,7 @@ const T3 = (() => {
           M.as(13).ball(0, 90, 11, 7, '#d8ccaa', 1.2, 0.9); for (const q of [-1, 1]) { M.raw(loft([[q * 5, 94, 11, 1.8, 1.8], [q * 20, 100, 12, 1.5, 1.5], [q * 27, 116, 13, 0.4, 0.4]], 7, 5), '#c8b88e').raw(loft([[q * 15, 98, 12, 1.2, 1.2], [q * 17, 110, 15, 0.3, 0.3]], 6, 3), '#c8b88e'); }
         }, 1.3));
         // watchtowers on legs
-        for (const d of [47, 139, 229, 315]) { const a = (d * Math.PI) / 180, r = R9(a) - 34, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; for (const p of [-1, 1]) for (const q of [-1, 1]) B.as(9).cyl(x + p * 19, -6, z + q * 19, 4, 160, '#5a3e28', 0.9, 8); for (const y of [30, 76]) for (const q of [-1, 1]) B.as(2).box(x, y, z + q * 19, 50, 3.4, 3, OAK, 0, 0, q * 0.6).box(x + q * 19, y, z, 3, 3.4, 50, OAK, 0, q * 0.6); B.as(2).box(x, 112, z, 54, 4, 54, '#7a5636'); for (const q of [-1, 1]) B.box(x, 128, z + q * 25, 54, 3, 3, OAK).box(x + q * 25, 128, z, 3, 3, 54, OAK); gable3(B, 'x', x, 150, z, 70, 66, 30, STRAW, { straw: 1 }); for (let i = 0; i < 13; i++) M.as(2).box(x + 27, 6 + i * 8.4, z, 2, 2, 14, '#7a5230'); solids.push([x - 25, z - 25, x + 25, z + 25]); }
+        for (const d of [47, 229, 315]) { const a = (d * Math.PI) / 180, r = R9(a) - 34, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; for (const p of [-1, 1]) for (const q of [-1, 1]) B.as(9).cyl(x + p * 19, -6, z + q * 19, 4, 160, '#5a3e28', 0.9, 8); for (const y of [30, 76]) for (const q of [-1, 1]) B.as(2).box(x, y, z + q * 19, 50, 3.4, 3, OAK, 0, 0, q * 0.6).box(x + q * 19, y, z, 3, 3.4, 50, OAK, 0, q * 0.6); B.as(2).box(x, 112, z, 54, 4, 54, '#7a5636'); for (const q of [-1, 1]) B.box(x, 128, z + q * 25, 54, 3, 3, OAK).box(x + q * 25, 128, z, 3, 3, 54, OAK); gable3(B, 'x', x, 150, z, 70, 66, 30, STRAW, { straw: 1 }); for (let i = 0; i < 13; i++) M.as(2).box(x + 27, 6 + i * 8.4, z, 2, 2, 14, '#7a5230'); solids.push([x - 25, z - 25, x + 25, z + 25]); }
         // plank paths and a round deck in the middle
         const plank = (x, z, w, d, i) => M.as(2).box(x, -2 + ground(x, z), z, w, 3.6, d, ['#7a5a3c', '#6a4c32', '#856446', '#5f4630'][(i * 7) % 4], (rn() - 0.5) * 0.03);
         for (let i = 0; i * 12 < 330; i++) { const q = 160 + i * 12; if (q < R9(-Math.PI / 2) + 10) plank(X, Z - q, 70 + rn() * 8, 11, i); if (q < R9(Math.PI / 2) + 10) plank(X, Z + q, 70 + rn() * 8, 11, i); if (q < R9(0) + 10) plank(X + q, Z, 11, 70 + rn() * 8, i); }
@@ -11910,6 +11945,64 @@ const T3 = (() => {
   };
   pen3();
   DECKS.filter((B) => !B.pier).forEach(bridge3);
+  // ----- a cookhouse near every bank: a small house with a big stone stove in front of its gable -----
+  const cookTops = [];
+  const cook3 = (X, Z, e, i) => {
+    const at5 = (x, z) => (e ? [X + z, Z - x] : [X + x, Z + z]), box5 = (a, b, c, d) => { const p = at5(a, b), q = at5(c, d); solids.push([Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]); };
+    const B = Build(), M = Build(1), L = Build(), F = Build(), N = Build(1), g = new THREE.Group(), y0 = ground(X, Z), WHITE = '#dcd3bf', c = SHIN[(i * 2 + 1) % SHIN.length], rn = (k) => { const v = Math.sin(k * 41.3 + i * 7.7 + 2.1) * 43758.5; return v - Math.floor(v); };
+    // the house: a stone foot, plaster with a frame, and a gable to the front
+    foot3(B, 0, -30, 104, 52); storey(B, 0, 6, -30, 104, 52, 42); gable3(B, 'z', 0, 45, -30, 72, 126, 60, c); for (const s of [-1, 1]) peak3(B, 'z', 0, 47, -30 + s * 26.6, 104, 49, s);
+    window5(B, L, 'x', 38, 20, -3.4, 15, 15, 1, 1); window5(B, L, 'z', -52.4, 20, -30, 15, 15, -1, 1);
+    const D = Build(); door5(D, 0, 0, 0, 19, 33);
+    // the stove: white stone with an arch for the firewood, a slab on top
+    const sx = -10, top = 27;
+    B.as(7).box(sx, -5, 12, 58, 29, 33, WHITE).as(6).box(sx, -5, 12.4, 62, 9, 36, '#8f887c').box(sx, 23.6, 12.5, 64, 3.6, 37, '#a29a8c');
+    for (const q of [-1, 1]) for (let k = 0; k < 3; k++) B.box(sx + q * (k % 2 ? 26.5 : 25), 4 + k * 6.6, 28.6, k % 2 ? 7 : 10, 6, 2.4, shade('#9a9284', 0.92 + rn(k + q) * 0.16));
+    const ax = sx - 1, arch = new THREE.CircleGeometry(11.5, 20, 0, Math.PI); M.as(13).box(ax, 0, 28.7, 23, 9, 0.6, '#17100b').raw(arch.translate(ax, 9, 29.05).toNonIndexed(), '#17100b');
+    for (let k = 0; k < 9; k++) { const a = (k + 0.5) * Math.PI / 9; B.as(6).box(ax + Math.cos(a) * 13.6, 9 + Math.sin(a) * 13.6 - 2.3, 29.2, 4.4, 4.6, 3.2, shade('#a59c8b', 0.86 + rn(k + 20) * 0.26), 0, 0, a - Math.PI / 2); }
+    for (const q of [-1, 1]) for (let k = 0; k < 2; k++) B.box(ax + q * 13.8, -1 + k * 5, 29.2, 5, 4.7, 3.2, shade('#a59c8b', 0.88 + rn(k + 40 + q) * 0.2));
+    const logs = (B5, x, y, z, r, l, k) => { B5.as(9).raw(new THREE.CylinderGeometry(r, r * 1.04, l, 9).rotateX(1.571).translate(x, y, z).toNonIndexed(), shade('#6a4c34', 0.85 + rn(k) * 0.35)); B5.as(2).raw(new THREE.CylinderGeometry(r * 0.86, r * 0.86, 0.5, 9).rotateX(1.571).translate(x, y, z + l / 2 + 0.2).toNonIndexed(), shade('#c9a06a', 0.9 + rn(k + 3) * 0.2)); };
+    [[-6.4, 2.6], [0, 2.8], [6.4, 2.6], [-3.3, 7.6], [3.4, 7.7], [0.1, 12.4]].forEach(([a, b], k) => logs(M, ax + a, b, 24 + rn(k + 60) * 3, 2.8, 13, k + 70));
+    // on top: a fire under the pot, and a grill with embers and a pan
+    M.as(13).box(sx - 15, top, 11, 24, 0.8, 22, '#2a211b').box(sx + 15, top, 12, 24, 0.8, 22, '#2a211b');
+    for (let k = 0; k < 14; k++) { const a = sx - 15 + (rn(k) - 0.5) * 17, b = 11 + (rn(k + 9) - 0.5) * 15; (k % 3 ? F : M.as(13)).ball(a, top + 1.2, b, 1.3 + rn(k + 5) * 0.9, k % 3 ? ['#ff7a1a', '#ffb13a'][k % 2] : '#3a2c24', 0.8); }
+    for (let k = 0; k < 12; k++) F.ball(sx + 15 + (rn(k + 31) - 0.5) * 20, top + 1, 12 + (rn(k + 47) - 0.5) * 18, 1.2, k % 2 ? '#ff6a1a' : '#e0480f', 0.7);
+    for (const a of [-0.6, 0.3, 1.2]) M.as(9).raw(new THREE.CylinderGeometry(1.4, 1.5, 15, 7).rotateZ(1.571).rotateY(a).translate(sx - 15, top + 2.6, 11).toNonIndexed(), '#3b2a1e');
+    M.as(4); for (const q of [-1, 1]) for (const u of [-1, 1]) M.box(sx + 15 + q * 11, top, 12 + u * 9.6, 1.5, 6, 1.5, '#2b2a2c'); for (const u of [-1, 1]) M.box(sx + 15, top + 5.4, 12 + u * 9.6, 24, 1.3, 1.3, '#2b2a2c'); for (let k = 0; k < 9; k++) M.box(sx + 4.4 + k * 2.65, top + 5.5, 12, 0.8, 1, 19, '#39383b');
+    M.cyl(sx + 17, top + 6.6, 9.6, 6.6, 2.6, '#26262a', 1.12, 18).as(13).cyl(sx + 17, top + 8.2, 9.6, 6.3, 0.7, '#4a2c16', 1, 18).ball(sx + 15, top + 9, 9, 2, '#d08a4a', 0.5).ball(sx + 19.4, top + 9, 10.6, 2.1, '#b8642e', 0.5).as(4).raw(new THREE.CylinderGeometry(0.8, 0.9, 13, 7).rotateX(1.35).translate(sx + 17, top + 9.4, 22).toNonIndexed(), '#26262a');
+    // the iron pot on its chain
+    const px = sx - 15, pz = 11; M.as(4).ball(px, top + 13, pz, 8, '#2d2d31', 0.88).cyl(px, top + 18, pz, 6.6, 2, '#3a3a40', 1.05, 18).as(13).cyl(px, top + 19.3, pz, 5.9, 0.7, '#a8622a', 1, 18).as(4).raw(new THREE.TorusGeometry(7, 0.55, 6, 18, Math.PI).translate(px, top + 19, pz).toNonIndexed(), '#3a3a40');
+    for (let k = 0; k < 5; k++) M.raw(new THREE.TorusGeometry(1.3, 0.42, 5, 10).scale(0.75, 1.15, 1).rotateY(k % 2 ? 1.571 : 0).translate(px, top + 27 + k * 2.3, pz).toNonIndexed(), '#4a4a50');
+    // the hood: two cheeks, a thick beam, plaster that gets narrow, and the chimney
+    N.as(13).box(sx, top, -3.4, 54, 38, 1.4, '#3d342c');
+    for (const q of [-1, 1]) B.as(7).box(sx + q * 29, top, 3, 5, 40, 15, WHITE).as(2).box(sx + q * 29, 53, 17, 5, 5, 24, OAK, 0, 0.5);
+    B.as(2).box(sx, 63, 27, 68, 7.5, 6.5, '#5a3c26').box(sx - 31, 63, 11, 6, 7.5, 30, '#5a3c26').box(sx + 31, 63, 11, 6, 7.5, 30, '#5a3c26');
+    { const b0 = 31, b1 = 11, z0 = -5, z1 = 27.5, z2 = 13, ya = 70, yb = 112, p = (x, y, z) => [sx + x, y, z]; B.as(7); poly3(B, [p(-b0, ya, z1), p(b0, ya, z1), p(b1, yb, z2), p(-b1, yb, z2)], WHITE); poly3(B, [p(b0, ya, z1), p(b0, ya, z0), p(b1, yb, z0), p(b1, yb, z2)], WHITE); poly3(B, [p(-b0, ya, z0), p(-b0, ya, z1), p(-b1, yb, z2), p(-b1, yb, z0)], WHITE); }
+    B.as(1).box(sx, 110, 4, 22, 30, 18, shade(STN, 1.02)).box(sx, 110, 4, 25, 4, 21, shade(STN, 0.8)).box(sx, 139, 4, 27, 4.5, 23, shade(STN, 0.78)).as(6).cyl(sx - 5, 143, 4, 3.6, 7, '#7a4a38', 0.86, 10).cyl(sx + 5, 143, 4, 3.2, 6, '#7a4a38', 0.86, 10);
+    // spoons and a ladle on the beam, garlic and herbs
+    for (let k = 0; k < 4; k++) { const x = sx + 6 + k * 6; N.as(4).box(x, 52, 31, 0.8, 11, 0.8, '#55555c'); k % 2 ? N.ball(x, 51, 31.4, 2.1, '#55555c', 0.6) : N.box(x, 48, 31, 3, 5, 0.7, '#55555c'); }
+    for (let k = 0; k < 6; k++) N.as(13).ball(sx - 27 + (k % 2) * 2.6, 61 - k * 2.1, 31.4, 1.9, '#e8dfca', 0.9); N.as(9); for (let k = 0; k < 7; k++) N.cone(sx - 18 + (k - 3) * 0.9, 50 + (k % 3), 31.4, 1.2, 11, '#5f7a3a', 5);
+    // firewood on the left, with baskets
+    let n = 100; for (let r = 0; r < 4; r++) for (let k = 0; k < 3 - (r > 2 ? 1 : 0); k++) logs(M, -58 + k * 6.3 + (r % 2) * 3.1, 3 + r * 5.5, 9 + rn(n) * 2, 3.1, 21, n++);
+    const basket = (x, z, r, h, col) => { M.as(5); for (let k = 0; k < Math.round(h / 1.9); k++) M.raw(new THREE.TorusGeometry(r * (0.82 + 0.2 * k * 1.9 / h), 1.15, 6, 20).rotateX(1.571).translate(x, 1 + k * 1.9, z).toNonIndexed(), shade(col, k % 2 ? 1.08 : 0.86)); M.as(13).cyl(x, 0, z, r * 0.8, h - 2, '#3a2a1a', 1.1, 14); };
+    basket(-51, 32, 8, 12, '#a07844'); for (let k = 0; k < 6; k++) M.as(13).ball(-51 + Math.cos(k * 1.05) * 4.2, 11.6 + (k % 2), 32 + Math.sin(k * 1.05) * 4.2, 2.7, ['#b8402a', '#c8a040', '#8a9a3a'][k % 3]);
+    basket(-43, 46, 5.6, 8, '#b08a54'); for (let k = 0; k < 4; k++) M.as(13).ball(-43 + Math.cos(k * 1.6) * 2.6, 8, 46 + Math.sin(k * 1.6) * 2.6, 2.3, '#c8a878');
+    // the table on the right, with bowls, a clay pot and bread, and a bench
+    M.as(2).box(45, 18, 14, 36, 2.6, 19, '#8a6238'); for (const a of [-15, 15]) for (const b of [-7, 7]) M.box(45 + a, 0, 14 + b, 3.6, 18, 3.6, '#64442a'); M.box(45, 5, 14, 30, 1.8, 2.6, '#64442a');
+    M.as(6).cyl(34, 20.6, 10, 4, 5, '#a8623a', 1.35, 14).cyl(34, 25.4, 10, 4.2, 4.4, '#a8623a', 0.72, 14).cyl(34, 29.6, 10, 3.6, 1.3, '#8a4e2e', 1, 14).as(2).cyl(45, 20.6, 9, 3.6, 2.6, '#a87a4a', 1.35, 14).cyl(54, 20.6, 9, 3, 2.3, '#9a6c40', 1.35, 14).as(13).ball(45, 22.6, 9, 3.2, '#c8402a', 0.5);
+    M.raw(loft([[41, 22.6, -18, 1.6, 1.8], [47, 23.4, -18, 3.8, 3.2], [53, 22.6, -18, 1.6, 1.8]], 12, 4), '#c08a4a').as(4).box(57, 20.8, 18, 7, 0.5, 1.8, '#9aa0a6', 0.5).as(2).box(60.6, 20.7, 16, 3.6, 1.1, 1.4, '#4a2f1c', 0.5);
+    M.as(2).box(47, 9.6, 33, 30, 2, 8, '#7d5734'); for (const a of [-11, 11]) M.box(47 + a, 0, 33, 2.6, 9.6, 7, '#5a3e28');
+    // stone tiles in front
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 4; b++) { const x = -56 + a * 16, z = 7 + b * 15, h = ground(...at5(x, z)) - y0; if (b === 3 && rn(a + 200) < 0.25) continue; B.as(1).box(x + (rn(a * 7 + b) - 0.5), h - 5, z, 14.8, 6 + rn(a + b * 9) * 0.7, 13.8, shade('#968e80', 0.84 + rn(a * 5 + b * 3 + 80) * 0.3), (rn(a + b * 11) - 0.5) * 0.05); }
+    const a9 = new THREE.Mesh(B.geo(), smat), d9 = new THREE.Mesh(D.geo(), smat), l9 = new THREE.Mesh(L.geo(), sglow), m9 = M.mesh(), house = new THREE.Group(); a9.castShadow = a9.receiveShadow = true;
+    d9.position.set(52.6, 0, -30); d9.rotation.y = Math.PI / 2; house.add(a9, d9, l9, new THREE.Mesh(N.geo(), smat)); g.add(house, m9, F.mesh(glow));
+    const f = Build(1).cone(-3, 0, 1, 3.4, 9, '#ff7a1a', 7).cone(3, 0, -1, 3.2, 8, '#ff7a1a', 7).cone(0, 0, 0, 2.6, 7, '#ffd23a', 7).mesh(glow); f.position.set(px, top + 1, pz); g.add(f); flames.push(f);
+    g.position.set(X, y0, Z); if (e) g.rotation.y = Math.PI / 2; scene.add(g);
+    { const [a, b] = at5(0, -30), [u, v] = at5(sx, 36), [o, q] = at5(sx, 4); veil(house, a, b, e ? 32 : 58, e ? 58 : 32, y0 + 92); lamps.push([u, y0 + 44, v, '#ff9a4a', 1.3, 300]); cookTops.push([o, y0 + 150, q]); }
+    box5(-60, -62, 60, 0); box5(sx - 33, -4, sx + 33, 33); box5(-62, -2, -40, 40); box5(26, 2, 64, 38);
+  };
+  COOKH.forEach(([x, z, e], i) => cook3(x, z, e, i));
+  let cookPuff = 0;
   (() => {
     const [x, z] = WESTSPOT.camp, B = Build(), M = Build(1), G = (a, b) => ground(a, b);
     // two hide tents on poles, a fire with a pot, logs to sit on, a rack with drying skins
@@ -12775,6 +12868,7 @@ const T3 = (() => {
     safePool.forEach((g, i) => { const s = safeSpots[i]; g.visible = !!s; if (!s) return; const r = s.r * (1 + 0.04 * Math.sin(now * 9)); g.position.set(s.x, stand(s.x, s.y) + 3, s.y); g.scale.set(r, 1, r); });
     { const hot = !cheat.god && slams.some((s) => s.t < 1.5 && hyp(s.x - P.x, s.y - P.y) < 80), el = document.getElementById('danger'); if (el.on !== hot) { el.on = hot; el.classList.toggle('on', hot); } }
     flames.forEach((f, i) => f.scale.set(1, 0.9 + Math.sin(now * 11 + i * 2) * 0.16, 1));
+    if (now > cookPuff) { cookPuff = now + 0.34; cookTops.forEach(([x, y, z]) => { if (hyp(x - P.x, z - P.y) < 700) smoke(x, y, z, 5); }); }
     carcasses.forEach((c) => {
       let g = bodies.get(c);
       if (!g) {
@@ -14871,16 +14965,18 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (gear) stow();
       };
       freeHands();
-      // a bag from before, with stacks that no longer fit: the rest goes to your bank
+      // gear, tools, food, potions and pets take a slot each
+      alone = (n) => !stacks(n) && (n in weapons || !!armour[n] || !!TOOL[n] || !!FISH[n] || !!POT[n] || !!PETOF[n]);
+      // a bag from before that is too full: the rest goes to your bank
       {
-        let over = -room(), moved = 0;
-        while (over > 0) {
-          const n = Object.keys(inv).filter((k) => !stacks(k)).sort((a, b) => inv[b] - inv[a])[0], next = Object.keys(inv).filter((k) => !stacks(k)).map((k) => inv[k]).sort((a, b) => b - a)[1] || 0;
+        let moved = 0;
+        while (room() < 0) {
+          const n = Object.keys(inv).filter((k) => !stacks(k)).sort((a, b) => slotsFor(b, inv[b]) - slotsFor(a, inv[a]))[0];
           if (!n) break;
-          const q = Math.max(1, Math.min(over, inv[n] - next));
-          toBank(n, q); take(n, q); over -= q; moved += q;
+          const q = inv[n] % pile5(n) || Math.min(inv[n], pile5(n));
+          toBank(n, q); take(n, q); moved += q;
         }
-        if (moved) { saveEx(); saveGame(); setTimeout(() => say(`Items do not stack any more. ${moved} that did not fit are in your bank.`), 1500); }
+        if (moved) { saveEx(); saveGame(); setTimeout(() => say(`Your bag was too full. ${moved} items are in your bank.`), 1500); }
       }
 
       if (!ex.aq) ex.aq = { i: quest === 3 ? 1 : 0, s: quest === 1 || quest === 2 ? 1 : 0, got: [] };
@@ -15009,7 +15105,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         const was = JSON.stringify(ex.bagSlots), left = {}, row = [];
         // bags from before had one slot for each kind
         const old = ex.bagSlots || Object.entries(ex.bagAt || {}).reduce((a, [n, i]) => ((a[i] = n), a), []);
-        Object.keys(inv).forEach((n) => (left[n] = stacks(n) ? 1 : inv[n]));
+        Object.keys(inv).forEach((n) => (left[n] = slotsFor(n, inv[n])));
         for (let i = 0; i < Math.min(old.length, BAG); i++) { const n = old[i]; row[i] = n && left[n] > 0 ? (left[n]--, n) : null; }
         let free = 0;
         Object.keys(left).forEach((n) => { for (; left[n] > 0; left[n]--) { while (row[free]) free++; row[free] = n; } });
@@ -15027,12 +15123,13 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         for (let i = ex.bagSlots.length - 1; i >= 0 && room() < 0; i--) {
           const n = ex.bagSlots[i];
           if (!n || !inv[n]) continue;
-          const q = stacks(n) ? inv[n] : 1;
+          const q = inSlot(i) || 1;
+          toBank(n, q);
           if ((inv[n] -= q) <= 0) delete inv[n];
           ex.bagSlots[i] = null;
           lost[n] = (lost[n] || 0) + q;
         }
-        say(`Your inventory is full. Deleted: ${Object.entries(lost).map(([n, q]) => (q > 1 ? `${q} ${n}` : n)).join(', ')}.`);
+        say(`Your inventory is full. Sent to your bank: ${Object.entries(lost).map(([n, q]) => (q > 1 ? `${q} ${n}` : n)).join(', ')}.`);
         saveEx(); saveGame(); bag();
       };
       const trimUp = update;
@@ -15084,7 +15181,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           Object.entries(ex.bars).forEach(([k, l]) => { if (k === kind() || (!l[i] && !l.includes(id))) l[i] = id; });
           saveEx();
         };
-        el.oncontextmenu = (e) => { e.preventDefault(); if (!banking() && !selling()) { const u = PETOF[n] ? 'Let out' : isGear(n) || armour[n] ? 'Wear' : FISH[n] ? 'Eat' : isPot(n) ? 'Drink' : 'Use', c = PETOF[n] ? 'pet' : 'item'; if (BURY[n] && !isNote(n)) return amountMenu(e, 'Bury', inv[n], (k) => buryMany(n, k), [['Drop', '', c, () => dropItem(n)]]); if (FIRE[n] && !isNote(n)) return amountMenu(e, 'Light', inv[n], (k) => lightMany(n, k), [['Fletch', '', c, () => useItem(n)], ['Drop', '', c, () => dropItem(n)]]); return choiceMenu(e, [[u, n, c, () => { bagTap = +el.dataset.at; useItem(n); }], ...(PETOF[n] ? [] : [['Drop', n, c, () => dropItem(n)]])]); } if (selling()) return SELL[n] ? shopMenu(e, n, 'Sell', sellMany) : say('The store will not buy that.'); if (banking()) itemMenu(e, n, inv[n], 'Put in', (k) => bankPut(n, k)); };
+        el.oncontextmenu = (e) => { e.preventDefault(); bagTap = +el.dataset.at; if (!banking() && !selling()) { const u = PETOF[n] ? 'Let out' : isGear(n) || armour[n] ? 'Wear' : FISH[n] ? 'Eat' : isPot(n) ? 'Drink' : 'Use', c = PETOF[n] ? 'pet' : 'item'; if (BURY[n] && !isNote(n)) return amountMenu(e, 'Bury', inv[n], (k) => buryMany(n, k), [['Drop', '', c, () => dropItem(n)]]); if (FIRE[n] && !isNote(n)) return amountMenu(e, 'Light', inv[n], (k) => lightMany(n, k), [['Fletch', '', c, () => useItem(n)], ['Drop', '', c, () => dropItem(n)]]); return choiceMenu(e, [[u, n, c, () => { bagTap = +el.dataset.at; useItem(n); }], ...(PETOF[n] ? [] : [['Drop', n, c, () => dropItem(n)]])]); } if (selling()) return SELL[n] ? shopMenu(e, n, 'Sell', sellMany) : say('The store will not buy that.'); if (banking()) itemMenu(e, n, inv[n], 'Put in', (k) => bankPut(n, k)); };
         el.onpointercancel = el.onlostpointercapture = () => from && stop();
         el.onclick = (e) => { if (el.moved) return; bagTap = +el.dataset.at; click(e); };
       };
@@ -15220,7 +15317,7 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (n.type === 'Wheat') {
           if (!fits('Wheat')) { job = null; return say('Your bag is full.'); }
           add('Wheat'); sfx('Reap'); say('You got Wheat.');
-          { const q = HOBB.now(); if (q && q.n === 'Hungry Hens' && HOBB.st().s && inv.Wheat === 4) say('You have enough wheat for the hens. Go back to Farmer Hobb, just across the lane.'); }
+          { const q = HOBB.now(); if (q && q.n === 'Hungry Hens' && HOBB.st().s && (inv.Wheat || 0) + (ex.bank.Wheat || 0) === 4) say('You have enough wheat for the hens. Go back to Farmer Hobb, just across the lane.'); }
           job.t = 1;
           if (--n.left > 0) return;
           // this patch is cut: it grows back, and you go on with the next one in reach
@@ -15230,7 +15327,8 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
           return;
         }
         if (n.type === 'Mill') {
-          if (inv.Wheat) { take('Wheat'); add('Flour'); gain('Cooking', 8); job.t = 1; bag(); }
+          if (inv.Wheat && !bankNear() && !fits9([['Wheat', 1]], 'Flour', 1)) { job = null; return say(FULL9); }
+          if (inv.Wheat) { take('Wheat'); made9('Flour', 1); gain('Cooking', 8); job.t = 1; bag(); }
           if (!inv.Wheat) { job = null; say('All your wheat is flour now. Bake it on a fire.'); }
           return;
         }

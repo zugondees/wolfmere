@@ -1,8 +1,19 @@
 {
-  "version": "1.49",
-  "sha256": "d970eeb82a43ae5eb0fbb2c265c97bb5350714a42a8d75a5edacbeb1685568cb",
-  "size": 2967889,
+  "version": "1.50",
+  "sha256": "99f1a8db4e544df057797f31b3607e85bbf2d635325a8e04cbcba173b79a88b3",
+  "size": 2981408,
   "news": [
+    {
+      "title": "Stoves at every bank and stacks of 5",
+      "date": "January 2, 2027",
+      "items": [
+        "There is now a small cookhouse with a stove near every bank. You burn less on a stove than on a fire.",
+        "Materials stack to 5 in your bag. Gear, tools, food and potions still take one slot each.",
+        "Bag full? Near a bank, what you cook, brew and fletch goes to your bank. At the blacksmith it always does.",
+        "Quests now count the items in your bank too.",
+        "Houses that stand sideways have proper roof tiles and walls."
+      ]
+    },
     {
       "title": "Cleaner letters",
       "date": "January 2, 2027",
@@ -87,14 +98,6 @@
         "Melee armour gives you less accuracy when you use a bow or a staff",
         "Wear leather, hide or robes to keep your full accuracy",
         "The best sets for range and mage no longer use melee armour"
-      ]
-    },
-    {
-      "title": "Better Multishot",
-      "date": "January 2, 2027",
-      "items": [
-        "Multishot only hits enemies in front of you",
-        "It is not used up when there are no enemies in range"
       ]
     }
   ]
