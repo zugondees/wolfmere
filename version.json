@@ -1,8 +1,20 @@
 {
-  "version": "1.50",
-  "sha256": "99f1a8db4e544df057797f31b3607e85bbf2d635325a8e04cbcba173b79a88b3",
-  "size": 2981408,
+  "version": "1.51",
+  "sha256": "5ea0b8b0a45194c585fefc189fe1cbe2150af6024c4e692bce37828d07eea740",
+  "size": 2998887,
   "news": [
+    {
+      "title": "A new look for the world",
+      "date": "January 2, 2027",
+      "items": [
+        "A real sky with moving clouds, a sun and hills far away.",
+        "Warmer sunlight, and soft blue haze in the distance.",
+        "New pines, willows, oaks, maples, yews and magic trees, full from every side.",
+        "Leaves between you and the camera turn see-through.",
+        "Thicker grass, also in Stonehaven, and patches of wild flowers.",
+        "Does the game feel slow? Set Quality to Medium in the options, under Graphics."
+      ]
+    },
     {
       "title": "Stoves at every bank and stacks of 5",
       "date": "January 2, 2027",
@@ -89,15 +101,6 @@
         "Switching gear sets is instant again",
         "You cannot switch in a fight, and you can switch again 5 seconds after it",
         "The skill guides show everything from low to high level"
-      ]
-    },
-    {
-      "title": "Melee armour is heavy",
-      "date": "January 2, 2027",
-      "items": [
-        "Melee armour gives you less accuracy when you use a bow or a staff",
-        "Wear leather, hide or robes to keep your full accuracy",
-        "The best sets for range and mage no longer use melee armour"
       ]
     }
   ]
