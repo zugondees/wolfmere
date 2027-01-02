@@ -1,8 +1,20 @@
 {
-  "version": "1.52",
-  "sha256": "9dcfc2d8dace8624c86bc5e151f5f61dba98a996382c899e3c1c3ed43dc2c5f3",
-  "size": 3012523,
+  "version": "1.53",
+  "sha256": "04bc13bc3208a36d77cc24e76419879369ec5d2fd9b43c18699e4fa3627f360f",
+  "size": 4571200,
   "news": [
+    {
+      "title": "New characters",
+      "date": "January 2, 2027",
+      "items": [
+        "Your character has a completely new, realistic body, face, hair and beard, for both men and women",
+        "New animations for standing, walking, running, fighting and working",
+        "All armour, robes, leather, capes, hats and helmets are remade to fit the new body",
+        "Shields have a handle and an arm strap, and you really hold them",
+        "Swords are held away from the body, and your bow hangs low in your hand until you aim",
+        "Townspeople and human enemies get the new look later"
+      ]
+    },
     {
       "title": "Stonehaven is decorated",
       "date": "January 2, 2027",
@@ -94,14 +106,6 @@
       "items": [
         "When you switch to a gear set, slots that are empty in that set become empty",
         "Loose gear goes to your inventory, or to your bank when that is full"
-      ]
-    },
-    {
-      "title": "Ranged armour and magic",
-      "date": "January 2, 2027",
-      "items": [
-        "Ranged armour, also simple leather, gives you less accuracy when you use a staff",
-        "Robes keep your full accuracy with magic"
       ]
     }
   ]
