@@ -1,8 +1,17 @@
 {
-  "version": "1.36",
-  "sha256": "b621ab3d0bd2dd7c74da93f42fc0e9171dda35a92d4db05f41ff44b4c208f13e",
-  "size": 2922732,
+  "version": "1.37",
+  "sha256": "6ef4a528eb27cd50340425a840038a30d59ee98d0d28695efa92d83bad2e0500",
+  "size": 2970779,
   "news": [
+    {
+      "title": "Grumbletusk and the Warhog set",
+      "date": "January 2, 2027",
+      "items": [
+        "A new level 10 boss: Grumbletusk, in his own pen behind the ruins in Boar Fields",
+        "Get out of the red lane when he charges, and he crashes into the fence",
+        "Skin him for Warhog hide and craft the Warhog set: ranged armour for level 10 to 20"
+      ]
+    },
     {
       "title": "Gear sets and Gloomcap claws",
       "date": "January 2, 2027",
@@ -93,14 +102,6 @@
         "New medieval hitsplats, with their own look for big hits, misses, bleeding, poison and fire",
         "Health bars don't overlap anymore",
         "Battle cry and Eagle focus show next to your potions, with the seconds left"
-      ]
-    },
-    {
-      "title": "Your exact max hit",
-      "date": "January 1, 2027",
-      "items": [
-        "The character window shows your exact max hit, with prayers, potions and boosts. It turns green when something makes you stronger",
-        "The window looks cleaner, and the texts of your abilities show the exact damage too"
       ]
     }
   ]
