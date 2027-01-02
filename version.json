@@ -1,8 +1,17 @@
 {
-  "version": "1.38",
-  "sha256": "1dad210a9e7b39740f4cc22eb25db2b8f2e4ff7a27744afbc293758525799906",
-  "size": 2971539,
+  "version": "1.39",
+  "sha256": "565bc7131f0502749c8262ff9e58430b7377a213d60fdecf2621f238e43cd9de",
+  "size": 2972543,
   "news": [
+    {
+      "title": "Melee armour is heavy",
+      "date": "January 2, 2027",
+      "items": [
+        "Melee armour gives you less accuracy when you use a bow or a staff",
+        "Wear leather, hide or robes to keep your full accuracy",
+        "The best sets for range and mage no longer use melee armour"
+      ]
+    },
     {
       "title": "Better Multishot",
       "date": "January 2, 2027",
@@ -94,13 +103,6 @@
       "items": [
         "The little village Rivermoor is gone, and there is a crossroads in its place",
         "The roads to Stonehaven and Frosthold take a shorter way there"
-      ]
-    },
-    {
-      "title": "Click a health bar",
-      "date": "January 1, 2027",
-      "items": [
-        "Click the health bar or the name of a monster to target it. Right-click works too"
       ]
     }
   ]
