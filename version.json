@@ -1,8 +1,16 @@
 {
-  "version": "1.41",
-  "sha256": "3a18449cd995487907f24eb5d125d8faab1ec597d3b1e75e4b5f14311937c181",
-  "size": 2972259,
+  "version": "1.42",
+  "sha256": "698b6d68aa4e07cfa417a260b3841494290359183071038e43ac2753b6094ac4",
+  "size": 2972961,
   "news": [
+    {
+      "title": "Cleaner gear sets",
+      "date": "January 2, 2027",
+      "items": [
+        "When you switch to a gear set, slots that are empty in that set become empty",
+        "Loose gear goes to your inventory, or to your bank when that is full"
+      ]
+    },
     {
       "title": "Ranged armour and magic",
       "date": "January 2, 2027",
@@ -94,14 +102,6 @@
         "Boars look completely new: bristly fur, heavy shoulders, four tusks and a mouth that opens when they are angry",
         "Bristlebacks got the new look too, with bone spikes on their back",
         "Cooked salmon and cooked trout are easy to tell apart now"
-      ]
-    },
-    {
-      "title": "Willowford gate",
-      "date": "January 1, 2027",
-      "items": [
-        "The gate of Willowford is taller, so the sign hangs above your head",
-        "Cleaner letters on the wooden signs"
       ]
     }
   ]

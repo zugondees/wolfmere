@@ -14043,9 +14043,11 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (left > 0) return say(`You were just in a fight. You can switch gear sets in ${left} second${left > 1 ? 's' : ''}.`);
         go(i);
       }
+      // what you wear in slots that this set leaves empty. Your pickaxe and axe stay on
+      const notIn = (q) => slots.map(([sl]) => sl).filter((sl) => sl !== 'Pickaxe' && sl !== 'Axe' && !q[sl] && setWorn(sl));
       function wearSet(i) {
         const q = ex.sets[i];
-        if (!q || Object.entries(q).every(([sl, n]) => setWorn(sl) === n)) return wearNow(i);
+        if (!q || (Object.entries(q).every(([sl, n]) => setWorn(sl) === n) && !notIn(q).length)) return wearNow(i);
         startSet(i, wearNow);
       }
       const bareSet = (i) => startSet(i, bareNow);
@@ -14054,6 +14056,14 @@ const camTurn = (dx, dy) => { const a = T3 ? T3.G.yaw : 0; return [dx * Math.cos
         if (!q) return say(`Gear set ${i + 1} is empty. Save one in the character window (${kn('gear')}).`);
         if (selling() || banking()) return say('Close the other window first.');
         const lines = chat.length, shown = msgs, gone = [], low = [];
+        const off = notIn(q).map((sl) => {
+          const n = setWorn(sl), c = sl === 'Quiver' ? ex.arrows || 0 : 1;
+          if (sl === 'Weapon') { P.dmg -= weapons[weapon]; weapon = 'Fists'; } else delete worn[sl];
+          if (sl === 'Quiver') ex.arrows = 0;
+          return [n, c];
+        });
+        if (off.length) sync();
+        off.forEach(([n, c]) => { if (!c) return; if (setHolds(n)) ex.locker[n] = (ex.locker[n] || 0) + c; else addMany(n, c); });
         // the weapon first, so a two-handed one makes room before the shield
         Object.entries(q).sort(([a], [b]) => (b === 'Weapon') - (a === 'Weapon')).forEach(([sl, n]) => {
           if (setWorn(sl) === n) { if (sl === 'Quiver' && ex.locker[n]) { ex.arrows = (ex.arrows || 0) + ex.locker[n]; delete ex.locker[n]; } return; }
