@@ -1,8 +1,19 @@
 {
-    "version":  "1.57",
-    "sha256":  "cf2f405736da34a941fd4ef256822c738b09b2a628461f0daca9ba162c4668ff",
-    "size":  4686155,
+    "version":  "1.58",
+    "sha256":  "ff1aa7f3459ef54e39f1c553e373297b9102ad1460900b96c9b036c92ca870f8",
+    "size":  4732757,
     "news":  [
+                 {
+                     "title":  "New dragons",
+                     "date":  "January 2, 2027",
+                     "items":  [
+                                   "All nine dragons have new bodies, heads, scales and wings, and each one looks different",
+                                   "Their neck, tail, knees, wings and jaw all bend when they move",
+                                   "They bite, swipe with their claws, and rear up to slam down with their wings",
+                                   "Storm dragons glow with lightning, and Vyrmax has a crown of horns and glowing cracks",
+                                   "The stone dragons in the Dragon\u0027s Lair have the new shape too"
+                               ]
+                 },
                  {
                      "title":  "New demons, dragon-folk and giants",
                      "date":  "January 2, 2027",
@@ -109,13 +120,6 @@
                      "items":  [
                                    "One click on bones buries all of them, one after another. Walk away to stop",
                                    "Right-click to bury only a few"
-                               ]
-                 },
-                 {
-                     "title":  "Skin Bristlebacks",
-                     "date":  "January 2, 2027",
-                     "items":  [
-                                   "You can skin Bristlebacks for Boar hide, from Skinning level 10"
                                ]
                  }
              ]
