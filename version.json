@@ -1,8 +1,15 @@
 {
-  "version": "1.45",
-  "sha256": "e7591431ee26a665e573f98bdd9f1b5b5b0a41918527f443d954b2617a9bb3ce",
-  "size": 2973559,
+  "version": "1.46",
+  "sha256": "c2ebba4d4527a5b43cdeaf09bd92970638bd50f6e608a1fbbdb9a59fdfe53724",
+  "size": 2973591,
   "news": [
+    {
+      "title": "Skin Bristlebacks",
+      "date": "January 2, 2027",
+      "items": [
+        "You can skin Bristlebacks for Boar hide, from Skinning level 10"
+      ]
+    },
     {
       "title": "Cleaner prayer book",
       "date": "January 2, 2027",
@@ -92,13 +99,6 @@
       "items": [
         "Cooking a fish now gives the same XP as catching it, so a shark gives 150 XP",
         "Meat and bread give the same XP as before"
-      ]
-    },
-    {
-      "title": "New Gloomcaps",
-      "date": "January 2, 2027",
-      "items": [
-        "Gloomcaps look completely new: a fat belly, a wide grin full of teeth, long claws and a big red cap with gills underneath"
       ]
     }
   ]

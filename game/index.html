@@ -5255,7 +5255,7 @@ deco = (W, H) => {
 
       // ===== SKINNING AND CRAFTING =====
       // monster: hide, Skinning level, XP
-      const SKIN = { cow: ['Cowhide', 1, 15], wolf: ['Wolf hide', 1, 25], grat: ['Rat hide', 1, 18], prat: ['Rat hide', 5, 30], ratking: ['Rat hide', 5, 120], boar: ['Boar hide', 10, 45], grumble: ['Warhog hide', 10, 220], bear: ['Boar hide', 18, 70], frost: ['Frost hide', 25, 90], yeti: ['Frost hide', 25, 130], troll: ['Troll hide', 45, 170], greend: ['Green dragonleather', 50, 260], blued: ['Blue dragonleather', 62, 360], redd: ['Red dragonleather', 75, 480], blackd: ['Black dragonleather', 88, 650], whelp: ['', 75, 260], ancient: ['', 90, 3000], stormd: ['', 88, 420], brood: ['', 88, 1500], stormw: ['', 88, 2200] };
+      const SKIN = { cow: ['Cowhide', 1, 15], wolf: ['Wolf hide', 1, 25], grat: ['Rat hide', 1, 18], prat: ['Rat hide', 5, 30], ratking: ['Rat hide', 5, 120], boar: ['Boar hide', 10, 45], bristle: ['Boar hide', 10, 55], grumble: ['Warhog hide', 10, 220], bear: ['Boar hide', 18, 70], frost: ['Frost hide', 25, 90], yeti: ['Frost hide', 25, 130], troll: ['Troll hide', 45, 170], greend: ['Green dragonleather', 50, 260], blued: ['Blue dragonleather', 62, 360], redd: ['Red dragonleather', 75, 480], blackd: ['Black dragonleather', 88, 650], whelp: ['', 75, 260], ancient: ['', 90, 3000], stormd: ['', 88, 420], brood: ['', 88, 1500], stormw: ['', 88, 2200] };
       const dragonSkin = (l) => (l < 65 ? 'Green' : l < 85 ? 'Blue' : l < 95 ? 'Red' : 'Black') + ' dragonleather';
       ['greend', 'blued', 'redd', 'blackd', 'whelp', 'stormd', 'brood', 'stormw', 'ancient'].forEach((k) => (SKIN[k][0] = dragonSkin(K[k].lvl)));
       K.troll.drops = K.troll.drops.filter((d) => d[0] !== 'Troll hide'); // now comes from skinning
