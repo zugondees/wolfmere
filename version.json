@@ -1,8 +1,19 @@
 {
-  "version": "1.53",
-  "sha256": "04bc13bc3208a36d77cc24e76419879369ec5d2fd9b43c18699e4fa3627f360f",
-  "size": 4571200,
+  "version": "1.54",
+  "sha256": "de15b715ba480b15d2b9e386154ead3e2fa685384b6994f9a2e13d1a4148a232",
+  "size": 4591497,
   "news": [
+    {
+      "title": "New townspeople",
+      "date": "January 2, 2027",
+      "items": [
+        "All 17 quest givers, slayer masters, villagers and merchants have new realistic bodies, faces and clothes",
+        "Every merchant looks different now",
+        "People breathe, look around and stand in their own way",
+        "Merchants wave when you walk up, and people move their hands when you talk to them",
+        "Human enemies get the new look later"
+      ]
+    },
     {
       "title": "New characters",
       "date": "January 2, 2027",
@@ -98,14 +109,6 @@
       "date": "January 2, 2027",
       "items": [
         "Every piece of a set now gives the same bow damage: Warhog 0.1, green 0.2, blue 0.3, red 0.4 and black 0.5"
-      ]
-    },
-    {
-      "title": "Cleaner gear sets",
-      "date": "January 2, 2027",
-      "items": [
-        "When you switch to a gear set, slots that are empty in that set become empty",
-        "Loose gear goes to your inventory, or to your bank when that is full"
       ]
     }
   ]
