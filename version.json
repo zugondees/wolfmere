@@ -1,8 +1,16 @@
 {
-  "version": "1.40",
-  "sha256": "ae51bd8ea9f8f80f4818642280ff61fdebc2748762a5d2968a3265f6a9d1e03e",
-  "size": 2971770,
+  "version": "1.41",
+  "sha256": "3a18449cd995487907f24eb5d125d8faab1ec597d3b1e75e4b5f14311937c181",
+  "size": 2972259,
   "news": [
+    {
+      "title": "Ranged armour and magic",
+      "date": "January 2, 2027",
+      "items": [
+        "Ranged armour, also simple leather, gives you less accuracy when you use a staff",
+        "Robes keep your full accuracy with magic"
+      ]
+    },
     {
       "title": "Instant gear sets",
       "date": "January 2, 2027",
@@ -94,16 +102,6 @@
       "items": [
         "The gate of Willowford is taller, so the sign hangs above your head",
         "Cleaner letters on the wooden signs"
-      ]
-    },
-    {
-      "title": "Willowford",
-      "date": "January 1, 2027",
-      "items": [
-        "A new village in Boar Fields, on the river next to the road to Frosthold",
-        "Willowford has a bank, a merchant, round straw cottages and a salmon fountain",
-        "Three willow trees grow along the water",
-        "The trout and salmon pond is gone: fish for them in the river, next to the jetty in Willowford"
       ]
     }
   ]
