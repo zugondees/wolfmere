@@ -3424,6 +3424,7 @@
         const need = ab[i];
         if (need.lv > abLevel(need)) return say(`${need.n} needs ${abNeed(need)}.`);
         if (need.range && target && tooStrong(target.k)) return say(`You need Slayer level ${K[target.k].sl} to fight a ${K[target.k].n}.`);
+        if (need.n === 'Multishot' && need.t <= 0 && !ahead3(300).length) return say('There are no enemies in front of you.');
         if (need.n === 'Execute' && target && target.hp > target.max * 0.4) return say('Execute only works on a target with 40% health or less.');
         if (need.range && target && !target.dead && !seeLine(P, target)) return say('Something is in the way.');
         xUse(i);
@@ -5837,6 +5838,11 @@ deco = (W, H) => {
       let aim = null, aimAt = { x: 0, y: 0 }, aimMark = null; // aim: the ability you are placing now. aimMark: the circle that stays until it lands
       // the 3 an ability hits: the ones it hit before, then your own target, then whoever is closest to the middle
       const closest3 = (o, r, flat, had = []) => wolves.filter((w) => !w.dead && dist(w, o) < r + (flat ? 0 : K[w.k].r) && !tooStrong(w.k) && seeLine(o, w)).sort((a, b) => had.includes(b) - had.includes(a) || (b === target) - (a === target) || dist(a, o) - dist(b, o)).slice(0, 3);
+      // up to 3 enemies in front of you: 65 degrees to each side of where your character looks
+      const ahead3 = (r) => {
+        const f = T3 && T3.G.face != null ? T3.G.face : target ? Math.atan2(target.x - P.x, target.y - P.y) : 0, fx9 = Math.sin(f), fy9 = Math.cos(f);
+        return wolves.filter((w) => { const d = dist(w, P); return !w.dead && d < r + K[w.k].r && ((w.x - P.x) * fx9 + (w.y - P.y) * fy9 >= d * 0.42) && !tooStrong(w.k) && !(w.k === 'grumble' && !w.cmd && !inPen(P)) && seeLine(P, w); }).sort((a, b) => (b === target) - (a === target) || dist(a, P) - dist(b, P)).slice(0, 3);
+      };
       const foes = (o, r) => wolves.filter((w) => !w.dead && dist(w, o) < r + K[w.k].r);
       const TALL = 42, tallness = new Map();
       const isTall = (q) => { if (Math.max(q[2] - q[0], q[3] - q[1]) < 36) return false; let h = tallness.get(q); if (h === undefined) tallness.set(q, (h = T3.heightOf(q))); return h > TALL; };
@@ -6071,7 +6077,7 @@ deco = (W, H) => {
       };
       const R1 = (m) => realHit(m);
       skill({ kind: 'ranged', slot: 1, n: 'Power shot', cd: 3, range: 360, tip: () => `A heavy arrow for up to ${R1(1.6)} damage.`, go: (t) => { cast(300); shoot(t, P.dmg * 1.6, { color: '#ffd23a', big: 1 }); } });
-      skill({ kind: 'ranged', slot: 2, n: 'Multishot', cd: 8, tip: () => `Hit up to 3 enemies near you for up to ${R1(1.3)} damage each.`, go: () => { cast(300); closest3(P, 300).forEach((w) => shoot(w, P.dmg * 1.3)); } });
+      skill({ kind: 'ranged', slot: 2, n: 'Multishot', cd: 8, tip: () => `Hit up to 3 enemies in front of you for up to ${R1(1.3)} damage each.`, go: () => { cast(300); ahead3(300).forEach((w) => shoot(w, P.dmg * 1.3)); } });
       skill({ kind: 'ranged', slot: 4, n: 'Frost arrow', lv: 10, cd: 8, range: 360, tip: () => `Freeze your target for 2.5 seconds and deal up to ${R1(1.2)} damage.`, go: (t) => { cast(300); shoot(t, P.dmg * 1.2, { color: '#8fdcff', big: 1, stun: 2.5 }); } });
       skill({ kind: 'ranged', slot: 5, n: 'Arrow rain', lv: 40, cd: 14, reach: 360, area: 110, tip: () => `Choose a place on the floor. Three waves of arrows land there and hit up to 3 enemies, up to ${R1(1)} damage each.`, go: () => {
         const t = aimAt;
@@ -12682,6 +12688,7 @@ const T3 = (() => {
     if (job && job.n.make && job.n.type === 'Smithing') { const at = Math.floor(now * 1.4 - HITS); if (hammer9 != null && at !== hammer9) sfx('Hammer'); hammer9 = at; } else hammer9 = null;
     const face = job ? job.n.x == null ? null : Math.atan2(job.n.x - P.x, job.n.y - P.y) : target && dist(P, target) < reach(target) + 20 && me.walk < 0.4 ? Math.atan2(target.x - P.x, target.y - P.y) : null;
     drive(me, P.x, P.y, now, dt, face, swingAge < 1 ? Math.max(0.01, swingAge) : busy ? (now * 1.4) % 1 : job && job.n.type === 'Fishing' ? 0.12 : 0, 0);
+    G.face = me.ry;
     if (me.g.parts.body) { const cp = me.g.parts.body.getObjectByName('cape'); if (cp) cp.rotation.x = 0.07 + Math.min(1, me.walk || 0) * (0.3 + Math.sin(now * 9) * 0.07) + Math.sin(now * 1.7) * 0.025; }
     if (!job && kind() !== 'melee') {
       const aim = target && !target.dead && dist(P, target) < reach(target), pull = swingAge < 1 ? 1 - swingAge : 0, arm = me.g.parts;

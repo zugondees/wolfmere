@@ -1,8 +1,16 @@
 {
-  "version": "1.37",
-  "sha256": "6ef4a528eb27cd50340425a840038a30d59ee98d0d28695efa92d83bad2e0500",
-  "size": 2970779,
+  "version": "1.38",
+  "sha256": "1dad210a9e7b39740f4cc22eb25db2b8f2e4ff7a27744afbc293758525799906",
+  "size": 2971539,
   "news": [
+    {
+      "title": "Better Multishot",
+      "date": "January 2, 2027",
+      "items": [
+        "Multishot only hits enemies in front of you",
+        "It is not used up when there are no enemies in range"
+      ]
+    },
     {
       "title": "Grumbletusk and the Warhog set",
       "date": "January 2, 2027",
@@ -93,15 +101,6 @@
       "date": "January 1, 2027",
       "items": [
         "Click the health bar or the name of a monster to target it. Right-click works too"
-      ]
-    },
-    {
-      "title": "New hitsplats",
-      "date": "January 1, 2027",
-      "items": [
-        "New medieval hitsplats, with their own look for big hits, misses, bleeding, poison and fire",
-        "Health bars don't overlap anymore",
-        "Battle cry and Eagle focus show next to your potions, with the seconds left"
       ]
     }
   ]
